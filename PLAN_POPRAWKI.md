@@ -13,7 +13,7 @@ Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 | S3 | Style ramek: 4-8 | Opus | [x] |
 | S4 | Podgląd ramek na żywo: 1 | Sonnet | [x] |
 | S5 | Grupy w penrose: 3 | Opus | [x] |
-| S6 | Audyt 49 kształtów + raport: 13 | Opus | [ ] |
+| S6 | Audyt 49 kształtów + raport: 13 | Opus | [x] |
 | S7 | Galeria: 12, opis k-d tree, teksty postów | Sonnet | [ ] |
 
 ## S0 - goldeny
@@ -95,6 +95,8 @@ zdjęć w MEMORY.md), ciemne punkty na szwach `koch_snowflake` bez ramek.
 Z S2 (z lektury kodu, niezmierzone): `hexagon_romb` próbkuje zdjęcie z przesunięciem
 o 1/4 kafla (`sample_offsets`), a potem nakłada maskę, która sama jest już przesunięta.
 Kolor romba pochodzi więc spoza miejsca, w którym romb leży.
+
+**Raport:** `RAPORT_KSZTALTY.md`. Poprawki P1-P3 czekają na decyzję usera; robić przed S7.
 
 ## S7 - galeria i teksty
 - User wybiera 6-8 mozaik i renderuje je ponownie PO S2. `docs/tiles` = 218 MB, limit Pages 1 GB.
