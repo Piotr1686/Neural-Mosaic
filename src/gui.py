@@ -34,6 +34,7 @@ from .engine_typo import TypoEngine
 from .render_control import RenderCancelled
 from .render_settings import write_render_settings
 from .preview import PreviewRenderer
+from .grout_preview import scheme_image
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
 from .font_groups import GROUP_LABELS
 from .downloader_v2 import PoliteDownloader, DEFAULT_OUTPUT_DIR
@@ -42,7 +43,6 @@ ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
 
 FONTS_DIR = Path("assets/fonts")
-SHAPE_SCHEMES_DIR = Path("assets/shape_schemes")
 STARTER_TARGET = 500
 
 # Grout level labels, indexed 1..3 to match src.grout level ids. The wording
@@ -193,6 +193,12 @@ class App(ctk.CTk):
         self._lib_scan_pos = 0            # resume index into _lib_paths
         self._lib_shown = 0               # tiles currently in the grid
         self._preview_smart = PreviewRenderer()
+        # Separate renderer: restyling borders must not discard a photo preview
+        # that is still being matched.
+        self._preview_borders = PreviewRenderer(serial=True)
+        self._base_p = None          # (photo preview without grout, its key)
+        self._rendering_p = False    # a photo preview is being matched
+        self._showing_scheme_p = False
         self._preview_typo = PreviewRenderer()
         self._preview_img_ref_p = None
         self._preview_img_ref_t = None
@@ -431,6 +437,7 @@ class App(ctk.CTk):
             frame, values=["0.5", "0.75", "1.0", "1.75", "2.0"],
         )
         self.seg_scale_p.set("1.0")
+        self.seg_scale_p.configure(command=self._on_tile_scale_changed)
         self.seg_scale_p.pack(pady=5)
 
         ctk.CTkLabel(frame, text="Tile Shape").pack(pady=(10, 0))
@@ -468,7 +475,7 @@ class App(ctk.CTk):
         self.combo_borders = ctk.CTkOptionMenu(
             frame, values=["Off", "Gap (uniform)",
                            "Grout: thin", "Grout: medium", "Grout: thick"],
-            command=self._update_grout_controls)
+            command=self._on_borders_changed)
         self.combo_borders.set("Off")
         self.combo_borders.pack(pady=5)
 
@@ -480,7 +487,7 @@ class App(ctk.CTk):
         # level 3 leaves only the 7-hexagon flowers. Shapes with flat grout own a
         # single level, so the menu is disabled for them.
         self.combo_grout_level = ctk.CTkOptionMenu(
-            frame, values=list(_GROUT_LEVELS))
+            frame, values=list(_GROUT_LEVELS), command=self._on_borders_changed)
         self.combo_grout_level.set(_GROUT_LEVELS[0])
         self.combo_grout_level.pack(pady=(0, 5))
 
@@ -489,12 +496,14 @@ class App(ctk.CTk):
         # "Grout: ..." preset is active; "solid"/"black" reproduce the
         # classic pass byte-for-byte.
         self.combo_grout_style = ctk.CTkOptionMenu(
-            frame, values=[f"Style: {s}" for s in _GROUT_STYLES])
+            frame, values=[f"Style: {s}" for s in _GROUT_STYLES],
+            command=self._on_borders_changed)
         self.combo_grout_style.set(f"Style: {_GROUT_STYLES[0]}")
         self.combo_grout_style.pack(pady=(0, 5))
 
         self.combo_grout_color = ctk.CTkOptionMenu(
-            frame, values=[f"Color: {c}" for c in _GROUT_COLORS])
+            frame, values=[f"Color: {c}" for c in _GROUT_COLORS],
+            command=self._on_borders_changed)
         self.combo_grout_color.set(f"Color: {_GROUT_COLORS[0]}")
         self.combo_grout_color.pack(pady=(0, 5))
         self._update_grout_controls()
@@ -802,28 +811,85 @@ class App(ctk.CTk):
         return False, None, level, style, color
 
     def _on_shape_selected(self, choice):
-        """Show the shape's layout scheme in the preview pane and unlock rendering.
+        """Show the shape's tiling scheme in the preview pane and unlock rendering.
 
-        The scheme is a static asset (assets/shape_schemes/<shape>.png), not a
-        render — this only previews the tiling geometry, it doesn't trigger any
-        auto-render (preview stays manual, see project_preview_on_demand).
+        The scheme is drawn from the engine's geometry with the current borders.
+        It never starts a photo render: that stays on the Generate Preview button.
         """
         self._update_grout_controls()
         if not choice:
+            self._preview_borders.cancel()
             self._preview_pil_p = None
             self._preview_last_fit_p = None
             self.lbl_preview_p.configure(image="", text="Select a Tile Shape\nto enable preview")
             self.lbl_preview_status_p.configure(text="")
             self.btn_preview_p.configure(state="disabled")
             return
-        self.btn_preview_p.configure(state="normal")
-        scheme_path = SHAPE_SCHEMES_DIR / f"{choice}.png"
-        if scheme_path.exists():
-            self._show_smart_preview(Image.open(scheme_path))
-            self.lbl_preview_status_p.configure(
-                text=f"Shape scheme: {choice}  —  click Generate Preview to render")
+        if not self._rendering_p:
+            self.btn_preview_p.configure(state="normal")
+        self._refresh_border_preview()
+
+    # --- live border preview -------------------------------------------------
+
+    def _on_borders_changed(self, _choice=None):
+        self._update_grout_controls()
+        self._refresh_border_preview()
+
+    def _on_tile_scale_changed(self, _value=None):
+        # A photo preview on screen stays until the user asks for a new one.
+        if self._showing_scheme_p:
+            self._refresh_border_preview()
+
+    def _preview_key(self):
+        """What a photo preview must match to be reused under new borders."""
+        return (self.combo_shape.get(), float(self.seg_scale_p.get() or "1.0"),
+                self._border_settings()[0])
+
+    def _refresh_border_preview(self):
+        """Redraw the borders: over the photo preview when it fits, else over
+        the shape scheme. Runs off the Tk thread, debounced."""
+        shape = self.combo_shape.get()
+        if shape not in shape_names():
+            return
+        key = self._preview_key()
+        _, scale, border_mode = key
+        _, preset, level, style, color = self._border_settings()
+        base = None
+        if self._base_p is not None and self._base_p[1] == key:
+            base = self._base_p[0]
+        engine = self.smart_engine
+        # Fractal seams (koch_snowflake) take seconds to stroke.
+        if not self._rendering_p:
+            self.lbl_preview_status_p.configure(text="Drawing borders...")
+
+        def _job():
+            if base is None:
+                return scheme_image(shape, scale, border_mode, preset, level,
+                                    style, color)
+            if preset is None:
+                return base
+            return engine.overlay_grout(base, shape, scale, preset,
+                                        level=level, style=style, color=color)
+
+        self._preview_borders.request_job(
+            _job,
+            on_done=lambda img: self.after(
+                0, lambda: self._show_border_preview(img, shape, base is None)),
+            on_error=lambda msg: self.after(
+                0, lambda: self.lbl_preview_status_p.configure(
+                    text=f"Preview error: {msg}")),
+        )
+
+    def _show_border_preview(self, pil_img, shape, is_scheme):
+        self._showing_scheme_p = is_scheme
+        self._show_smart_preview(pil_img)
+        if self._rendering_p:
+            text = "Rendering preview..."
+        elif is_scheme:
+            text = f"Shape scheme: {shape}  —  click Generate Preview to render"
         else:
-            self.lbl_preview_status_p.configure(text=f"(no scheme preview for '{choice}')")
+            text = f"Preview  {pil_img.size[0]}×{pil_img.size[1]} px"
+        self.lbl_preview_status_p.configure(text=text)
 
     def _trigger_smart_preview(self):
         if self.smart_engine is None or not getattr(self, "path_p", None):
@@ -839,31 +905,38 @@ class App(ctk.CTk):
         # the current settings instead of the last full render's state.
         self.smart_engine.settings["allow_mirror"] = bool(self.check_mirror.get())
         self.smart_engine.settings["edge_aware"] = bool(self.check_edge_aware.get())
-        border_mode, grout_preset, grout_level, grout_style, grout_color = \
-            self._border_settings()
+        border_mode = self._border_settings()[0]
         params = {
             "shape_mode": self.combo_shape.get(),
             "tile_scale": float(self.seg_scale_p.get() or "1.0"),
             "border_mode": border_mode,
-            "grout_preset": grout_preset,
-            "grout_level": grout_level,
-            "grout_style": grout_style,
-            "grout_color": grout_color,
         }
+        # Matched without grout: the borders are laid on top afterwards, with
+        # whatever the menus say by then, and can be restyled without a re-render.
+        key = self._preview_key()
         short_edge = self._ZOOM_SHORT_EDGE.get(self.seg_zoom_p.get(), 900)
         self.btn_preview_p.configure(state="disabled")
         self.lbl_preview_status_p.configure(text="Rendering preview...")
+        self._rendering_p = True
         self._preview_smart.request(
             self.smart_engine,
             self.path_p,
             short_edge=short_edge,
             params=params,
-            on_done=lambda img: self.after(0, lambda i=img: self._show_smart_preview(i)),
+            on_done=lambda img: self.after(
+                0, lambda i=img: self._on_smart_preview_done(i, key)),
             on_error=lambda msg: self.after(
                 0, lambda m=msg: self._on_smart_preview_error(m)),
         )
 
+    def _on_smart_preview_done(self, pil_img, key):
+        self._rendering_p = False
+        self._base_p = (pil_img, key)
+        self.btn_preview_p.configure(state="normal")
+        self._refresh_border_preview()
+
     def _on_smart_preview_error(self, msg):
+        self._rendering_p = False
         self.btn_preview_p.configure(state="normal")
         self.lbl_preview_status_p.configure(text=f"Preview error: {msg}")
 
@@ -896,9 +969,6 @@ class App(ctk.CTk):
         self._preview_pil_p = pil_img
         self._preview_last_fit_p = None
         self._fit_preview(self.lbl_preview_p, pil_img, "p", self._avail_for(self.lbl_preview_p))
-        self.lbl_preview_status_p.configure(
-            text=f"Preview  {pil_img.size[0]}×{pil_img.size[1]} px")
-        self.btn_preview_p.configure(state="normal")
 
     def _on_preview_resize_p(self, event):
         if self._preview_pil_p is None:
@@ -1142,6 +1212,13 @@ class App(ctk.CTk):
     def select_input_p(self):
         self.path_p = filedialog.askopenfilename()
         if self.path_p:
+            # The cached preview shows the previous image.
+            self._preview_smart.cancel()
+            self._rendering_p = False
+            self._base_p = None
+            if self.combo_shape.get():
+                self.btn_preview_p.configure(state="normal")
+                self._refresh_border_preview()
             self.lbl_preview_status_p.configure(
                 text="Image selected — click Generate Preview")
 

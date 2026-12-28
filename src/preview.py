@@ -14,6 +14,7 @@ generacja jest wciąż aktualna.  Jeśli w międzyczasie pojawiło się nowsze
 żądanie, wynik jest odrzucany — to zapobiega nadpisaniu podglądu starszym,
 nieaktualnym obrazem (stale-result race).
 """
+import contextlib
 import logging
 import threading
 from typing import Callable
@@ -26,7 +27,10 @@ class PreviewRenderer:
 
     DEBOUNCE_S = 0.30
 
-    def __init__(self):
+    def __init__(self, serial: bool = False):
+        """``serial=True`` runs one job at a time and skips the ones that were
+        superseded while waiting, so slow jobs cannot pile up."""
+        self._run_lock = threading.Lock() if serial else contextlib.nullcontext()
         self._timer: threading.Timer | None = None
         self._lock = threading.Lock()
         self._generation = 0
@@ -41,6 +45,14 @@ class PreviewRenderer:
         on_error: Callable,  # on_error(message: str)
     ):
         """Schedule a preview render, cancelling any pending one."""
+        self.request_job(
+            lambda: engine.render_preview(input_path, short_edge=short_edge,
+                                          **params),
+            on_done, on_error)
+
+    def request_job(self, job: Callable, on_done: Callable,
+                    on_error: Callable):
+        """Debounce ``job()`` (returns a PIL image); only the newest delivers."""
         with self._lock:
             if self._timer is not None:
                 self._timer.cancel()
@@ -49,7 +61,7 @@ class PreviewRenderer:
             self._timer = threading.Timer(
                 self.DEBOUNCE_S,
                 self._run,
-                args=(gen, engine, input_path, short_edge, params, on_done, on_error),
+                args=(gen, job, on_done, on_error),
             )
             self._timer.daemon = True
             self._timer.start()
@@ -68,9 +80,12 @@ class PreviewRenderer:
         with self._lock:
             return gen == self._generation
 
-    def _run(self, gen, engine, input_path, short_edge, params, on_done, on_error):
+    def _run(self, gen, job, on_done, on_error):
         try:
-            img = engine.render_preview(input_path, short_edge=short_edge, **params)
+            with self._run_lock:
+                if not self._is_current(gen):
+                    return
+                img = job()
         except Exception as exc:
             if self._is_current(gen):
                 on_error(str(exc))

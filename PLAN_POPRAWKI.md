@@ -11,7 +11,7 @@ Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 | S1 | GUI: 2, 10, 11 | Sonnet | [x] |
 | S2 | Brzegi i odległości: 9, 14 | Opus | [x] |
 | S3 | Style ramek: 4-8 | Opus | [x] |
-| S4 | Podgląd ramek na żywo: 1 | Sonnet | [ ] |
+| S4 | Podgląd ramek na żywo: 1 | Sonnet | [x] |
 | S5 | Grupy w penrose: 3 | Opus | [ ] |
 | S6 | Audyt 49 kształtów + raport: 13 | Opus | [ ] |
 | S7 | Galeria: 12, opis k-d tree, teksty postów | Sonnet | [ ] |

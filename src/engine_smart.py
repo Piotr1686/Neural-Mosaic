@@ -3758,6 +3758,26 @@ class SmartEngine:
     # thick L3); every other supported shape draws flat single-width grout.
     _HIERARCHICAL_GROUT = ("square", "triangle", "hexagon", "kites", "poincare")
 
+    @staticmethod
+    def _base_tile_px(tile_scale):
+        """Nominal tile edge in px for a tile-size multiplier."""
+        return max(10, int(100 * tile_scale))
+
+    def overlay_grout(self, image, shape_mode, tile_scale, preset, level=1,
+                      style="solid", color="black"):
+        """Return a copy of *image* with grout drawn on it.
+
+        *image* must be a render of the same shape and tile scale made without
+        grout; the result then equals a render with grout, so borders can be
+        restyled without matching tiles again. Needs no loaded index.
+        """
+        out = image.copy()
+        width, height = out.size
+        self._apply_grout(out, shape_mode, width, height,
+                          self._base_tile_px(tile_scale), preset,
+                          min_level=level, style=style, color_name=color)
+        return out
+
     def _apply_grout(self, mosaic_rgb, shape_mode, target_w, target_h, base_s,
                      preset, min_level=1, style="solid", color_name="black"):
         """Draw the grout overlay on the finished RGB mosaic.
@@ -3825,8 +3845,7 @@ class SmartEngine:
         edge_aware, allow_mirror = self._resolve_matching_modes()
 
         target_w, target_h = target.size
-        base_s = int(100 * tile_scale)
-        if base_s < 10: base_s = 10
+        base_s = self._base_tile_px(tile_scale)
         render_padding = 0.94 if border_mode else 1.02
 
         final_mosaic = Image.new("RGBA", (target_w, target_h), (0,0,0,255))
