@@ -269,6 +269,19 @@ GOLDEN = {
     # across two interpreters, one with PYTHONHASHSEED=1.
     ("sierpinski", False): "30d1f503fc36c6b9bbf4b7feed596e56eb4183c2ce5168106b8658c1137fc0f1",
     ("sierpinski", True): "0e30f5051aa9e1fd906061b77bd926927beb69cc5ed7554f15a7e3c548ae416d",
+    # S0 (2026-12-28): the last five registry shapes without a golden. They are
+    # locked at their output of this date (no earlier baseline to match).
+    # Verified across two interpreters with different PYTHONHASHSEED.
+    ("brick_wall", False): "ae63b143bf6d92b370a28ac7356f6a6887027c218a3f7539ae86afeda9872972",
+    ("brick_wall", True): "d251eadcb69142b8c4b6f9009013baad9bc60a84d6fd21b39b725a1fc9ece038",
+    ("hexagon", False): "fcf97c7a0d92b6caa690efb231566b0cf1f412023506b88d75c0f5740e1b9424",
+    ("hexagon", True): "9f84bcea51c78d50e48633c4775defe0b36bbeabcaaaee6e7d0c3543b91537e6",
+    ("rectangle_3x1", False): "e656f91c8af32839410d92938aac9b32b6174acc3b2a2dafdd94c584a54ad9ab",
+    ("rectangle_3x1", True): "88f4498a343560dd33b4fbbf5af2e84188ea55ed12f0ae3e0c97a4032172d1d8",
+    ("romb", False): "7eaba16d0caa703500adc36012b9a33639df0d8d44f00cbff8dfa873ad9d556b",
+    ("romb", True): "07f8f2b95d84e1dd36a24f458ea7d50c22029d3796ddb11778664ce24bc72d05",
+    ("triangle", False): "1bd1a3d627e91f77b853091f308f933441fcd1633e7acda208c33a3fb3901ad6",
+    ("triangle", True): "72522cb63e1a54c9dfad3448a7c7cb00c2425547c83d2943b54d7d8e96135b34",
 }
 
 
@@ -308,7 +321,7 @@ def golden_engine(tmp_path_factory):
     e.features = feats
     # freq_tolerance_de is pinned to a literal rather than left to the engine
     # default on purpose: these hashes lock the *matcher*, so re-tuning the
-    # shipped default must not silently invalidate 90 goldens (and a golden run
+    # shipped default must not silently invalidate the goldens (and a golden run
     # must not quietly start testing a different band than the one it locked).
     e.settings = {"allow_mirror": True, "edge_aware": False,
                   "freq_penalty": 30.0, "freq_tolerance_de": 2.0}
