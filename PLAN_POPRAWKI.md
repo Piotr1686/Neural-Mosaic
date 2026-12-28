@@ -14,6 +14,7 @@ Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 | S4 | Podgląd ramek na żywo: 1 | Sonnet | [x] |
 | S5 | Grupy w penrose: 3 | Opus | [x] |
 | S6 | Audyt 49 kształtów + raport: 13 | Opus | [x] |
+| **S6b** | **P1-P3 z audytu (NASTĘPNY KROK)** | Opus | [ ] |
 | S7 | Galeria: 12, opis k-d tree, teksty postów | Sonnet | [ ] |
 
 ## S0 - goldeny
@@ -96,7 +97,31 @@ Z S2 (z lektury kodu, niezmierzone): `hexagon_romb` próbkuje zdjęcie z przesun
 o 1/4 kafla (`sample_offsets`), a potem nakłada maskę, która sama jest już przesunięta.
 Kolor romba pochodzi więc spoza miejsca, w którym romb leży.
 
-**Raport:** `RAPORT_KSZTALTY.md`. Poprawki P1-P3 czekają na decyzję usera; robić przed S7.
+**Raport:** `RAPORT_KSZTALTY.md`.
+
+## S6b - wdrożenie P1-P3 (`src/engine_smart.py`)
+Zlecone przez usera 2026-12-29 na następną sesję. Przed S7, bo galeria będzie renderowana
+od nowa. Wszystkie trzy w jednym commicie = jedna regeneracja goldenów.
+Łatki były sprawdzone na kopii silnika: `output/audyt_s6/exp.py` (słownik `P`; katalog poza gitem).
+- **P1, czarne kreski:** w `_do_render` płótno startowe `final_mosaic` = `target.convert("RGBA")`,
+  gdy `border_mode` jest False; przy `Gap` zostaje czerń. Sprawdzić komunikat o kaflach,
+  których nie udało się wczytać ("holes show the black background"): dziura pokaże teraz zdjęcie.
+- **P2, hexagon_romb:** `sample_offsets` = zero dla trzech rombów (maska jest już przesunięta).
+  Po usunięciu offsetów uprościć też wyliczanie `spx`/`spy`.
+- **P3, powtórzenia:** `search_radius` = `base_s * 3.5` zamiast 1.5, jako nazwana stała.
+  Klucz `_nkey` nie zawiera promienia: wystarczy, dopóki promień jest stały.
+  Ryzyka do sprawdzenia: mała biblioteka (Starter, 500 zdjęć), gdzie zakaz może objąć całe
+  top-200 (+1e6 dla wszystkich); czas i RAM mapy sąsiadów w 16K (ok. 5x więcej par).
+  Jeśli Starter wypadnie źle: zmniejszać promień dla małych bibliotek.
+- **Testy:** P1: render bez ramek białą biblioteką na białym zdjęciu nie ma ciemnych pikseli
+  (dragon, koch_*); przy Gap czerń zostaje. P2: na zdjęciu z gradientem średnia próbki romba
+  zgadza się ze zdjęciem pod maską. P3: ten sam kafel nie wraca w promieniu przy dużej bibliotece.
+- **Goldeny:** zmienią się prawie wszystkie, TAKŻE `square` bez ramek (P3), pierwszy raz od
+  pasma dE. Regeneracja: `python -m src.tools.regen_goldens`, potem `--check` z innym PYTHONHASHSEED.
+- **Kryteria:** hexagon_romb dE ok. 5,0 (było 6,3); powtórzenia wśród 24 sąsiadów poniżej 1%
+  na pełnej bibliotece; dE innych kształtów gorsze najwyżej o ok. 0,1.
+- Zaktualizować README, jeśli podaje promień anty-powtórzeń (sekcja o regułach powtórzeń).
+- **P4, P5** (odpryski na brzegu, podobne sunflower_*): bez decyzji usera nie ruszać.
 
 ## S7 - galeria i teksty
 - User wybiera 6-8 mozaik i renderuje je ponownie PO S2. `docs/tiles` = 218 MB, limit Pages 1 GB.
