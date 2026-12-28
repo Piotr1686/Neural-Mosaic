@@ -8,7 +8,7 @@ Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 | Sprint | Zakres (numery z listy usera) | Model | Status |
 |---|---|---|---|
 | S0 | Goldeny 5 brakujących kształtów | Sonnet | [x] |
-| S1 | GUI: 2, 10, 11 | Sonnet | [ ] |
+| S1 | GUI: 2, 10, 11 | Sonnet | [x] |
 | S2 | Brzegi i odległości: 9, 14 | Opus | [ ] |
 | S3 | Style ramek: 4-8 | Opus | [ ] |
 | S4 | Podgląd ramek na żywo: 1 | Sonnet | [ ] |

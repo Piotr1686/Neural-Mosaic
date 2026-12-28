@@ -32,6 +32,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from .engine_smart import SmartEngine, shape_names
 from .engine_typo import TypoEngine
 from .render_control import RenderCancelled
+from .render_settings import write_render_settings
 from .preview import PreviewRenderer
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
 from .font_groups import GROUP_LABELS
@@ -451,8 +452,7 @@ class App(ctk.CTk):
 
         self.check_edge_aware = ctk.CTkCheckBox(
             frame, text="Edge-Aware Matching  (large library)",
-            command=self._on_edge_aware_toggled,
-            state="disabled")
+            command=self._on_edge_aware_toggled)
         self.check_edge_aware.deselect()
         self.check_edge_aware.pack(pady=5)
 
@@ -467,7 +467,8 @@ class App(ctk.CTk):
         ctk.CTkLabel(frame, text="Tile Borders").pack(pady=(10, 0))
         self.combo_borders = ctk.CTkOptionMenu(
             frame, values=["Off", "Gap (uniform)",
-                           "Grout: thin", "Grout: medium", "Grout: thick"])
+                           "Grout: thin", "Grout: medium", "Grout: thick"],
+            command=self._update_grout_controls)
         self.combo_borders.set("Off")
         self.combo_borders.pack(pady=5)
 
@@ -476,8 +477,8 @@ class App(ctk.CTk):
         # thickness was user-facing, so every level was always drawn at once.
         # Picking a level means dropping the ones BELOW it: for kites, level 2
         # stops outlining the single kites and leaves the 6-kite hexagons, and
-        # level 3 leaves only the 7-hexagon flowers. Ignored by shapes with flat
-        # grout, which own a single level (see _apply_grout).
+        # level 3 leaves only the 7-hexagon flowers. Shapes with flat grout own a
+        # single level, so the menu is disabled for them.
         self.combo_grout_level = ctk.CTkOptionMenu(
             frame, values=list(_GROUT_LEVELS))
         self.combo_grout_level.set(_GROUT_LEVELS[0])
@@ -496,14 +497,14 @@ class App(ctk.CTk):
             frame, values=[f"Color: {c}" for c in _GROUT_COLORS])
         self.combo_grout_color.set(f"Color: {_GROUT_COLORS[0]}")
         self.combo_grout_color.pack(pady=(0, 5))
+        self._update_grout_controls()
 
-        # Opt-in used-tiles report: the JSON is only needed as input for the
-        # hi-res upgrade loop (src.tools.upgrade_tiles), so routine renders
-        # keep the output directory clean by default.
-        self.check_used_tiles = ctk.CTkCheckBox(
-            frame, text="Save Used-Tiles Report  (tile upgrade)")
-        self.check_used_tiles.deselect()
-        self.check_used_tiles.pack(pady=5)
+        # Opt-in sidecar <mosaic>_settings.json, so a render can be repeated.
+        # (The used-tiles report is CLI only: --save-used-tiles.)
+        self.check_save_settings = ctk.CTkCheckBox(
+            frame, text="Save Render Settings  (JSON)")
+        self.check_save_settings.deselect()
+        self.check_save_settings.pack(pady=5)
 
         ctk.CTkLabel(frame, text="POST-PROCESSING",
                      font=("Arial", 12, "bold")).pack(pady=(20, 5))
@@ -766,6 +767,19 @@ class App(ctk.CTk):
 
     _ZOOM_SHORT_EDGE = {"¼": 450, "½": 900, "Full": 1800}
 
+    def _has_grout_levels(self):
+        """True when the selected shape groups its tiles into outline levels."""
+        return self.combo_shape.get() in SmartEngine._HIERARCHICAL_GROUT
+
+    def _update_grout_controls(self, _choice=None):
+        """Enable only the grout menus that affect the current render."""
+        grout = self.combo_borders.get().startswith("Grout: ")
+        state = "normal" if grout else "disabled"
+        self.combo_grout_style.configure(state=state)
+        self.combo_grout_color.configure(state=state)
+        self.combo_grout_level.configure(
+            state="normal" if grout and self._has_grout_levels() else "disabled")
+
     def _border_settings(self):
         """Map the 'Tile Borders' menu to engine kwargs.
 
@@ -774,7 +788,10 @@ class App(ctk.CTk):
         grout), the smallest structure the grout outlines, and the stroke
         style/colour. Gap and grout are mutually exclusive by construction.
         """
-        level = _GROUT_LEVELS.index(self.combo_grout_level.get()) + 1
+        # A disabled level menu keeps its last choice for when the user returns
+        # to a grouped shape; it must not leak into a shape without groups.
+        level = (_GROUT_LEVELS.index(self.combo_grout_level.get()) + 1
+                 if self._has_grout_levels() else 1)
         style = self.combo_grout_style.get().removeprefix("Style: ")
         color = self.combo_grout_color.get().removeprefix("Color: ")
         val = self.combo_borders.get()
@@ -791,6 +808,7 @@ class App(ctk.CTk):
         render — this only previews the tiling geometry, it doesn't trigger any
         auto-render (preview stays manual, see project_preview_on_demand).
         """
+        self._update_grout_controls()
         if not choice:
             self._preview_pil_p = None
             self._preview_last_fit_p = None
@@ -1111,19 +1129,15 @@ class App(ctk.CTk):
         if self.output_dir:
             self.log(f"Output: {self.output_dir}")
 
+    # Mirroring and edge-aware matching are mutually exclusive: ticking one
+    # unticks the other. Neither is ever disabled, so switching takes one click.
     def _on_mirror_toggled(self):
         if self.check_mirror.get():
             self.check_edge_aware.deselect()
-            self.check_edge_aware.configure(state="disabled")
-        else:
-            self.check_edge_aware.configure(state="normal")
 
     def _on_edge_aware_toggled(self):
         if self.check_edge_aware.get():
             self.check_mirror.deselect()
-            self.check_mirror.configure(state="disabled")
-        else:
-            self.check_mirror.configure(state="normal")
 
     def select_input_p(self):
         self.path_p = filedialog.askopenfilename()
@@ -1165,7 +1179,8 @@ class App(ctk.CTk):
             self._border_settings()
         blend_strength = int((self.seg_blend.get() or "0%").replace("%", "")) / 100.0
         tint_strength = int((self.seg_tint.get() or "0%").replace("%", "")) / 100.0
-        save_used_tiles = bool(self.check_used_tiles.get())
+        save_settings = bool(self.check_save_settings.get())
+        input_path = self.path_p
 
         if res in ("8K", "16K"):
             self.log(f"NOTE: {res} rendering requires ~2-4 GB free RAM. "
@@ -1187,17 +1202,31 @@ class App(ctk.CTk):
         def _run():
             try:
                 self.smart_engine.create_mosaic(
-                    self.path_p, out, res, shape,
+                    input_path, out, res, shape,
                     tile_scale=scale, border_mode=border_mode,
                     blend_strength=blend_strength, tint_strength=tint_strength,
                     grout_preset=grout_preset,
                     grout_level=grout_level,
                     grout_style=grout_style,
                     grout_color=grout_color,
-                    save_used_tiles=save_used_tiles,
                     progress_cb=_progress, cancel_event=cancel_event,
                 )
                 self.log("DONE! Smart Mosaic saved.")
+                if save_settings:
+                    # What the engine really used: it drops edge-aware on a
+                    # 75-dim index.
+                    edge_aware, mirror = self.smart_engine._resolve_matching_modes()
+                    path = write_render_settings(
+                        out, input_path=input_path, resolution=res,
+                        tile_scale=scale, shape=shape,
+                        mirror=mirror, edge_aware=edge_aware,
+                        border_mode=border_mode, grout_preset=grout_preset,
+                        grout_level=grout_level, grout_style=grout_style,
+                        grout_color=grout_color,
+                        blend_strength=blend_strength,
+                        tint_strength=tint_strength,
+                    )
+                    self.log(f"Render settings saved: {path.name}")
             except RenderCancelled:
                 self.log("Render cancelled - no output file written.")
             except Exception as e:
