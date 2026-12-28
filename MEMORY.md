@@ -50,7 +50,7 @@
 - DECYZJA: Sprint 5 (archiwa food/places/dogs/flowers) ZAMKNIĘTY — NIE robić (8 GB pobrań za +16% przy ~15% straconych = zły ROI); wyjątek on-demand: places-only (2.3 GB → ~10%); ESRGAN odroczony — wraca TYLKO jeśli deep-zoom DZI ujawni widoczną miękkość kafli nie-COCO
 
 [2026-07-19] **Grout: 10 stylów kreski + paleta 12 kolorów** (commit `8945009`; propozycje `86975a5`)
-- `src/grout.py`: `draw_grout(style=…, color=…)` — `solid` = klasyczna ścieżka BIT-IDENTYCZNA (test `test_solid_default_is_the_classic_pass`); 10 stylów (zigzag, squiggle, double, stitch, beads, rope, bevel, neon, kintsugi, brush) przez `_draw_grout_styled`: syntezatory per-segment do masek L per warstwa koloru (bevel światło/cień, neon halo+rdzeń, kintsugi złoto+blik, beads obwódka+wypełnienie), kompozycja w kolejności deklaracji; ta sama maszyneria ss=4+BOX+paste-with-self co solid
+- `src/grout.py`: `draw_grout(style=…, color=…)` — `solid` = klasyczna ścieżka BIT-IDENTYCZNA (test `test_solid_default_is_the_classic_pass`); 10 stylów — AKTUALNA LISTA i zasada całych krawędzi: „Rozwiązane problemy” [2026-12-29]; pierwotnie (zigzag, squiggle, double, stitch, beads, rope, bevel, neon, kintsugi, brush) przez `_draw_grout_styled`: syntezatory per-segment do masek L per warstwa koloru (bevel światło/cień, neon halo+rdzeń, kintsugi złoto+blik, beads obwódka+wypełnienie), kompozycja w kolejności deklaracji; ta sama maszyneria ss=4+BOX+paste-with-self co solid
 - `GROUT_COLORS` (12, default black) + `resolve_color`/`color_names`/`style_names` (single source of truth dla GUI/CLI). CLI: `--grout-style`/`--grout-color` + sufiks batch tylko przy niedomyślnych; GUI: 2 menu, działają też w preview
 - Determinizm: faza/jitter z crc32 kwantowanych końcówek segmentu (zero RNG); amplitudy/okresy skalują się z szerokością poziomu (presety spójnie przeskalowują wzór); segmenty krótsze niż okres degradują do cienkiej kapsuły solid (gęste szwy łukowe zostają czystą linią)
 - Narzędzie propozycji stylów: `gen_grout_style_proposals.py` (NIE mylić z `gen_grout_proposals.py` 2026-07-05 = poziomy L1/L2/L3)
@@ -70,7 +70,20 @@
 
 ---
 
+[2026-12-29] **Podgląd ramek na żywo (S4)** — zdjęcie dopasowywane BEZ fugi (`_base_p` w `gui.py`), fuga nakładana przez `SmartEngine.overlay_grout` (bit w bit = render z fugą). Gap wymaga renderu → schemat. Osobny `PreviewRenderer(serial=True)` dla ramek. Render zdjęcia nadal tylko przyciskiem. Geometria działa bez indeksu: `SmartEngine.__new__(SmartEngine)`.
+
+---
+
 ## Rozwiązane problemy
+
+[2026-12-29] **Ciemna obwódka kadru (S2)** — kafle przecinające kadr były uśredniane z czarnym paddingiem w TRZECH kopiach kodu (kites, spectre, `_polygon_sector`). Teraz jedna `_sample_masked_sector`: średnia i wagi tylko z WIDOCZNEJ części maski, kafel bez widocznych pikseli pomijany. `dists_w_*` to od S2 prawdziwe odległości, nie kwadraty (koszt: 5-12% mniej unikalnych kafli w kształtach maskowanych). `forbidden_indices` zmierzone: całe pasmo zakazane w 0,1-1,7% sektorów, ograniczanie zbędne.
+
+[2026-12-29] **Style fugi na łukach (S3)** — wzór rysowany per segment rozpada się na krzywych (scales: 2961 segmentów = 411 krawędzi). `_join_edges` łączy segmenty w krawędź kafla, `_Edge.at(t, off)` adresuje ją długością łuku. Lista stylów: zigzag, sinusoid (dawny rope), double, stitch, beads, rope (nowy), bevel, neon, kintsugi, taper; squiggle/brush usunięte, calligraphy odrzucone przez usera. PUŁAPKA: `koch_snowflake` ma 168 tys. podpikselowych segmentów na 760x560 (sąsiednie płatki przybliżają szew różnie) — `_merge_subpixel`; w 16K ramki nadal ok. 20-60 min (szacunek).
+- PUŁAPKA: kolejność segmentów w `draw_grout` MA znaczenie dla pikseli AA na stykach (paste-with-self nie jest symetryczne), więc zmiana poziomów = różnice na ok. 0,1% pikseli.
+
+[2026-12-29] **Poziomy fugi w `penrose` (S5)** — suma współrzędnych klucza wierzchołka (Z^5) daje klasy 0..3, każdy romb ma dokładnie JEDEN wierzchołek klasy 0 lub 3 → dokładny podział na gwiazdę/łódkę/sześciokąt (poziom 2). Poziom 3: centra z okna akceptacji w przestrzeni prostopadłej skalowanego o phi^-2. PUŁAPKA: współrzędna prostopadła to `K + gamma` (znak plus), minus daje nieregularne grupy.
+
+[2026-12-29] **Audyt 49 kształtów (S6)** — `RAPORT_KSZTALTY.md`. Instrument szwów: render biblioteką z jednym BIAŁYM kaflem, ciemny piksel = dziura. Potwierdzone na kopii silnika, NIEWDROŻONE: P1 czarne kreski (tło ze zdjęcia), P2 hexagon_romb (podwójne przesunięcie próbki, dE 6,3→5,0), P3 promień zakazu 1,5→3,5 (powtórzenia 9,7%→0,2%). Plan: `PLAN_POPRAWKI.md` S6b.
 
 [2026-08-20] **Szum w niebie NAPRAWIONY — pasmo wierności koloru dla kary antypowtórzeniowej** (commit `4b675cc`; 574 testy; zamyka punkt ① z 2026-07-26)
 - **Wada:** kara `used_counts**2 * freq_penalty * 0.001` była NIEOGRANICZONA, więc licznik w końcu przerastał dowolną różnicę odległości w top-K. W płaskim niebie spychało to wybór poza wszystkie pasujące kafle, aż do ciemnych.
@@ -87,7 +100,7 @@
 - `bloom` USUNIĘTY (rejestr 50→**49**), `escher_lizard` → **`escher_hex`** (sama nazwa, geometria nietknięta), `_LUCAS_ANGLE` usunięty. Parametr `angle` w `_vogel_points`/`_graded_sunflower` ZOSTAJE — nazywa stałą definiującą kratę, usuwanie ruszałoby kod 5 ocalałych kształtów bez zysku.
 - **Kryterium przyjęte na stałe:** *kształt zasługuje na slot, jeśli różni się w MOZAICE, nie na diagramie.* `bloom` przechodził bramkę odrębności na GEOMETRII (kąt Lucasa to realna różnica) i mimo to był duplikatem pod zdjęciami — **bramka geometryczna nie wystarcza**.
 - **Audyt kolateralny: 88/88 goldenów BIT-W-BIT** ⇒ regeneracja zbędna. Przy cullu 59→50 trzeba było domykać graf AST; teraz goldeny pokrywają CAŁY rejestr, więc `python -m src.tools.regen_goldens --check` z raportem „BIT-IDENTICAL" jest gotowym dowodem braku szkód.
-- ⚠ **PNG schematu musi iść razem z nazwą** — GUI szuka `assets/shape_schemes/<nazwa>.png` po nazwie kształtu, inaczej „no scheme preview".
+- ⚠ **PNG schematu musi iść razem z nazwą** — GUI szuka `assets/shape_schemes/<nazwa>.png` po nazwie kształtu, inaczej „no scheme preview". **(Nieaktualne od 2026-12-29: GUI rysuje schemat z geometrii silnika — `src/grout_preview.py`; PNG nieużywane przez GUI.)**
 - ⚠ **Konwencja narzędzi propozycji = ZERO SIEROT** względem rejestru (precedens `kepler_ty`): wyciąć generator + udokumentować powód w nagłówku.
 - **Liczniki do aktualizacji przy KAŻDEJ zmianie rejestru:** README EN/PL (tabela 5 rodzin — nagłówki `(N)` muszą zgadzać się z liczbą wypisanych nazw, suma = rejestr; + 3 wzmianki „N tilings"), `docs/index.html` (title, meta description, OG, twitter, JSON-LD, `<h2>`, lista alfabetyczna). Weryfikować skryptem przeciw `SHAPE_MODES`, nie okiem.
 
