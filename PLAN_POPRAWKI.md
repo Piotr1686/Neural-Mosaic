@@ -10,7 +10,7 @@ Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 | S0 | Goldeny 5 brakujących kształtów | Sonnet | [x] |
 | S1 | GUI: 2, 10, 11 | Sonnet | [x] |
 | S2 | Brzegi i odległości: 9, 14 | Opus | [x] |
-| S3 | Style ramek: 4-8 | Opus | [ ] |
+| S3 | Style ramek: 4-8 | Opus | [x] |
 | S4 | Podgląd ramek na żywo: 1 | Sonnet | [ ] |
 | S5 | Grupy w penrose: 3 | Opus | [ ] |
 | S6 | Audyt 49 kształtów + raport: 13 | Opus | [ ] |
@@ -68,6 +68,9 @@ do akceptacji usera, dopiero potem wdrożenie.
   Na planszy obok także `calligraphy` (grubość zależna od kierunku) do porównania.
 - Przy okazji: `double` krzyżuje linie w narożnikach.
 - `solid` musi zostać bit-w-bit. CLI/GUI biorą nazwy ze `style_names()`.
+
+**Decyzja usera (2026-12-28):** bevel zostaje, `calligraphy` odrzucone, `sinusoid`
+ma falę także na łukach. Plansza: `output/grout_proposals/s3/`.
 
 ## S4 - podgląd na żywo (`src/gui.py`)
 - Po wyborze kształtu: schemat rysowany z geometrii silnika + aktualne ramki.

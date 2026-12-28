@@ -37,8 +37,9 @@ Pure Python + PIL. Deterministic (no RNG here).
 """
 import math
 import zlib
+from bisect import bisect_right
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 # ---------------------------------------------------------------------------
 # Width presets
@@ -222,7 +223,7 @@ def draw_grout(img, by_level, level_w, color=(0, 0, 0), ss=4, style="solid"):
     renderer, which synthesises decorative strokes along the same classified
     segments. ``color`` is the base stroke colour; styles with intrinsic
     accents (bevel shading, neon core, kintsugi highlight, bead rims) derive
-    them from it by mixing towards white/black.
+    them from it by mixing towards white/black. Black neon glows cyan.
 
     ``by_level`` — output of :func:`classify_edges`. ``level_w`` — ``{level:
     width_px}`` (e.g. from :func:`scale_widths`); a level with width <= 0 is
@@ -364,26 +365,6 @@ def _sy_zigzag(m, a, b, wd, ss):
     _blit_polyline(m["main"], pts, 0.55 * wd, ss)
 
 
-def _sy_squiggle(m, a, b, wd, ss):
-    L, u, n = _seg_frame(a, b)
-    P = 6.0 * wd
-    if L < P:
-        _blit_polyline(m["main"], [a, b], 0.5 * wd, ss)
-        return
-    step = max(0.7 * wd, 1.0)
-    pts = [_at(a, u, n, t, 1.5 * wd * math.sin(2 * math.pi * t / P))
-           for t in _frange(0.0, L, step)] + [b]
-    _blit_polyline(m["main"], pts, 0.55 * wd, ss)
-
-
-def _sy_double(m, a, b, wd, ss):
-    _, u, n = _seg_frame(a, b)
-    for off in (-1.1 * wd, 1.1 * wd):
-        pa = (a[0] + off * n[0], a[1] + off * n[1])
-        pb = (b[0] + off * n[0], b[1] + off * n[1])
-        _blit_polyline(m["main"], [pa, pb], 0.45 * wd, ss)
-
-
 def _sy_stitch(m, a, b, wd, ss):
     L, u, n = _seg_frame(a, b)
     dash, gap = 2.2 * wd, 2.2 * wd
@@ -412,40 +393,6 @@ def _sy_beads(m, a, b, wd, ss):
         _blit_dot(m["fill"], c, r, ss)
 
 
-def _sy_rope(m, a, b, wd, ss):
-    L, u, n = _seg_frame(a, b)
-    span = 2.6 * wd
-    if L < 2 * span:
-        _blit_polyline(m["main"], [a, b], 0.5 * wd, ss)
-        return
-    k, t = 0, 0.0
-    while t + span <= L:
-        side = 1.0 if k % 2 == 0 else -1.0
-        c = t + span / 2
-        pts = [_at(a, u, n, c + (span / 2) * math.cos(ph),
-                   side * (span / 2) * math.sin(ph))
-               for ph in [i * math.pi / 8 for i in range(9)]]
-        _blit_polyline(m["main"], pts, 0.5 * wd, ss)
-        k, t = k + 1, t + span
-
-
-def _sy_bevel(m, a, b, wd, ss):
-    _, u, n = _seg_frame(a, b)
-    # global light from the top-left: the light stripe sits on whichever side
-    # of the seam faces it
-    light = n if (n[0] + n[1]) < 0 else (-n[0], -n[1])
-    for key, sgn in (("light", 1.0), ("dark", -1.0)):
-        off = 0.55 * wd * sgn
-        pa = (a[0] + off * light[0], a[1] + off * light[1])
-        pb = (b[0] + off * light[0], b[1] + off * light[1])
-        _blit_polyline(m[key], [pa, pb], 0.5 * wd, ss)
-
-
-def _sy_neon(m, a, b, wd, ss):
-    for key, f in (("halo1", 3.2), ("halo2", 1.9), ("mid", 1.1), ("core", 0.5)):
-        _blit_polyline(m[key], [a, b], f * wd, ss)
-
-
 def _sy_kintsugi(m, a, b, wd, ss):
     L, u, n = _seg_frame(a, b)
     step = 2.5 * wd
@@ -461,16 +408,6 @@ def _sy_kintsugi(m, a, b, wd, ss):
     _blit_polyline(m["hl"], pts, 0.3 * wd, ss)
 
 
-def _sy_brush(m, a, b, wd, ss):
-    L, u, n = _seg_frame(a, b)
-    ph = ((_seg_crc(a, b) & 255) / 255.0) * 2 * math.pi
-    step = max(0.6 * wd, 1.0)
-    for t in _frange(0.0, L, step):
-        r = wd * (0.30 + 0.55 * (0.5 + 0.5 * math.sin(t / (7.0 * wd) + ph)))
-        _blit_dot(m["main"], _at(a, u, n, t, 0), r, ss)
-    _blit_dot(m["main"], b, 0.35 * wd, ss)
-
-
 def _frange(a, b, step):
     t = a
     while t <= b:
@@ -478,28 +415,336 @@ def _frange(a, b, step):
         t += step
 
 
-# style -> (ordered colour layers, per-segment draw fn). A layer is
-# (mask_key, colour_fn(base_rgb) -> rgb, alpha).
+# ---------------------------------------------------------------------------
+# Whole-edge strokes (2026-12-28). A curved seam reaches us as dozens of tiny
+# segments, so any per-segment pattern falls apart on it. These styles first
+# join the segments of one tile edge (`_join_edges`) and then draw along the
+# whole edge, addressing it by arc length (`_Edge.at`). A renderer has the
+# signature ``fn(img, edges, level_w, color, ss)`` with edges = [(level, _Edge)].
+# ---------------------------------------------------------------------------
+_BLACK, _WHITE = (0, 0, 0), (255, 255, 255)
+_MAX_EDGE_TURN = 35.0     # degrees; a sharper bend is a tile corner
+
+
+class _Edge:
+    """One tile edge: a polyline addressed by arc length and normal offset."""
+
+    __slots__ = ("pts", "cum", "normals", "length")
+
+    def __init__(self, pts):
+        self.pts = pts
+        self.cum = [0.0]
+        seg_n = []
+        for p, q in zip(pts, pts[1:]):
+            L, _, n = _seg_frame(p, q)
+            self.cum.append(self.cum[-1] + L)
+            seg_n.append(n)
+        self.length = self.cum[-1]
+        self.normals = []
+        for i in range(len(pts)):
+            n0, n1 = seg_n[max(0, i - 1)], seg_n[min(i, len(seg_n) - 1)]
+            nx, ny = n0[0] + n1[0], n0[1] + n1[1]
+            d = math.hypot(nx, ny) or 1.0
+            self.normals.append((nx / d, ny / d))
+
+    def at(self, t, off=0.0):
+        """Point at arc length ``t``, moved ``off`` px along the normal. Beyond
+        the ends it continues straight, so round strokes are not squashed."""
+        i = min(max(bisect_right(self.cum, t) - 1, 0), len(self.pts) - 2)
+        L = self.cum[i + 1] - self.cum[i]
+        f = (t - self.cum[i]) / L if L else 0.0
+        g = min(1.0, max(0.0, f))
+        (px, py), (qx, qy) = self.pts[i], self.pts[i + 1]
+        (ax, ay), (bx, by) = self.normals[i], self.normals[i + 1]
+        return (px + (qx - px) * f + (ax + (bx - ax) * g) * off,
+                py + (qy - py) * f + (ay + (by - ay) * g) * off)
+
+
+def _tooth_px(wd):
+    return max(4.0, 2.0 * wd)
+
+
+def _thin(pts, gap):
+    """Drop vertices closer than ``gap`` px to the last kept one; ends stay."""
+    kept = [pts[0]]
+    for p in pts[1:-1]:
+        if math.dist(p, kept[-1]) >= gap and math.dist(p, pts[-1]) >= gap:
+            kept.append(p)
+    return kept + [pts[-1]]
+
+
+def _merge_subpixel(by_level, level_w, active):
+    """Snap a seam made of sub-pixel segments to a grid of half a stroke.
+
+    Only koch_snowflake needs it: its two flake sizes approximate the shared
+    seam with slightly different sub-pixel teeth, so the seam arrives twice and
+    tangled. Anything with segments of a pixel or more is returned untouched.
+    """
+    segs = [s for level in active for s in by_level[level]]
+    if not segs or sum(math.dist(a, b) for a, b in segs) / len(segs) >= 1.0:
+        return by_level
+    grid = max(1.5, 0.5 * min(level_w[level] for level in active))
+    out, seen = {1: [], 2: [], 3: []}, set()
+    for level in reversed(active):            # the highest level wins a tie
+        for a, b in by_level[level]:
+            ka, kb = ((round(p[0] / grid), round(p[1] / grid)) for p in (a, b))
+            k = (ka, kb) if ka <= kb else (kb, ka)
+            if ka != kb and k not in seen:
+                seen.add(k)
+                out[level].append(tuple((x * grid, y * grid) for x, y in (ka, kb)))
+    return out
+
+
+def _join_edges(by_level, level_w):
+    """Join classified segments into whole tile edges: ``[(level, _Edge)]``.
+
+    An edge runs through a vertex only if exactly two segments of the same level
+    meet there and the bend is gentle; junctions and tile corners end it. Levels
+    that are not drawn are ignored, so they cannot cut a group outline short.
+
+    Bends between two segments shorter than about the stroke itself are teeth of
+    a fractal seam (koch_snowflake), not tile corners: the edge runs through them
+    and `_thin` drops the detail no stroke could show. Without this every tooth
+    was drawn as an edge of its own, thousands of times slower.
+    """
+    active = [level for level in (1, 2, 3) if level_w.get(level, 0) > 0]
+    by_level = _merge_subpixel(by_level, level_w, active)
+    inc = {}
+    for level in active:
+        for a, b in by_level[level]:
+            ka, kb = _vkey(a), _vkey(b)
+            if ka != kb:
+                inc.setdefault(ka, []).append((level, a, b, kb))
+                inc.setdefault(kb, []).append((level, b, a, ka))
+
+    def onward(prev, here, level):
+        meet = inc[_vkey(here)]
+        if len(meet) != 2:
+            return None
+        kp = _vkey(prev)
+        onw = [m for m in meet if m[3] != kp]
+        if len(onw) != 1 or onw[0][0] != level:
+            return None
+        _, p, q, _ = onw[0]
+        tooth = _tooth_px(level_w[level])
+        if math.dist(prev, here) < tooth and math.dist(p, q) < tooth:
+            return q
+        turn = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])
+                            - math.atan2(here[1] - prev[1], here[0] - prev[0]))
+        return q if abs((turn + 180.0) % 360.0 - 180.0) <= _MAX_EDGE_TURN else None
+
+    def key(a, b):
+        ka, kb = _vkey(a), _vkey(b)
+        return (ka, kb) if ka <= kb else (kb, ka)
+
+    edges, used = [], set()
+    for level in active:
+        for a, b in by_level[level]:
+            k = key(a, b)
+            if k in used or k[0] == k[1]:
+                continue
+            used.add(k)
+            pts = [a, b]
+            for _ in range(2):                # grow forwards, then backwards
+                while True:
+                    q = onward(pts[-2], pts[-1], level)
+                    if q is None or key(pts[-1], q) in used:
+                        break
+                    used.add(key(pts[-1], q))
+                    pts.append(q)
+                pts.reverse()
+            edges.append((level, _Edge(_thin(pts, 0.5 * level_w[level]))))
+    return edges
+
+
+def _local(pts, pad, ss):
+    """Supersampled buffer around ``pts``: (image, draw, origin, to_local)."""
+    x0 = math.floor(min(p[0] for p in pts) - pad) - 1
+    y0 = math.floor(min(p[1] for p in pts) - pad) - 1
+    x1 = math.ceil(max(p[0] for p in pts) + pad) + 1
+    y1 = math.ceil(max(p[1] for p in pts) + pad) + 1
+    loc = Image.new("L", ((x1 - x0) * ss, (y1 - y0) * ss), 0)
+    return (loc, ImageDraw.Draw(loc), (x0, y0),
+            lambda p: ((p[0] - x0) * ss, (p[1] - y0) * ss))
+
+
+def _commit(mask, loc, origin, ss):
+    """Downsample a local buffer and merge it into ``mask`` (maximum wins, so
+    neighbouring edges never add up at a corner)."""
+    loc = loc.resize((loc.width // ss, loc.height // ss), Image.Resampling.BOX)
+    box = (*origin, origin[0] + loc.width, origin[1] + loc.height)
+    mask.paste(ImageChops.lighter(mask.crop(box), loc), origin)
+
+
+def _blit_strokes(mask, strokes, wd, ss):
+    """Many round-capped polylines of one width through a single buffer."""
+    if not strokes:
+        return
+    loc, d, origin, to = _local([p for st in strokes for p in st], wd / 2, ss)
+    lw = max(1, round(wd * ss))
+    r = lw / 2.0
+    for st in strokes:
+        pts = [to(p) for p in st]
+        d.line(pts, fill=255, width=lw, joint="curve")
+        for x, y in (pts[0], pts[-1]):
+            d.ellipse([x - r, y - r, x + r, y + r], fill=255)
+    _commit(mask, loc, origin, ss)
+
+
+def _line_mask(size, edges, level_w, factor, ss):
+    mask = Image.new("L", size, 0)
+    for level, e in edges:
+        _blit_strokes(mask, [e.pts], factor * level_w[level], ss)
+    return mask
+
+
+def _st_sinusoid(img, edges, level_w, color, ss):
+    mask = Image.new("L", img.size, 0)
+    for level, e in edges:
+        wd = max(2.0, float(level_w[level]))  # below 2 px the wave is just noise
+        span = 2.6 * wd
+        if e.length < 2 * span:
+            _blit_strokes(mask, [e.pts], 0.5 * wd, ss)
+            continue
+        waves = []
+        for k in range(int(e.length / span)):
+            side = 1.0 if k % 2 == 0 else -1.0
+            waves.append([e.at((k + 0.5 + 0.5 * math.cos(ph)) * span,
+                               side * span / 2 * math.sin(ph))
+                          for ph in [i * math.pi / 8 for i in range(9)]])
+        _blit_strokes(mask, waves, 0.5 * wd, ss)
+    img.paste(color, (0, 0), mask)
+
+
+def _st_double(img, edges, level_w, color, ss):
+    # The outline of one wide line. Offsetting each segment separately made the
+    # two strokes cross at every corner.
+    img.paste(color, (0, 0), ImageChops.subtract(
+        _line_mask(img.size, edges, level_w, 2.65, ss),
+        _line_mask(img.size, edges, level_w, 1.75, ss)))
+
+
+def _st_taper(img, edges, level_w, color, ss):
+    """Leaf-shaped edges: 30% of the width at the corners, 130% mid-edge."""
+    mask = Image.new("L", img.size, 0)
+    for level, e in edges:
+        wd = float(level_w[level])
+        n = max(12, min(64, math.ceil(e.length / 2)))
+        left, right = [], []
+        for i in range(n + 1):
+            h = wd * (0.3 + math.sin(math.pi * i / n)) / 2
+            left.append(e.at(e.length * i / n, h))
+            right.append(e.at(e.length * i / n, -h))
+        loc, d, origin, to = _local(left + right, wd, ss)
+        d.polygon([to(p) for p in left + right[::-1]], fill=255)
+        r = 0.15 * wd * ss
+        for x, y in (to(e.pts[0]), to(e.pts[-1])):
+            d.ellipse([x - r, y - r, x + r, y + r], fill=255)
+        _commit(mask, loc, origin, ss)
+    img.paste(color, (0, 0), mask)
+
+
+def _st_rope(img, edges, level_w, color, ss):
+    """A thick band of slanted, highlighted strands (at least 6 px wide, or the
+    strands could not be told apart)."""
+    body = color if sum(color) > 150 else _mix(color, _WHITE, 0.30)
+    rim, strand, shine = (Image.new("L", img.size, 0) for _ in range(3))
+    for level, e in edges:
+        band = max(6.0, 2.6 * level_w[level])
+        _blit_strokes(rim, [e.pts], band, ss)
+        n = max(1, round(e.length / (0.62 * band)))
+        period = e.length / n
+        r = 0.36 * min(period, band)
+        reach = band / 2 - r - 0.06 * band
+        strands, shines = [], []
+        for i in range(n):
+            t = (i + 0.5) * period
+            strands.append([e.at(t + x * 0.42 * band, x * reach)
+                            for x in (-1, -0.6, -0.2, 0.2, 0.6, 1)])
+            shines.append([e.at(t + (x * 0.42 - 0.10) * band, x * reach)
+                           for x in (-0.6, -0.2, 0.2, 0.5)])
+        _blit_strokes(strand, strands, 2 * r, ss)
+        _blit_strokes(shine, shines, 0.55 * r, ss)
+    img.paste(_mix(color, _BLACK, 0.7), (0, 0), rim)
+    img.paste(body, (0, 0), strand)
+    img.paste(_mix(body, _WHITE, 0.55), (0, 0), shine)
+
+
+_BEVEL_STEPS = 8
+
+
+def _st_bevel(img, edges, level_w, color, ss):
+    """Raised tiles lit from the top-left: each edge brightens the tile below or
+    right of it and shades the one above or left, fading into the tile."""
+    light, dark = Image.new("L", img.size, 0), Image.new("L", img.size, 0)
+    for level, e in edges:
+        depth = max(4.0, 2.6 * level_w[level])
+        for side in (1.0, -1.0):
+            lit = [side * (n[0] + n[1]) / math.sqrt(2) for n in e.normals]
+            bufs = {}
+            # Widest strip first, each brighter one painted over it. The inner
+            # rim is shortened towards both ends, which mitres the corners.
+            for k in range(_BEVEL_STEPS, 0, -1):
+                deep = depth * k / _BEVEL_STEPS
+                trim = min(0.45 * e.length, 0.6 * deep)
+                shrink = 1.0 - 2.0 * trim / e.length if e.length else 0.0
+                inner = [e.at(trim + t * shrink, side * deep) for t in e.cum]
+                level_k = 1.0 - (k - 1) / _BEVEL_STEPS
+                for i in range(len(e.pts) - 1):
+                    v = (lit[i] + lit[i + 1]) / 2
+                    mask = light if v > 0 else dark
+                    if id(mask) not in bufs:
+                        bufs[id(mask)] = (mask, _local(e.pts, depth, ss))
+                    _, d, _, to = bufs[id(mask)][1]
+                    d.polygon([to(e.pts[i]), to(e.pts[i + 1]),
+                               to(inner[i + 1]), to(inner[i])],
+                              fill=round(255 * level_k * abs(v)))
+            for mask, (loc, _, origin, _) in bufs.values():
+                _commit(mask, loc, origin, ss)
+    img.paste(_WHITE, (0, 0), light.point(lambda v: round(v * 0.60)))
+    img.paste(_BLACK, (0, 0), dark.point(lambda v: round(v * 0.65)))
+    img.paste(color, (0, 0), _line_mask(img.size, edges, level_w, 0.35, ss))
+
+
+def _st_neon(img, edges, level_w, color, ss):
+    """A bright core in a soft glow. The glow is screened on, so it only ever
+    adds light; the photo is dimmed a little under it, or it would vanish on
+    bright skies. Black cannot glow and is replaced with cyan."""
+    if color == _BLACK:
+        color = GROUT_COLORS["cyan"]
+    wd = min(w for w in level_w.values() if w > 0)
+    base = _line_mask(img.size, edges, level_w, 1.2, ss)
+    near = base.filter(ImageFilter.GaussianBlur(1.3 * wd + 0.5))
+    far = base.filter(ImageFilter.GaussianBlur(4.0 * wd + 1.0))
+    del base
+    dim = far.point(lambda v: 255 - min(110, int(v * 1.5)))
+    glow = ImageChops.add(near.point(lambda v: min(255, int(v * 1.3))),
+                          far.point(lambda v: min(255, int(v * 1.5))))
+    del near, far
+    img.paste(Image.merge("RGB", [
+        ImageChops.screen(ImageChops.multiply(band, dim),
+                          glow.point(lambda v, c=c: v * c // 255))
+        for band, c in zip(img.split(), color)]), (0, 0))
+    img.paste(_mix(color, _WHITE, 0.85), (0, 0),
+              _line_mask(img.size, edges, level_w, 0.6, ss))
+
+
+# Per-segment style -> (ordered colour layers, per-segment draw fn). A layer is
+# (mask_key, colour_fn(base_rgb) -> rgb, alpha). Whole-edge style -> renderer.
 _STYLES = {
     "zigzag":   ([("main", lambda c: c, 1.0)], _sy_zigzag),
-    "squiggle": ([("main", lambda c: c, 1.0)], _sy_squiggle),
-    "double":   ([("main", lambda c: c, 1.0)], _sy_double),
+    "sinusoid": _st_sinusoid,
+    "double":   _st_double,
     "stitch":   ([("main", lambda c: c, 1.0)], _sy_stitch),
     "beads":    ([("rim", lambda c: _mix(c, (0, 0, 0), 0.55), 1.0),
                   ("fill", lambda c: c, 1.0)], _sy_beads),
-    "rope":     ([("main", lambda c: c, 1.0)], _sy_rope),
-    "bevel":    ([("light", lambda c: _mix(c, (255, 255, 255), 0.75), 0.55),
-                  ("dark", lambda c: _mix(c, (0, 0, 0), 0.80), 0.65)],
-                 _sy_bevel),
-    "neon":     ([("halo1", lambda c: c, 0.18),
-                  ("halo2", lambda c: c, 0.38),
-                  ("mid", lambda c: _mix(c, (255, 255, 255), 0.45), 0.70),
-                  ("core", lambda c: _mix(c, (255, 255, 255), 0.90), 1.0)],
-                 _sy_neon),
+    "rope":     _st_rope,
+    "bevel":    _st_bevel,
+    "neon":     _st_neon,
     "kintsugi": ([("gold", lambda c: c, 1.0),
                   ("hl", lambda c: _mix(c, (255, 255, 255), 0.55), 0.90)],
                  _sy_kintsugi),
-    "brush":    ([("main", lambda c: c, 1.0)], _sy_brush),
+    "taper":    _st_taper,
 }
 DEFAULT_STYLE = "solid"
 
@@ -510,6 +755,11 @@ def style_names():
 
 
 def _draw_grout_styled(img, by_level, level_w, color, ss, style):
+    if callable(_STYLES[style]):
+        edges = _join_edges(by_level, level_w)
+        if edges:
+            _STYLES[style](img, edges, level_w, color, ss)
+        return
     layers, draw_fn = _STYLES[style]
     masks = {key: Image.new("L", img.size, 0) for key, _, _ in layers}
     for level in (1, 2, 3):

@@ -1158,7 +1158,7 @@ def test_grout_is_noop_for_unsupported_shape():
 # decorative stroke styles + colour palette (2026-07-19)
 # ---------------------------------------------------------------------------
 from src.grout import (GROUT_COLORS, classify_edges as _classify,
-                       color_names, draw_grout as _draw, resolve_color,
+                       _join_edges, color_names, draw_grout as _draw, resolve_color,
                        style_names)
 
 
@@ -1178,9 +1178,9 @@ def _style_canvas():
 def test_style_names_start_with_solid_and_cover_the_verdict():
     names = style_names()
     assert names[0] == "solid"
-    assert set(names[1:]) == {"zigzag", "squiggle", "double", "stitch",
+    assert set(names[1:]) == {"zigzag", "sinusoid", "double", "stitch",
                               "beads", "rope", "bevel", "neon", "kintsugi",
-                              "brush"}, "accepted style set drifted"
+                              "taper"}, "accepted style set drifted"
 
 
 def test_solid_default_is_the_classic_pass():
@@ -1219,6 +1219,79 @@ def test_short_segments_fall_back_to_solid_capsule_not_garbage():
     _draw(img, by_level, {1: 6}, style="zigzag")
     arr = np.asarray(img)
     assert (arr.sum(axis=2) < 90).sum() > 20, "fallback drew no line at all"
+
+
+def _arc(n=40, r=60.0, c=(80.0, 80.0)):
+    pts = [(c[0] + r * np.cos(np.pi * i / n), c[1] - r * np.sin(np.pi * i / n))
+           for i in range(n + 1)]
+    return list(zip(pts, pts[1:]))
+
+
+def test_curved_seam_is_joined_into_one_edge():
+    edges = _join_edges({1: _arc(), 2: [], 3: []}, {1: 4})
+    assert len(edges) == 1
+    assert edges[0][1].length == pytest.approx(np.pi * 60, rel=0.01)
+
+
+def test_tile_corners_and_junctions_end_an_edge():
+    _, by_level = _style_canvas()
+    # 2x2 squares: 12 unit sides, each cut by a corner or a junction.
+    edges = _join_edges(by_level, {1: 4, 2: 4, 3: 4})
+    assert len(edges) == 12
+    assert all(e.length == pytest.approx(100) for _, e in edges)
+
+
+def test_fractal_teeth_are_not_tile_corners():
+    # A 1.5 px zigzag with 90-degree bends is one seam, not 40 edges.
+    pts = [(10 + i * 1.1, 30 + (i % 2) * 1.1) for i in range(41)]
+    by_level = {1: list(zip(pts, pts[1:])), 2: [], 3: []}
+    assert len(_join_edges(by_level, {1: 3})) == 1
+
+
+def test_undrawn_levels_do_not_cut_a_group_outline():
+    by_level = {1: [((50, 0), (50, 40))],
+                2: [((0, 0), (50, 0)), ((50, 0), (100, 0))], 3: []}
+    assert len(_join_edges(by_level, {1: 0, 2: 4})) == 1
+    assert len(_join_edges(by_level, {1: 2, 2: 4})) == 3
+
+
+def test_sinusoid_waves_on_curves_too():
+    # Painted pixels must leave the arc by about half a wave on both sides.
+    img = Image.new("RGB", (160, 160), (255, 255, 255))
+    _draw(img, {1: _arc(), 2: [], 3: []}, {1: 4}, style="sinusoid")
+    ys, xs = np.nonzero(np.asarray(img)[..., 0] < 100)
+    radius = np.hypot(xs - 80, ys - 80)
+    assert radius.min() < 57 and radius.max() > 63
+
+
+def test_black_neon_glows_cyan():
+    outs = []
+    for name in ("black", "cyan"):
+        img, by_level = _style_canvas()
+        _draw(img, by_level, {1: 6}, color=resolve_color(name), style="neon")
+        outs.append(np.asarray(img))
+    assert np.array_equal(*outs)
+
+
+def test_double_strokes_do_not_cross_at_the_junction():
+    img, by_level = _style_canvas()
+    _draw(img, by_level, {1: 8}, color=resolve_color("white"), style="double")
+    # The middle of the crossing stays bare; the strokes turn the corner.
+    assert np.all(np.asarray(img)[94:107, 94:107] == 120)
+
+
+def test_taper_is_thin_at_corners_and_thick_mid_edge():
+    img, by_level = _style_canvas()
+    _draw(img, by_level, {1: 12}, style="taper")
+    ink = np.asarray(img)[..., 0] < 60
+    assert ink[85:115, 50].sum() > 1.7 * ink[85:115, 90].sum()
+
+
+def test_bevel_lights_the_tile_below_a_seam_and_shades_the_one_above():
+    img, by_level = _style_canvas()
+    _draw(img, by_level, {1: 6}, style="bevel")
+    column = np.asarray(img)[:, 50, 0].astype(int)
+    assert column[104] > 120 > column[96]
 
 
 def test_grout_color_palette_resolves_and_rejects():
