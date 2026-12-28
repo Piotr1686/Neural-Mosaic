@@ -58,9 +58,9 @@
 </div>
 
 <header class="hero wrap">
-  <h1>A photograph, rebuilt from thousands of photographs</h1>
+  <h1>Photomosaics rebuilt from thousands of photographs</h1>
   <p class="lede">
-    Neural-Mosaic is an open-source desktop application that turns any image into a
+    Neural-Mosaic is an open-source Python desktop application that turns any image into a
     photomosaic at up to <strong>16K</strong> resolution — assembled from a library of
     photographs or from typographic glyphs, and laid out on any of <strong>49 tilings</strong>,
     from a plain square grid to the spectre aperiodic monotile.
@@ -86,7 +86,8 @@
     original photograph; step in and it dissolves into hundreds of thousands of individual
     pictures. Neural-Mosaic does this at print resolution and gives you control over the two
     things most mosaic tools fix for you: the <em>geometry of the cells</em> and the
-    <em>material they are made of</em>.
+    <em>material they are made of</em>. It sits where image processing meets generative art:
+    the colour matching is measured, the tessellation is yours to choose.
   </p>
   <ul class="specs">
     <li><span class="k">Max output</span><span class="v">16K · 133 MP</span></li>
@@ -142,8 +143,8 @@
     Every library image is reduced to a <strong>5×5 grid of CIELAB colour means</strong> — a
     75-dimensional fingerprint. CIELAB is used rather than RGB because distance in that space
     tracks how different two colours <em>look</em> to a human eye, not how far apart their
-    numbers happen to be. Matching a cell is then a nearest-neighbour query in 75 dimensions,
-    answered with a k-d tree over the whole library.
+    numbers happen to be. Matching a cell is then a nearest-neighbour search in 75 dimensions,
+    run as an exhaustive comparison against the whole library.
   </p>
   <p>
     Using a 5×5 grid rather than one average colour matters: a tile is chosen because its
@@ -175,8 +176,8 @@
   <h2>49 tilings</h2>
   <p>
     The cell geometry is a first-class setting, not a filter applied afterwards. Every tiling
-    below partitions the frame exactly — no gaps, no overlaps — and each is covered by
-    pixel-exact regression tests so a render is reproducible.
+    below partitions the frame exactly — no gaps, no overlaps — and 44 of the 49 are
+    pinned by pixel-exact regression tests, so a render is reproducible.
   </p>
   <p>
     They range from ordinary lattices (square, hexagon, brick wall) through classical
@@ -239,6 +240,28 @@ python -m src.cli render input/portrait.jpg --engine smart --shape spectre --res
     Full instructions, hardware notes and the architecture write-up are in the
     <a href="https://github.com/Piotr1686/Neural-Mosaic#readme">README</a>.
   </p>
+</section>
+
+<section id="stack" class="prose">
+  <h2>Built with</h2>
+  <p>
+    The rendering engines are plain Python on the CPU — no GPU and no neural network, despite
+    the name. The work is split between colour science, computational geometry and image
+    processing:
+  </p>
+  <ul>
+    <li><strong>NumPy</strong> — compares every cell with every library tile in a single float32
+      matrix product.</li>
+    <li><strong>SciPy</strong> — a k-d tree finds neighbouring cells so the same photograph is not
+      reused side by side; its Voronoi routines generate the organic tilings.</li>
+    <li><strong>scikit-image</strong> — converts RGB to CIELAB for perceptual colour matching.</li>
+    <li><strong>Pillow</strong> — rasterises the polygon masks and glyphs, and composites the
+      final image.</li>
+    <li><strong>fontTools</strong> — checks which characters a font really contains before they
+      are used as tiles.</li>
+    <li><strong>CustomTkinter</strong> — the desktop interface.</li>
+    <li><strong>pytest</strong> — golden-image tests that pin renders pixel for pixel.</li>
+  </ul>
 </section>
 
 <section id="writeups" class="prose">

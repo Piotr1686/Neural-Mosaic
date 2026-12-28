@@ -131,6 +131,12 @@
 
 ## Aktywne TODO (długoterminowe)
 
+[2026-12-28] **ODŁOŻONE (opcjonalne): dosypanie zdjęć do biblioteki + ponowna kalibracja `freq_tolerance_de`** — decyzja usera: „na później, w razie czego"
+- **Po co:** w płaskim niebie brakuje kafli w wąskim ΔE od jego koloru (~800 na zdjęciu testowym), więc `freq_tolerance_de` tylko wymienia szum na powtórzenia (tol=2,0: sky_std 5,23 / max 118 użyć). Więcej PASUJĄCYCH kafli poprawia obie rzeczy naraz.
+- **Kiedy wrócić:** gdy na realnym renderze 8K nadal przeszkadzają powtórzenia lub szum. Główna wada jest już naprawiona (`4b675cc`), krok nie jest konieczny.
+- **Jakie zdjęcia:** liczy się rodzaj, nie liczba — gładkie, jednolite kadry (niebo w różnych odcieniach i jasnościach, mgła, chmury, spokojna woda, śnieg, gładkie ściany).
+- **Kolejność:** (1) odtworzyć sondę `freqtol_probe.py` (zaginęła ze scratchpada) w `src/tools/` i sprawdzić ją z tabelą @8K z 2026-08-20 na STARYM indeksie; (2) dodać zdjęcia do `data/library_public/tiles/`; (3) `python -m src.indexer_smart`; (4) sweep @8K, tol ∈ {0,5·1·2·4·8}, `freq_penalty=30`, `grout_preset=None`, bez blend/tint; (5) ustawić `DEFAULT_FREQ_TOLERANCE_DE` w `src/engine_smart.py`. Goldenów nie regenerować (fixture przypina 2,0).
+
 [2026-08-15] **Szum w niebie ROZSTRZYGNIĘTY pomiarowo — to `freq_penalty`, nie blend/tint** (→ NAPRAWIONE 2026-08-20, patrz „Rozwiązane problemy")
 - **Sweep blend/tint = ślepa uliczka.** `square` @2K, blend ∈ {0,10·0,20·0,30} × tint ∈ {0,10·0,25}: monotonicznie, BEZ kolana. Maksimum dozwolonego zakresu (0,30/0,25) daje `sky_std` 6,43 przy 8,89 dla 0/0 — tylko **−28%** i wciąż **4,9× oryginał** (1,307). Nie wracać do strojenia blend/tint jako lekarstwa na szum.
 - **Grout zanieczyszczał metrykę.** `draw_grout` rysuje PO blendzie jako twarda nakładka (świadoma decyzja, komentarz w `_do_render`), więc czarne linie L\*≈0 w niebie L\*≈69 wchodzą wprost do `sky_std`: grout „thin" = **~32% wariancji** płata (8,891 z groutem vs 7,352 bez, przy identycznych ustawieniach). Wszystkie 50 mozaik z analizy 26.07 renderowano z groutem ⇒ teza „wada wspólna dla wszystkich kształtów" była częściowo pomiarem fug. **Każdy pomiar jakości dopasowania rób z `grout_preset=None`.**
