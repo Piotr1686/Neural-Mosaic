@@ -12,7 +12,7 @@ Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 | S2 | Brzegi i odległości: 9, 14 | Opus | [x] |
 | S3 | Style ramek: 4-8 | Opus | [x] |
 | S4 | Podgląd ramek na żywo: 1 | Sonnet | [x] |
-| S5 | Grupy w penrose: 3 | Opus | [ ] |
+| S5 | Grupy w penrose: 3 | Opus | [x] |
 | S6 | Audyt 49 kształtów + raport: 13 | Opus | [ ] |
 | S7 | Galeria: 12, opis k-d tree, teksty postów | Sonnet | [ ] |
 
@@ -84,6 +84,9 @@ ma falę także na łukach. Plansza: `output/grout_proposals/s3/`.
 Poziomy ma dziś tylko square/triangle/hexagon/kites/poincare. Uwaga: granice
 superkafli P3 przecinają kafle, więc grupować kafle wokół wybranych wierzchołków
 (rozety) lub inaczej, byle granice szły po krawędziach. Schemat do akceptacji.
+
+**Wdrożone:** poziom 2 = gwiazda/łódka/sześciokąt (dokładny podział), poziom 3 = rozety
+21-29 kafli wokół gwiazd. Schemat: `output/grout_proposals/s5/`. `penrose_p2` bez grup.
 
 ## S6 - audyt 49 kształtów
 Raport: plusy, wady, konkretne propozycje. Już zauważone:

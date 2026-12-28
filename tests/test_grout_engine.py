@@ -17,6 +17,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
+from src import engine_smart
 from src.engine_smart import (SHAPE_MODES, SmartEngine, _poincare_cells,
                               _kite_lattice,
                               _gen_penrose_p2, _gen_pebbles,
@@ -1152,6 +1153,59 @@ def test_grout_is_noop_for_unsupported_shape():
     before = np.asarray(img).copy()
     e._apply_grout(img, "no_such_shape", 200, 150, 60, "medium")
     assert np.array_equal(before, np.asarray(img))
+
+
+# ---------------------------------------------------------------------------
+# penrose tile groups (2026-12-28)
+# ---------------------------------------------------------------------------
+def _penrose(w=1500, h=1200, base_s=60):
+    return list(engine_smart._penrose_cells(w, h, base_s))
+
+
+def _well_inside(groups, margin, w=1500, h=1200):
+    """Groups whose every vertex keeps `margin` from the frame."""
+    return {g: polys for g, polys in groups.items()
+            if all(margin < x < w - margin and margin < y < h - margin
+                   for p in polys for x, y in p)}
+
+
+def _by(cells, index):
+    groups = {}
+    for cell in cells:
+        groups.setdefault(cell[index], []).append(cell[0])
+    return groups
+
+
+def test_penrose_cells_are_the_rendered_tiles():
+    assert [c[0] for c in _penrose()] == list(
+        engine_smart._gen_penrose(None, 1500, 1200, 60))
+
+
+def test_penrose_level2_is_stars_boats_and_hexagons_only():
+    def fat(p):
+        area = abs(sum(a[0] * b[1] - b[0] * a[1]
+                       for a, b in zip(p, p[1:] + p[:1]))) / 2
+        return area > 0.8 * 66.0 ** 2
+    kinds = {(sum(map(fat, polys)), len(polys))
+             for polys in _well_inside(_by(_penrose(), 1), 70).values()}
+    assert kinds == {(5, 5), (3, 4), (1, 3)}      # (fat rhombs, all rhombs)
+
+
+def test_penrose_level3_nests_level2_in_similar_sized_rosettes():
+    cells = _penrose()
+    parents = {}
+    for _, g2, g3 in cells:
+        assert parents.setdefault(g2, g3) == g3
+    sizes = [len(p) for p in _well_inside(_by(cells, 2), 70).values()]
+    assert len(sizes) > 5
+    assert 18 <= min(sizes) and max(sizes) <= 32
+
+
+def test_penrose_groups_do_not_depend_on_the_frame():
+    # A centred smaller frame must cut the same groups out of the same pattern.
+    big = {(g2, g3) for _, g2, g3 in _penrose()}
+    small = {(g2, g3) for _, g2, g3 in _penrose(500, 400)}
+    assert small <= big
 
 
 # ---------------------------------------------------------------------------

@@ -49,11 +49,6 @@ from .grout import (classify_edges, draw_grout, resolve_color, scale_widths,
 # identical to the pre-overlay behaviour (golden invariant).
 HIRES_DIR = Path(__file__).resolve().parents[1] / "data" / "tiles_hires"
 
-# Shapes whose sub7/block grouping was reviewed and approved (2026-07-05): the
-# grout pass draws hierarchical L1/L2/L3 lines for these. Other shapes fall
-# back to flat single-level grout (follow-up) or skip the pass.
-GROUT_HIERARCHICAL = ("square", "hexagon", "triangle", "kites", "poincare")
-
 # Must match EDGE_WEIGHT in indexer_smart.py.
 EDGE_WEIGHT = 2.0
 
@@ -1793,6 +1788,12 @@ def _gen_rhombitrihex(engine, target_w, target_h, base_s):
 
 
 def _multigrid_dual(N, zeta, gamma, target_w, target_h, s):
+    """The rhombs of `_multigrid_rhombs` as bare image-space polygons."""
+    for poly, _ in _multigrid_rhombs(N, zeta, gamma, target_w, target_h, s):
+        yield poly
+
+
+def _multigrid_rhombs(N, zeta, gamma, target_w, target_h, s):
     """De Bruijn multigrid dual -> aperiodic rhombic tiling, unit edge scaled
     to `s` px, centred on the frame centre (image space, no flip — the scheme
     tool rendered y-down too). Ported from the validated gen_ammann_beenker
@@ -1803,7 +1804,10 @@ def _multigrid_dual(N, zeta, gamma, target_w, target_h, s):
     (the standard sum identity for symmetric star vectors), so the p-window is
     the frame rect shrunk by N/2 (+2 units slack) and the line indices only
     need to reach the window's diagonal — that bound is what makes 16K frames
-    iterate in ~1e5 intersections instead of ~1e6."""
+    iterate in ~1e5 intersections instead of ~1e6.
+
+    Yields ``(poly, keys)``; ``keys`` are the integer N-tuples of the four
+    vertices. They name a vertex exactly and do not depend on the frame size."""
     cx, cy = target_w / 2.0, target_h / 2.0
     hw = cx / s + 1.5                    # world half-extents (+ tile pad)
     hh = cy / s + 1.5
@@ -1842,7 +1846,12 @@ def _multigrid_dual(N, zeta, gamma, target_w, target_h, s):
                     if (max(xs) < -hw or min(xs) > hw
                             or max(ys) < -hh or min(ys) > hh):
                         continue
-                    yield [(cx + v.real * s, cy + v.imag * s) for v in verts]
+                    keys = []
+                    for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                        K[k], K[l] = m + a, n + b
+                        keys.append(tuple(K))
+                    yield ([(cx + v.real * s, cy + v.imag * s) for v in verts],
+                           keys)
 
 
 def _gen_ammann_beenker(engine, target_w, target_h, base_s):
@@ -1857,13 +1866,68 @@ def _gen_ammann_beenker(engine, target_w, target_h, base_s):
 def _gen_penrose(engine, target_w, target_h, base_s):
     """Penrose P3 (5-fold): fat 72deg + thin 36deg rhombs, pentagrid N=5.
     gamma sums to 1.0 (the canonical class). Mean tile area ~0.81*edge^2."""
-    zeta = [cmath.exp(2j * math.pi * k / 5) for k in range(5)]
-    gamma = [0.05, 0.15, 0.25, 0.35, 0.20]
-    yield from _multigrid_dual(5, zeta, gamma, target_w, target_h,
-                               1.1 * base_s)
+    yield from _multigrid_dual(5, _PENROSE_ZETA, _PENROSE_GAMMA,
+                               target_w, target_h, 1.1 * base_s)
 
 
+_PENROSE_ZETA = [cmath.exp(2j * math.pi * k / 5) for k in range(5)]
+_PENROSE_GAMMA = [0.05, 0.15, 0.25, 0.35, 0.20]
 _PHI = (1 + math.sqrt(5)) / 2
+
+
+def _penrose_cells(target_w, target_h, base_s):
+    """The `_gen_penrose` rhombs with their grout groups: (poly, g2, g3).
+
+    Level 2 is the star/boat/hexagon tiling. The coordinates of a vertex key sum
+    to 0, 1, 2 or 3, and every rhomb has exactly ONE vertex whose sum is 0 or 3.
+    Gathering the rhombs around those vertices therefore partitions the tiling,
+    along tile edges, into just three figures: 5 fat rhombs (star), 3 fat +
+    1 thin (boat), 1 fat + 2 thin (hexagon).
+
+    Level 3 gathers those figures around the vertices that are again of that
+    kind in the tiling inflated by phi^2 -- all of them star centres. They are
+    read off the perpendicular-space coordinate `perp`: it must fall in the
+    acceptance pentagon scaled by phi^-2. A figure joins its nearest centre; a
+    figure exactly halfway joins the centre deeper inside the pentagon, a
+    property of the pattern itself, so equal surroundings group alike and the
+    result does not depend on frame size or iteration order.
+    """
+    s = 1.1 * base_s
+    conj = [_PENROSE_ZETA[(2 * j) % 5] for j in range(5)]
+    apothem = math.cos(math.pi / 5) / _PHI ** 2
+
+    def hub(keys):
+        return next(k for k in keys if sum(k) in (0, 3))
+
+    def perp(key):
+        return sum((key[j] + _PENROSE_GAMMA[j]) * conj[j] for j in range(5))
+
+    def is_centre(key):
+        w = perp(key) * (1 if sum(key) == 0 else -1)
+        return all((w * z.conjugate()).real <= apothem for z in _PENROSE_ZETA)
+
+    # Centres just outside the frame own figures inside it.
+    pad = 6.0 * s
+    centres = {}
+    for poly, keys in _multigrid_rhombs(5, _PENROSE_ZETA, _PENROSE_GAMMA,
+                                        target_w + 2 * pad, target_h + 2 * pad, s):
+        key = hub(keys)
+        if key not in centres and is_centre(key):
+            x, y = poly[keys.index(key)]
+            centres[key] = (x - pad, y - pad)
+    names = list(centres)
+    tree = cKDTree([centres[k] for k in names])
+    owner = {}
+    for poly, keys in _multigrid_rhombs(5, _PENROSE_ZETA, _PENROSE_GAMMA,
+                                        target_w, target_h, s):
+        g2 = hub(keys)
+        if g2 not in owner:
+            at = poly[keys.index(g2)]
+            near = tree.query(at)[0]
+            owner[g2] = min((names[i] for i in
+                             tree.query_ball_point(at, near + 1e-4 * s)),
+                            key=lambda k: (abs(perp(k)), k))
+        yield poly, g2, owner[g2]
 
 
 def _p3_half_deflate(tris):
@@ -3525,6 +3589,8 @@ class SmartEngine:
             return self._grout_cells_kites(target_w, target_h, base_s)
         if shape_mode == "poincare":
             return self._grout_cells_poincare(target_w, target_h, base_s)
+        if shape_mode == "penrose":
+            return list(_penrose_cells(target_w, target_h, base_s))
         if shape_mode == "spectre":
             return self._grout_cells_flat_spectre(target_w, target_h, base_s)
         if shape_mode == "romb":
@@ -3756,7 +3822,8 @@ class SmartEngine:
 
     # Shapes with an approved multi-level grouping get graded widths (thin L1 ->
     # thick L3); every other supported shape draws flat single-width grout.
-    _HIERARCHICAL_GROUT = ("square", "triangle", "hexagon", "kites", "poincare")
+    _HIERARCHICAL_GROUT = ("square", "triangle", "hexagon", "kites", "poincare",
+                           "penrose")
 
     @staticmethod
     def _base_tile_px(tile_scale):
