@@ -36,6 +36,12 @@ from src.engine_smart import SmartEngine
 # sector's best match. The band re-ranks candidates in every sector that has
 # seen a repeat, so nothing stayed bit-identical this time -- including
 # square/False, which had survived both 2026-07-08 changes.
+# 2026-12-28 (S2): 74 of 98 regenerated for two deliberate matching changes.
+# (1) Frame-crossing polygon tiles are matched only on their visible part
+# instead of averaging in black padding (_sample_masked_sector). (2) Masked
+# re-scoring uses true distances, not squared ones, so the penalty and its band
+# weigh the same as on the unmasked path. square/False has no mask weights and
+# stayed bit-identical; square/True has a 94% mask, so (2) does move it.
 GOLDEN = {
     # 2026-07-21: square + hexagon_romb regenerated after the standard-grid /
     # hexagon_romb branches stopped BLACK-padding partial edge crops (they now
@@ -45,7 +51,7 @@ GOLDEN = {
     # half-bricks). Only these grid goldens moved; kites/spectre/polygon use
     # branches that already pasted at the true offset and are unchanged.
     ("square", False): "868586c964f3a7f1cbd664d2f52bedbe780ba8939fcb8c3e9d798ec3111c724d",
-    ("square", True): "177c3d78c936ed354377e77a16d8cd960c72b19acea9ee20e9cdfbedee8829f3",
+    ("square", True): "82f1c83b3ce25766da9619d3d4014fc7d69ad843cf0b08e4a753d6eb8d8b80ce",
     ("hexagon_romb", False): "08bb1d76af0776deb6e5980be4fabb1a0413984d26bf961eab704e0ecb948379",
     ("hexagon_romb", True): "9f2ddb02187ed8b41af41e5fb00f5180c6bd3c27138ed9f3368e936073640bb1",
     # 2026-07-26: kites regenerated after the border cull changed from
@@ -54,10 +60,10 @@ GOLDEN = {
     # of bare canvas along the right/bottom/top edges (2.35% of the frame, up
     # to 12.6% inside the bottom band). Deliberate coverage fix — see
     # test_kites_covers_the_whole_frame in tests/test_grout_engine.py.
-    ("kites", False): "97342d572b0a1b1ca8ba0ecaaa682ed6df1ddf07bec2bc2b1187c79efc1e0411",
-    ("kites", True): "97925a937ced8cb2fe4e3ba171889f46f70a073c7f1436093f926e9b537835e1",
-    ("spectre", False): "f94d8d5855307d91baf38d4882488eceaa9c7f69c18e4bcc745c4f5d3b822a2b",
-    ("spectre", True): "fd3160717e51029d0726cb96ef7a3769f7a4e55ded56e81b41886975adc1621e",
+    ("kites", False): "bd66d5735b2cce84c9156730fb1b15a9cd2d2c59e72246127129f64f376fd797",
+    ("kites", True): "55b75f8bf3825356d40df4d1a05c8a77ceb840cc710e3c42c2088e9c747cefbd",
+    ("spectre", False): "b7a6df373bfa91310415ffd29a16e70a632cdd12dc4a255400cb0b2b9b41b54f",
+    ("spectre", True): "6f37e6cf2f6c686f5ee2e607aa5520f3c18d7305fe1d071f98e54a24c7e2b2e7",
     # New polygon shape wired via the generic dispatch + _polygon_sector
     # (2026-07-10). Geometry is deterministic (Vogel seeds + Voronoi, no RNG),
     # so these hashes lock the first render — no "before" to match against.
@@ -67,7 +73,7 @@ GOLDEN = {
     ("sunflower_grande_inverse", True): "54d5b0a2e49ba1587142b512d51eb4f8c8f367fac69b7815c82cb53b2425781f",
     ("sunflower_soft", False): "3aedad57de60b3b39d91f20c045aae4c880ee2cc2f30820d4d90eb89617f9f77",
     ("sunflower_soft", True): "3173518a2a4f7ae502ba4a5b0dfeef3bef764beebadfa484ffea8c37ee8c1354",
-    ("sunflower_rings", False): "77b98fdccc4d8635e85934a53a61c76461942478dbf6ff2abe506e0e119f5a8b",
+    ("sunflower_rings", False): "2aaece1d6e2515d7f4802b2d4fed22e4abe3d4ca9ca72d77ce87a9d5aafe4712",
     ("sunflower_rings", True): "8bfb06e0170a6c2719f8f0365e6ca9cf85d54ff6e368cc679bdd3ee942b56ba6",
     # rhombs family: log-spiral quad mesh, k solved from base_s (density scales
     # with tile_scale). Deterministic (no RNG), so these lock the first render.
@@ -82,76 +88,76 @@ GOLDEN = {
     # the two-pass fix keeps bounded cells bit-identical by design.
     ("voronoi", False): "12a3f00ddc7280b9462d1746e00db514031089555092ee88a7963e28e4a25474",
     ("voronoi", True): "22de9d2e18cab871bd3ca18c5d89087659f57dbfbed6df9783b8910c81bd7c3a",
-    ("phyllotaxis", False): "42bf7e9ef4717fc84943479e2905f84b2369dbd157622e5a23648dc1d83933b9",
+    ("phyllotaxis", False): "a9d5de9b7d4bc2ac6a8def4ec2bcf8b69097139a3d6069108bb363acb2d5cbaa",
     ("phyllotaxis", True): "31a84c2f0da0d96f5784f776386068933549428f917ed6fcdc2d56ddaf9a55e3",
     # Deterministic Fable tessellations (2026-07-11): geometry ported from
     # gen_fable_shape_schemes.py, pure constructions (no RNG). Hashes lock the
     # first render, verified identical across two separate processes.
-    ("pinwheel", False): "5d44a338fd960f7870784d9f2902cab06086a88eca4fc18b33cc7f153ba8fec5",
-    ("pinwheel", True): "ef34219a8992316b9734c7b58f9a16de4bdf8fedaa5928b09e7a634d916ca731",
-    ("cairo", False): "92a8318b6ad0e3a08a2927675599572b6f5a05cd9cda38580eb909e3136b0a51",
-    ("cairo", True): "36cd2b3fa74586bcde5fc8ffecc92e34a3af4d7998d966210838f4647064c80d",
-    ("floret", False): "48fb92c262ea0169e5069930281a6ae84ed9c0d45f5af48fef5e1651c303fdc2",
-    ("floret", True): "6f3fb9b708a4f7b0fe5bc755aba2d20524c8f78ce6e8b05ace7153516f5e91b4",
-    ("gosper", False): "dab852a9e46434bb9c77c2307e6d64816511a0b87cdeff980027a737485bc6f7",
-    ("gosper", True): "791dab9692fe907f721a9a89a222e4c88c33f6c0f1a20a35361e089021670dac",
+    ("pinwheel", False): "020ff6b857ee056a0a9235264d64aff48b5422fd690ae0fb7ca3522244ecd883",
+    ("pinwheel", True): "1a3c61322ae9ccb25a0f10fdadedf433123326276edccf7cd73be510e822e375",
+    ("cairo", False): "d0f91a45a13c6327adc026bd53da4f78eaafde0d3efca6ec63bffa6fbe5c7446",
+    ("cairo", True): "59b516b1c1be012de1857e70d37c8c4cd4abdcff5591b23018f2294a931d0b89",
+    ("floret", False): "62927a2710a604c864255a47915377d376fee4a8b3512642280222ff97e02fb6",
+    ("floret", True): "a720f412ee233b0ce64f4335f1ff24c6c7f3a55fb6f5eb76be7e187866e1cba5",
+    ("gosper", False): "6127ec600e13470cadde0bd8cabe086aeadf025621a64e7dd3017e053264fc92",
+    ("gosper", True): "ca37e1f1f9f88356c3ebbf427a213f14685faea32a0c9b85c6e96a5d26706488",
     # Archimedean tessellations + sunburst (2026-07-11): rebuilt from the
     # scheme PNGs (original generator code was lost with the Opus scratchpad).
     # Pure constructions (no RNG); hashes lock the first render, verified
     # identical across two separate processes.
-    ("trunc_square", False): "2a49e68f84df479a5614abcae2b5a1ade051d181e3670a726ce7feba9b04373f",
-    ("trunc_square", True): "5ad385d38a17b0b9d722ad5bef8e0f4d71c9cbac8f5cc6a090d4d64c24361e85",
-    ("trunc_hex", False): "fd17ee77f1519b85d84407ab9766dc027a02c8a2081c32e596d49939d02b2a13",
-    ("trunc_hex", True): "e9c516d3218bb9d5fe5fb5fc5eb9eabfbe7657d63b4da80dab164d9d6e6b506b",
-    ("rhombitrihex", False): "44aa33ea326c3a27677920d71a86b1c662069750f91fa36b3915cb49252bac1e",
-    ("rhombitrihex", True): "b31c6fc8a0d20fe0b5520f7e27df9fe6d62000c774159d86db17db8f983d12a0",
-    ("pythagorean", False): "e26f49a52ec4d1d45e6ace3e1c3f7724a77b3c0b37dc43314e8fa4665dbca9fc",
-    ("pythagorean", True): "9d7220f96fbde2cdcbc1729ceac2b36637b194cb4365faca54696aa9ae40502f",
+    ("trunc_square", False): "2f3557335132a3863bfb2be25450edd109397bbe4217d253295f266fc04990c4",
+    ("trunc_square", True): "a854ec7208ca203efd72cf0bd45805c01dd3d74e0d0a9b2bb2ff33269b464f2a",
+    ("trunc_hex", False): "f663529d3f4fcd42057ac4458fedf7bdb333ca25efc8642fa788fc983a9d1d27",
+    ("trunc_hex", True): "e7934d9a90bd5a9627e38002b2eb98c11322034138fdb8164421962f1d139bc3",
+    ("rhombitrihex", False): "dc054e539d15b3b9788887c5b67080ecaad6c5ef4f7f6398ad5999cc65639d35",
+    ("rhombitrihex", True): "a3de5aedcbb1cbf8ec060ec6c633742e8b68b846fa0c140c1666ee2ea312b769",
+    ("pythagorean", False): "093efe3c8a14ec6000e9b0078dae268dde258f3b156b954b4cbd132c39fc671c",
+    ("pythagorean", True): "d9846fcb5d618a63fc7768b54e8369df0a7db16b7d3a826fb9d2d7cd3d5744bc",
     # De Bruijn multigrid duals (2026-07-11): penrose P3 (pentagrid N=5,
     # gamma sum=1) + ammann_beenker (N=4). Deterministic (fixed generic
     # offsets, no RNG); hashes lock the first render, cross-process verified.
-    ("penrose", False): "f11dd9ef55b75f11bef13cf327d66aaf8bf87e0c0a42c60d1271734ccf79724e",
-    ("penrose", True): "96b2dcc9bf267a545fbc7fbf4d0aebf1714f34647bcd1d9e575a35b5a5788fb8",
-    ("ammann_beenker", False): "5a1859b5c87f09cc106b533bceb9fc1538459922e6abe32a7ea8ead23800bafd",
-    ("ammann_beenker", True): "71286be809853a404dc1164e8db4eabc6de634a98f79716c65b73eb3c506f15f",
+    ("penrose", False): "64795b2841d8f8362fdd31fdb183f39a8f5448a2a761fe268b9b0adc06ecd47f",
+    ("penrose", True): "047af49b8b5f825f240e0a8a3933a8488eff1247eabcec92ae145e686cdc5af8",
+    ("ammann_beenker", False): "8cbd230710f767deb97ac20a634ab396344c7e8504e0db4651824d9bf1de1861",
+    ("ammann_beenker", True): "91d2aa4ff3df50a085e397ae336f1cceffe0c318cc476ffe3e116462283ce3b3",
     # Last three Fable shapes (2026-07-13): voderberg (rings of bent slivers,
     # bow made radius-relative), escher_hex (p1 hexagon deformation) and
     # weave (basketweave rebuilt as a true partition: visible ribbon pieces +
     # knot cells). Pure constructions (no RNG); hashes lock the first render,
     # verified identical across two separate processes.
-    ("voderberg", False): "db1226e2116ba98f905f8e1ac631b70933754511a40402f810a1241fcfb64b5c",
-    ("voderberg", True): "384ce624b66c88815e6fdc8901b0172e6abe5cf1eecbb04f05a0d4b436006d41",
-    ("escher_hex", False): "d8426259cbadb63eafdcbdce4ff4b08a70a477abec17b5e6fe410094a56bb601",
-    ("escher_hex", True): "ede3696258362b30d436823cd1ae420e3b1d0820267b06fe9a41679c2583b964",
-    ("weave", False): "c28717fe7c28af0abd2cd801dd4b184e6a78579027332b2cfe1d6579fefd0650",
-    ("weave", True): "43f629ce2c1c6b2d6e5e7e8e500f66e108c3297c4722e1185baaa0930d2bdea0",
+    ("voderberg", False): "c2f846ff4e44e5823aa7eac68c58052b0783d5c1bef2b06f183b2c0e3217ba2e",
+    ("voderberg", True): "16cf35db304f2d7bc798d1de5b9007330a6d6ea038a22d972abf4883c772437c",
+    ("escher_hex", False): "510a0438cfcc84c452375d56b6d2c1f53554436d1a4300267bfb87285c6647c7",
+    ("escher_hex", True): "dd2eb37702dfc1d2260feb723df67b3716d1403261ac63f402d4383d2136bb6f",
+    ("weave", False): "7ea13ccf464c17f11403dcc5af969761ec8c1a0a41015122c363b63aa6acbc29",
+    ("weave", True): "832b555d4b2160cc2082b505d631c9cb88941672ad4becfd7ea822c05dbe746b",
     # Truchet (2026-07-13): arcs polygonised by _sun_arc with a sagitta-driven
     # pitch (_arc_pitch), tile orientation from an integer hash of the lattice
     # index -> no RNG, same pattern at every resolution. Cross-process verified.
-    ("truchet", False): "5ea7cdb0093c50881ab39b7d74941624016dfbbb16ed92ec57498e38744311ed",
-    ("truchet", True): "5e7ff9814fc7fadf5df1a7c0720ceb398fde5688ebe022b11f5b6ef9a9dc8bed",
-    ("truchet_hex", False): "3633abfb3866de4f68203f0b433e17154e9b8c21172aa354909cee77211f4e17",
-    ("truchet_hex", True): "62838f7bd218827c9749d86a5afdd64edff394abd2e0f553b0b0b666874e998f",
+    ("truchet", False): "48aa661b6f9df52bdcb1c4ee6b92049b70f5351a336438955efcb3003c1d5386",
+    ("truchet", True): "597c45032e4dbc4723590109fb70d50a672a3e88c5c513c8bd310cfa54d5c596",
+    ("truchet_hex", False): "d380f80646574020d176ba53edbadae476394a8b9558e10424b7608ca2b25103",
+    ("truchet_hex", True): "7883260ccf531888126ead86f2c80359b291c06c25f2e9dca34b21edde1cf659",
     # girih (2026-07-14): decagon rosettes seeded on a Penrose-vertex
     # quasi-lattice, greedy fill between them, leftovers traced. Carries NO RNG
     # and no frozen seed (the plan expected one), so these hashes are stable
     # across processes — verified in two separate interpreters.
-    ("girih", False): "9ac4cc5be2d3ccdec8cff4b83c1366a78efd849ff63e518bf3f11fb05cc0a932",
-    ("girih", True): "0fdb9014b9d5f5d86cd7235afedcbbeca758dc79549f201cc2e71d320ca82f55",
+    ("girih", False): "d9bd1518f03da95f18edc7ac2c19b8de5d2d67429216dd4881eb1e0212023c67",
+    ("girih", True): "467983c05ed8df885ba59db19b8171e77c67b10750c58249dd526cdc348af55b",
     # poincare (2026-07-15, krok 4 b++): {7,3} band tiling, heptagons split into
     # 7 khatam kites, each subdivided by a hyperbolic transfinite quad mesh. BFS
     # over disc reflections + pure geometry, NO RNG and no frozen seed — hashes
     # verified byte-identical across two separate interpreters (like girih). The
     # tmp golden library (tile_NNN.png) shares no basename with data/tiles_hires
     # (coco_*.jpg), so the hi-res overlay is a no-op here and the hash is portable.
-    ("poincare", False): "16a008851c69a7678745114fe2c3b10016b9ad9377b7111eede6e42544be699e",
-    ("poincare", True): "efaef9d4d82d099220fbb2d890908e605e49ac8b59e00f8392ceb36f8e8a55fb",
+    ("poincare", False): "121abf0ad1591330d1eb31eddd16140b26d907b5abd18b93fa664693700fb6bb",
+    ("poincare", True): "d609d4264a402e326ae9f9848caccd70b66155fb24975a1739dc900b9553777f",
     # penrose_p2 (2026-07-16, sprint E1): P2 kites & darts via P3 deflation +
     # Robinson B->A conversion + mirror-twin merge. No RNG; the merge iterates
     # dicts/int-sets only, so order is process-independent — hashes verified
     # identical across two interpreters, one with PYTHONHASHSEED=1.
-    ("penrose_p2", False): "3efcdc4b6b652183510df835ac693e5fe4c3e9166a0c61a1505698f1c29105b5",
-    ("penrose_p2", True): "80c4cf45a9d29066eaba664c9396073be0eb41aa2a551eb8654287bce6e9bc5a",
+    ("penrose_p2", False): "a4da4062b8165809e3d6865d6f029b81f44b5044063254578bbf92a1b13f43e5",
+    ("penrose_p2", True): "09bc629169df17c8babd128cecf844f1dce295b2521868d90c6081840cc5a481",
     # E2 (2026-07-17). pebbles: variable-density Voronoi, seeded from dimensions
     # via _shape_seed; verified across two interpreters, one with
     # PYTHONHASHSEED=1. (E2's other shape, `bloom`, was cut on 2026-08-20 as a
@@ -163,43 +169,43 @@ GOLDEN = {
     # shifts the phase by half a base each row via its (c+r)%2 flip rule — see
     # the translation-invariant gate in test_grout_engine. Pure arithmetic, no
     # RNG; verified across two interpreters, one with PYTHONHASHSEED=1.
-    ("stagger_tri", False): "52713cc11967221a5978ecf59928e54ed143e077ae0e6680a718624afdbbca64",
-    ("stagger_tri", True): "ff9b06374cd8bb57d52f948c8e790e615edbd0754b9cc2aca765594f95be7286",
+    ("stagger_tri", False): "29873d36690be7767a628660008967af7a81f27655977cc25916021b89135819",
+    ("stagger_tri", True): "86d4d1dd55bd8f457eb24658004a33c90c9158370847b9a5cce804ca6ea346ff",
     # braid (2026-07-18): basketweave rebuilt as a true partition — 2x1 bricks
     # in alternating horizontal/vertical pairs on a 2x2 checkerboard. NOT
     # `brick_wall` (single running bond, one orientation); the extra vertical
     # bricks are an orientation set no rigid motion adds, proven by the
     # translation-invariant gate in test_grout_engine. Pure arithmetic, no RNG;
     # verified across two interpreters, one with PYTHONHASHSEED=1.
-    ("braid", False): "4395ed08c5770991a74cd3f996fad974888e8a0bfcf97de7c92f77c1c19dff3a",
-    ("braid", True): "73b77d6da5199039973303254381ff2b33c66d6ede66a1bacd713bf13a432c9e",
+    ("braid", False): "dad414ec41661081de5428f3310a43133d25e980e4290f302ef1f46fc2de46be",
+    ("braid", True): "8e5016efb7dc46511cad5c2440001f09bb6d5a527285dcaf516c008844580bb4",
     # moire (2026-07-18): a quad grid displaced by a two-grating interference
     # field. Cells stay gap-free (shared displaced vertices) but warp in
     # shape/size with the beat — verified on a real render NOT to collapse to
     # `square` (CV of cell area ~0.27, only ~28% of edges axis-aligned; a square
     # lattice would be 0 and 100%). Pure arithmetic, no RNG; verified across two
     # interpreters, one with PYTHONHASHSEED=1.
-    ("moire", False): "3f94f15cffa3f77773fce0035f07305769c5f5a01271ad6a9ea087eef2a5acf5",
-    ("moire", True): "1d42784ec3b1da9f04b16e961b9b896068d2f036613dc178af3f5cbad4fa2431",
+    ("moire", False): "e73417f1c453d4eef0e4991853d72655beedc65b6f5773d41d41af8ddff26953",
+    ("moire", True): "ac4ccdd0520edaeb964160b5a3722d51856f916e059e68f0edb8bad11d045e02",
     # puzzle family (2026-07-19, sprint P): die-cut jigsaw tabs as per-edge
     # shared polylines (crc32-keyed, no RNG) on three lattices — classic
     # ribbon-cut grid, sine-warped ribbon grid, flat-top hex. Verified across
     # two interpreters, one with PYTHONHASHSEED=1. The dedup of the profile's
     # junction vertices is load-bearing: doubled consecutive points broke
     # Pillow's scanline parity inside the aa=4 masks (1-2 px strips).
-    ("puzzle_classic", False): "d0e7e634bd486cc847c3b8b38c86db3c59bb189dfcc921b310c6696e7a239013",
-    ("puzzle_classic", True): "880da15e26bb3e985f52212f5e83346692410f22942075599c9b4be22bc1d8aa",
-    ("puzzle_ribbon", False): "102be32d1555c4403b4aac4c3322a5f756629bbe207e8132c5b8b2469534ab59",
-    ("puzzle_ribbon", True): "29e5c3d8925bbf6f24e1352cac13f34f0240346380d0afa2b717738a0400125e",
-    ("puzzle_hex", False): "ea96ce5aa111fdd83b43752e35c15d5d902ad501f1d06fdbb4952ca6ca6e034f",
-    ("puzzle_hex", True): "b08807fc6b2af89ec7be565abe7c139f8e227311a7956ef2b759a0c7278ac68a",
+    ("puzzle_classic", False): "31aa3b2fd8670be13edb49b9249da81317b46d78926919c71bdb2ff3ed7a1976",
+    ("puzzle_classic", True): "f7274bde01bcbaa5a652737903eaa0f05ea6affb3fc5d6fd25e9a36fda32261f",
+    ("puzzle_ribbon", False): "766952c828bfe66e7dacc1658a657b5f1335e5f164e6fe3a1ac070d88418802d",
+    ("puzzle_ribbon", True): "fab6606d2f89ffe51036ece2ce5a79bf44f6460ed4a89fc0ff20f294e92f5084",
+    ("puzzle_hex", False): "236d29e5d3c66c278f4da23cad7ba6b1cde0cdae170d2c0a7a1ce9ead3964dfe",
+    ("puzzle_hex", True): "266aa84f46f127d1746f2096e248cc228ec1fba910919b459b103e6fbecf48af",
     # E4 (2026-07-19). dragon: order-8 twindragon rep-tile, boundary chained
     # from edge-cancelled unit squares (sharpest-left at pinches); (1+i)^8=16
     # so the tile lattice is the square lattice, u=base_s/16 -> area exactly
     # base_s^2. Only int/int-tuple hashing (unsalted), verified across two
     # interpreters, one with PYTHONHASHSEED=1.
-    ("dragon", False): "21c94df025e2cf39447019c327f1c318446051815e66ef79faa1b1d64438f513",
-    ("dragon", True): "63fed11629e161222bea9f2a69e95e8b8c0583edce7000e62d15b012dd1c2d87",
+    ("dragon", False): "843811dfa26a5b616df050f63cc48f5fe80d34ab93cd9654fb11464f201ce73a",
+    ("dragon", True): "cb31d88dc16eeb16bf9211a05e5bdded05f0981dff4317100f8d98e3b9a62416",
     # koch_island: depth-2 Minkowski teragon walked on an INTEGER turtle
     # (exact coords), period 4^2 = 16 units (NOT the bbox — the 2026-07-03
     # trap), area-preserving generator -> tile area base_s^2 exactly.
@@ -207,10 +213,10 @@ GOLDEN = {
     # rotated 30 deg in the lattice holes), depth FIXED at 4 — finite-depth
     # seams are sub-pixel (min coverage 0.686 vs voderberg's shipped 0.502).
     # Both verified across two interpreters, one with PYTHONHASHSEED=1.
-    ("koch_island", False): "ab6a6ee1f5cd666ed192c999ed6a3ac15c08e1e9a7ea784ab58b87cd8d2bc207",
-    ("koch_island", True): "84a9599d6a5e75e3596acdc408e98851a822fe1c122ce29027493009f0a63a3b",
-    ("koch_snowflake", False): "e10145db1c7a37f671891ba4a7b6e1eb26e4adf884695e47ed82416212a953e0",
-    ("koch_snowflake", True): "b739f1158ee67101e50cf798cee96c36ce1822678adc90672acdcfa335842fc1",
+    ("koch_island", False): "9014ceae964809dd52c9e6427a3a35b1f2e48858831bc60a8f3bcdde91d532d9",
+    ("koch_island", True): "e0276d530e2c3bfb3a85e4c5a43cfe98add6ac3a99ce303abce3755431c9bcb5",
+    ("koch_snowflake", False): "9cfeecbe4bc2ef8d49e5be91ec07127542358de3c95f9f7ea92a1369734e9522",
+    ("koch_snowflake", True): "aed2e738f1214d7b5f8caa39fe5271edff11834c041e46f3ac2bee180f6e2a41",
     # E5 (2026-07-19). gereh: 4.8.8 with every octagon split into 16 kites
     # (8-point khatam star, r_in=0.60*apothem); the gap square is the DIAMOND
     # with vertices on the axes — the scheme's axis-aligned square (phase
@@ -220,10 +226,10 @@ GOLDEN = {
     # analytically at lattice-triangle centroids (the filtered-centre trap
     # cannot occur). Both pure trig, no RNG; verified across two
     # interpreters, one with PYTHONHASHSEED=1.
-    ("gereh", False): "549c91dbed7ac30cf880c5fa2dd69cd24ca7084752ac7a6491457aaa526fe473",
-    ("gereh", True): "cef33eaacefa744b890ea11e29fc6686166a26b68d057ad674f63ff0982eb34c",
-    ("rosette", False): "deedd63d1617d4a51b3bc91805790891b2be978fd52aff08859803288100c660",
-    ("rosette", True): "4462c94a26ac7c699a69447657e0959c7a83862996566fdc049d4b5336c66e84",
+    ("gereh", False): "a6c2ede51a723d57a87ed7b667ccaf6c1f0738322c840a6e6f221beec95427a1",
+    ("gereh", True): "9228c2979ed97ef49b53dd7b90fe75fe61f303d05f5dbc0492fc09a873477ffd",
+    ("rosette", False): "3f473d27af64e2844d7c4b1293107ba8cc4ecb1eb6bd0294054ad7bc88be865a",
+    ("rosette", True): "35925cdd6bbe16680d611d6e98c8e8be40d9d6045aaad50891fc2eded4f30a4f",
     # E6 (2026-07-20). scales: circles of r=base_s/sqrt(2) on the checkerboard
     # lattice (dx=2r, dy=r); each cell = its disk minus the two disks of the
     # row below, which cut it exactly at (+-r, 0) and (0, r). The boundary is
@@ -232,8 +238,8 @@ GOLDEN = {
     # Pitch from _arc_pitch (the scale radius does not grow with the frame —
     # the truchet_hex faceting trap). Pure trig, no RNG; verified across two
     # interpreters, one with PYTHONHASHSEED=1.
-    ("scales", False): "d4b4e273afff174ec4ce9ad33aa1da2b4961aebf9a7951ee6b9077af6a9d8cdb",
-    ("scales", True): "383a1db024c11d539e7d9368f313e9116cf074c5bb501aae00f2f36f4e5aa037",
+    ("scales", False): "eca1ca230d32b973f45a88121e416208369c3987144e78481ec843a5953097c3",
+    ("scales", True): "35372e653a208248c65802a9988668a95589ae2036da3c80dae3e417a9b268b4",
     # nautilus: log-polar chambers about a pole OUTSIDE the frame
     # (-0.55*cx, -0.30*cy — the scheme's (-1.55, -1.30) in half-frame units),
     # constant nsec + g = 1 + 2*pi/nsec so chambers stay square as they grow.
@@ -242,8 +248,8 @@ GOLDEN = {
     # swirl makes ring arcs T-junction (voderberg precedent) — coverage is
     # gated in FLOAT, not by a formal partition. Verified across two
     # interpreters, one with PYTHONHASHSEED=1.
-    ("nautilus", False): "f3b9a18480ca1354cfad79a20cdebaaf6a39f0abff15ca35e1f75c6696bbdada",
-    ("nautilus", True): "aa2b88225c34f744aeb0f15376c996f4a33d82264bd7086492160624f06a8caa",
+    ("nautilus", False): "2c7ed944ed675375cdb98c84d80d3222b77c7c81ade006dd70e84bbe09748790",
+    ("nautilus", True): "75be4093a3fd671c4477e709a7ab5ac116a0caf9a1a5e40a2874d648a494498b",
     # rosette_fractal: triangulated log-polar aloe whose sector count doubles
     # outward (the pole fix). The rings-per-doubling is DERIVED, m =
     # round(ln2/ln(1+2pi/N)), not the scheme's fixed 3 — a fixed m doubles the
@@ -252,8 +258,8 @@ GOLDEN = {
     # m=3 at N=24. Seams are _edge polylines addressed by (ring, vertex), so
     # both sides sample identically -> formally verified exact partition.
     # Verified across two interpreters, one with PYTHONHASHSEED=1.
-    ("rosette_fractal", False): "0747a8d5439d8e37c2404d4bbabc0829a1ef4c311a2c11b91ec77f7ec135a69f",
-    ("rosette_fractal", True): "8b3813ca2c62b4bd14d1a57f52e155cd23251ced8d9d01cfcbd18421659a40e5",
+    ("rosette_fractal", False): "890c7300d7545ccd68febd8a04bb1f7a216b65485d4a8d8ca95738874e0e472a",
+    ("rosette_fractal", True): "e1eccedcd0073a91a72b731a9bc258f5b91ec04ef9b7d47e999c1727a482d27b",
     # E7 (2026-07-20). The Sierpinski family emits EVERY triangle/square as a
     # cell, gasket and hole alike — the fractal reads through photo SCALE
     # (holes become progressively larger single photos), not empty space.
@@ -267,13 +273,13 @@ GOLDEN = {
     # the background cell; recursion pruned against the frame (42k -> 167
     # cells at 800x600). Pure integer/midpoint arithmetic, no RNG; verified
     # across two interpreters, one with PYTHONHASHSEED=1.
-    ("sierpinski", False): "30d1f503fc36c6b9bbf4b7feed596e56eb4183c2ce5168106b8658c1137fc0f1",
-    ("sierpinski", True): "0e30f5051aa9e1fd906061b77bd926927beb69cc5ed7554f15a7e3c548ae416d",
+    ("sierpinski", False): "1db45cb9159b3d36fd6b572f7abffb430fc7a454620f7656bdc2c0378fd472b3",
+    ("sierpinski", True): "6517aee3f9de729f2e90ed225463306cc1da116580a6d9e2feb6e647f09b4483",
     # S0 (2026-12-28): the last five registry shapes without a golden. They are
     # locked at their output of this date (no earlier baseline to match).
     # Verified across two interpreters with different PYTHONHASHSEED.
     ("brick_wall", False): "ae63b143bf6d92b370a28ac7356f6a6887027c218a3f7539ae86afeda9872972",
-    ("brick_wall", True): "d251eadcb69142b8c4b6f9009013baad9bc60a84d6fd21b39b725a1fc9ece038",
+    ("brick_wall", True): "9827a3181e91d43cb67aab103770a2e350a0618a8bcfd88422bd5743799388db",
     ("hexagon", False): "fcf97c7a0d92b6caa690efb231566b0cf1f412023506b88d75c0f5740e1b9424",
     ("hexagon", True): "9f84bcea51c78d50e48633c4775defe0b36bbeabcaaaee6e7d0c3543b91537e6",
     ("rectangle_3x1", False): "e656f91c8af32839410d92938aac9b32b6174acc3b2a2dafdd94c584a54ad9ab",

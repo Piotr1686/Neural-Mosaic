@@ -3413,6 +3413,52 @@ class SmartEngine:
             w = np.concatenate([w, np.ones(4, dtype=np.float32)])
         return w.astype(np.float32)
 
+    def _sample_masked_sector(self, target, x0, y0, lazy_mask, bw, bh, edge_aware):
+        """Sample *target* under a mask pasted at (x0, y0); build the sector dict.
+
+        The one sampling path for every non-grid shape (kites, spectre and all
+        `_polygon_sector` tilings). It used to exist in three copies, each of
+        which padded the off-canvas part of a frame-crossing tile with BLACK and
+        then averaged over the whole mask, black included. Edge tiles therefore
+        asked the library for a photo far darker than what they cover, and the
+        mosaic grew a dark rim.
+
+        Only the part of the mask that lies inside the frame counts now: it
+        alone feeds the mean colour and the cell weights, and everything else
+        (outside the polygon or outside the frame) is filled with that mean at
+        zero weight. Tiles fully inside the frame are unaffected, bit for bit.
+
+        Returns None when no part of the mask is visible; such a tile would
+        paint nothing yet still use up library tiles and block its neighbours.
+        The meta index is a placeholder 0 for the caller to overwrite.
+        """
+        target_w, target_h = target.size
+        sb = (max(0, x0), max(0, y0), min(target_w, x0 + bw), min(target_h, y0 + bh))
+        if sb[2] <= sb[0] or sb[3] <= sb[1]:
+            return None
+
+        s_img = target.crop(sb)
+        mask = visible = lazy_mask.render()
+        if s_img.size != (bw, bh):
+            offset = (sb[0] - x0, sb[1] - y0)
+            padded = Image.new("RGB", (bw, bh), (0, 0, 0))
+            padded.paste(s_img, offset)
+            s_img = padded
+            visible = Image.new("L", (bw, bh), 0)
+            visible.paste(mask.crop((offset[0], offset[1],
+                                     sb[2] - x0, sb[3] - y0)), offset)
+        if visible.getbbox() is None:
+            return None
+
+        feat_img = self._mean_fill_outside_mask(s_img, visible)
+        # The lazy descriptor is stored, not the rasterised mask: it is
+        # re-rendered identically at composite time (see putalpha).
+        return {
+            "meta": (0, x0, y0, lazy_mask, bw, bh, False),
+            "feature": self._compute_sector_feature(feat_img, edge_aware),
+            "wmask": self._mask_cell_weights(visible, edge_aware),
+        }
+
     def _polygon_sector(self, target, poly, render_padding, aa, edge_aware):
         """Build one non-grid (polygon) sector from a single image-space polygon.
 
@@ -3421,22 +3467,17 @@ class SmartEngine:
         (y down) — any y-flip belongs in the shape generator, not here.
 
         Steps: shrink toward the polygon centroid by `render_padding`; take the
-        bounding box; crop the target to it; `_LazyMask` at supersample `aa`;
-        `_mean_fill_outside_mask` so the bbox's neighbouring content does not
-        pollute the LAB match; compute the feature.
+        bounding box; `_LazyMask` at supersample `aa`; `_sample_masked_sector`.
 
         Bounding-box strategy is the KITE one (PLAN_SHAPES.md Sprint 2, point 1):
-        the paste origin may be negative at the top/left edge, handled by an
-        offset repaste (`sb[0] - safe_box[0]`) rather than clamping min to 0.
-        This correctly places edge tiles whose polygon spills off-canvas — the
-        off-canvas strip stays black and is clipped by the negative-dest
-        alpha_composite at assembly time.
+        the paste origin may be negative at the top/left edge rather than being
+        clamped to 0, so edge tiles whose polygon spills off-canvas are placed
+        correctly and clipped by the negative-dest alpha_composite.
 
         Returns a sector dict {"meta": (0, min_x, min_y, lazy_mask, bw, bh,
         False), "feature": ...} (the caller overwrites the placeholder index 0),
         or None if the sector is degenerate or entirely off-canvas.
         """
-        target_w, target_h = target.size
         n = len(poly)
         cx = sum(p[0] for p in poly) / n
         cy = sum(p[1] for p in poly) / n
@@ -3454,28 +3495,10 @@ class SmartEngine:
         if bw <= 0 or bh <= 0:
             return None
 
-        safe_box = (int(min_x), int(min_y), int(max_x), int(max_y))
-        sb = (max(0, safe_box[0]), max(0, safe_box[1]),
-              min(target_w, safe_box[2]), min(target_h, safe_box[3]))
-        if sb[2] <= sb[0] or sb[3] <= sb[1]:
-            return None
-
-        s_img = target.crop(sb)
-        if s_img.size != (bw, bh):
-            tmp = Image.new("RGB", (bw, bh), (0, 0, 0))
-            tmp.paste(s_img, (sb[0] - safe_box[0], sb[1] - safe_box[1]))
-            s_img = tmp
-
         shifted_poly = [(p[0] - min_x, p[1] - min_y) for p in padded_poly]
-        lazy_mask = _LazyMask(shifted_poly, bw, bh, aa=aa)
-        mask = lazy_mask.render()
-        feat_img = self._mean_fill_outside_mask(s_img, mask)
-
-        return {
-            "meta": (0, int(min_x), int(min_y), lazy_mask, bw, bh, False),
-            "feature": self._compute_sector_feature(feat_img, edge_aware),
-            "wmask": self._mask_cell_weights(mask, edge_aware),
-        }
+        return self._sample_masked_sector(
+            target, int(min_x), int(min_y), _LazyMask(shifted_poly, bw, bh, aa=aa),
+            bw, bh, edge_aware)
 
     # ==========================================
     # GROUT CELLS  (hierarchical border-pass geometry)
@@ -3856,34 +3879,16 @@ class SmartEngine:
                 bw, bh = int(max_x - min_x), int(max_y - min_y)
                 if bw <= 0 or bh <= 0: continue
 
-                safe_box = (int(min_x), int(min_y), int(max_x), int(max_y))
-                sb = (max(0, safe_box[0]), max(0, safe_box[1]), min(target_w, safe_box[2]), min(target_h, safe_box[3]))
-                if sb[2] <= sb[0] or sb[3] <= sb[1]: continue
-
-                s_img = target.crop(sb)
-                if s_img.size != (bw, bh):
-                    tmp = Image.new("RGB", (bw, bh), (0,0,0))
-                    tmp.paste(s_img, (sb[0] - safe_box[0], sb[1] - safe_box[1]))
-                    s_img = tmp
-
-                shifted_poly = [(p[0] - min_x, p[1] - min_y) for p in padded_poly]
-                lazy_mask = _LazyMask(shifted_poly, bw, bh, aa=1)
-                mask_kite = lazy_mask.render()
-
-                # Replace outside-mask pixels with the kite's mean colour so the
-                # bounding box does not leak neighbouring content into the LAB
-                # match (same treatment as the spectre mode).
-                feat_img = self._mean_fill_outside_mask(s_img, mask_kite)
-
                 # is_hat=False -> standard spatial anti-repetition across all
-                # neighbours (no hat grouping to scope it to). Store the lazy
-                # descriptor, not the rasterised mask: it is re-rendered
-                # identically at composite time (see putalpha).
-                sectors_data.append({
-                    "meta": (i_kite, int(min_x), int(min_y), lazy_mask, bw, bh, False),
-                    "feature": self._compute_sector_feature(feat_img, edge_aware),
-                    "wmask": self._mask_cell_weights(mask_kite, edge_aware)
-                })
+                # neighbours (no hat grouping to scope it to).
+                shifted_poly = [(p[0] - min_x, p[1] - min_y) for p in padded_poly]
+                sector = self._sample_masked_sector(
+                    target, int(min_x), int(min_y),
+                    _LazyMask(shifted_poly, bw, bh, aa=1), bw, bh, edge_aware)
+                if sector is None:
+                    continue
+                sector["meta"] = (i_kite, *sector["meta"][1:])
+                sectors_data.append(sector)
 
         # ==========================================
         # SPECTRE TILING (CHIRAL APERIODIC MONOTILE)
@@ -3916,36 +3921,17 @@ class SmartEngine:
                 bw, bh = int(max_x - min_x), int(max_y - min_y)
                 if bw <= 0 or bh <= 0: continue
 
-                safe_box = (int(min_x), int(min_y),
-                            min(target_w, int(max_x)), min(target_h, int(max_y)))
-                if safe_box[2] <= safe_box[0] or safe_box[3] <= safe_box[1]: continue
-
-                s_img = target.crop(safe_box)
-                if s_img.size != (bw, bh):
-                    tmp = Image.new("RGB", (bw, bh), (0,0,0))
-                    tmp.paste(s_img, (0, 0))
-                    s_img = tmp
-
                 # Anti-aliased polygon mask (supersampled, like _get_shape_mask):
-                # store the unscaled polygon; _LazyMask.render() supersamples by
-                # scale_aa and downsamples with LANCZOS — identical to the build pass.
+                # _LazyMask keeps the unscaled polygon and supersamples by
+                # scale_aa on every render().
                 shifted_poly = [(p[0] - min_x, p[1] - min_y) for p in padded_poly]
-                lazy_mask = _LazyMask(shifted_poly, bw, bh, aa=scale_aa)
-                mask_spec = lazy_mask.render()
-
-                # The spectre is non-convex, so its bounding box contains a
-                # lot of neighbouring content; replace outside-mask pixels
-                # with the tile's mean colour so they do not pollute the
-                # LAB match.
-                feat_img = self._mean_fill_outside_mask(s_img, mask_spec)
-
-                # Store the lazy descriptor, not the rasterised mask (re-rendered
-                # identically at composite time — see putalpha).
-                sectors_data.append({
-                    "meta": (i_spec, int(min_x), int(min_y), lazy_mask, bw, bh, False),
-                    "feature": self._compute_sector_feature(feat_img, edge_aware),
-                    "wmask": self._mask_cell_weights(mask_spec, edge_aware)
-                })
+                sector = self._sample_masked_sector(
+                    target, int(min_x), int(min_y),
+                    _LazyMask(shifted_poly, bw, bh, aa=scale_aa), bw, bh, edge_aware)
+                if sector is None:
+                    continue
+                sector["meta"] = (i_spec, *sector["meta"][1:])
+                sectors_data.append(sector)
 
         # ==========================================
         # GENERIC POLYGON SHAPES (registry-driven)
@@ -4226,10 +4212,10 @@ class SmartEngine:
                 wmask = sectors_data[global_idx].get("wmask")
                 if wmask is not None:
                     diff = features_norm[top_k_norm[j]] - chunk_tgt[j]
-                    dists_w_norm = np.einsum("kd,kd->k", diff * wmask, diff)
+                    dists_w_norm = np.sqrt(np.einsum("kd,kd->k", diff * wmask, diff))
                     if allow_mirror:
                         diff = features_flip[top_k_flip[j]] - chunk_tgt[j]
-                        dists_w_flip = np.einsum("kd,kd->k", diff * wmask, diff)
+                        dists_w_flip = np.sqrt(np.einsum("kd,kd->k", diff * wmask, diff))
 
                 forbidden_indices = set()
                 my_neighbors = neighbors_map[global_idx]
@@ -4270,12 +4256,11 @@ class SmartEngine:
                     d_best = float(dists_norm[j, top_k_norm[j]].min())
                     if allow_mirror:
                         d_best = min(d_best, float(dists_flip[j, top_k_flip[j]].min()))
-                # dists_w_* are SQUARED weighted distances, while the GEMM path
-                # returns true euclidean ones. Adding the band in linear space
-                # and re-squaring keeps `band_lin` the same colour budget for
-                # shaped and full-canvas tiles alike.
-                thr = ((math.sqrt(d_best) + band_lin) ** 2 if wmask is not None
-                       else d_best + band_lin)
+                # Both paths yield true euclidean distances, so the band and the
+                # penalty mean the same for shaped and full-canvas tiles.
+                # (dists_w_* used to be squared, which shrank them well below the
+                # penalty's scale and made it far stronger for shaped tiles.)
+                thr = d_best + band_lin
 
                 # Saturating penalty (inlined in both loops below, as the plain
                 # penalty was): `w` is the room left to the band edge, so the

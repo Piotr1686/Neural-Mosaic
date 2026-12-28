@@ -9,7 +9,7 @@ Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 |---|---|---|---|
 | S0 | Goldeny 5 brakujących kształtów | Sonnet | [x] |
 | S1 | GUI: 2, 10, 11 | Sonnet | [x] |
-| S2 | Brzegi i odległości: 9, 14 | Opus | [ ] |
+| S2 | Brzegi i odległości: 9, 14 | Opus | [x] |
 | S3 | Style ramek: 4-8 | Opus | [ ] |
 | S4 | Podgląd ramek na żywo: 1 | Sonnet | [ ] |
 | S5 | Grupy w penrose: 3 | Opus | [ ] |
@@ -45,6 +45,12 @@ Po S0: `docs/index.html` "44 of the 49" -> wszystkie 49.
 - Oba w jednym sprincie = jedna regeneracja goldenów. `square` musi zostać bit-w-bit.
 - **14a:** `forbidden_indices` tylko ZMIERZYĆ (jak często wszystkie kafle w paśmie są
   zakazane); nie ograniczać bez wyniku.
+  **Zmierzone:** całe pasmo zakazane w 0,1-1,7% sektorów (najwięcej triangle 1,5%,
+  kites 1,2%, hexagon_romb 1,1%), całe top-200 nigdy. Ograniczanie zbędne.
+- **Wynik 9** (górne 40 px, ciemne piksele przed -> po): koch_snowflake 8K 16,4% -> 0,7%,
+  kites 4K 20,3% -> 0,7%, penrose 4K 12,8% -> 0,1%.
+- **14b, koszt:** o 5-12% mniej unikalnych kafli w kształtach maskowanych (kara
+  antypowtórzeniowa działa teraz tak samo jak w `square`, wcześniej była mocniejsza).
 - **14c:** sylwetka jaszczurki dla `escher_hex`: NIE robić.
 
 ## S3 - style (`src/grout.py`)
@@ -80,6 +86,9 @@ superkafli P3 przecinają kafle, więc grupować kafle wokół wybranych wierzch
 Raport: plusy, wady, konkretne propozycje. Już zauważone:
 powtórzenia w niebie (te same samoloty, budynek w `scales`; por. odłożone dosypanie
 zdjęć w MEMORY.md), ciemne punkty na szwach `koch_snowflake` bez ramek.
+Z S2 (z lektury kodu, niezmierzone): `hexagon_romb` próbkuje zdjęcie z przesunięciem
+o 1/4 kafla (`sample_offsets`), a potem nakłada maskę, która sama jest już przesunięta.
+Kolor romba pochodzi więc spoza miejsca, w którym romb leży.
 
 ## S7 - galeria i teksty
 - User wybiera 6-8 mozaik i renderuje je ponownie PO S2. `docs/tiles` = 218 MB, limit Pages 1 GB.
