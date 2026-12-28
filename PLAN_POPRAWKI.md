@@ -1,0 +1,92 @@
+# PLAN_POPRAWKI.md - poprawki GUI, ramek i brzegów
+
+**Utworzony i zaakceptowany:** 2026-12-28
+**Zasady:** po każdym sprincie testy + commit; przed zmianą modelu stop i komunikat.
+Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
+
+| Sprint | Zakres (numery z listy usera) | Model | Status |
+|---|---|---|---|
+| S0 | Goldeny 5 brakujących kształtów | Sonnet | [ ] |
+| S1 | GUI: 2, 10, 11 | Sonnet | [ ] |
+| S2 | Brzegi i odległości: 9, 14 | Opus | [ ] |
+| S3 | Style ramek: 4-8 | Opus | [ ] |
+| S4 | Podgląd ramek na żywo: 1 | Sonnet | [ ] |
+| S5 | Grupy w penrose: 3 | Opus | [ ] |
+| S6 | Audyt 49 kształtów + raport: 13 | Opus | [ ] |
+| S7 | Galeria: 12, opis k-d tree, teksty postów | Sonnet | [ ] |
+
+## S0 - goldeny
+`tests/test_golden_shapes.py` nie obejmuje: `brick_wall`, `hexagon`, `rectangle_3x1`,
+`romb`, `triangle`. Dodać po 2 hashe (border True/False), sprawdzić w 2 procesach
+(różny PYTHONHASHSEED). Istniejące 88 hashy ma zostać bez zmian.
+Po S0: `docs/index.html` "44 of the 49" -> wszystkie 49.
+
+## S1 - GUI (`src/gui.py`)
+- **2:** `_on_mirror_toggled` / `_on_edge_aware_toggled`: kliknięcie jednej opcji
+  odznacza drugą, żadna nie jest blokowana (dziś `state="disabled"`, także przy
+  tworzeniu `check_edge_aware`). Obie mogą być wyłączone.
+- **10:** `combo_borders` = Off lub Gap -> level/style/color nieaktywne; Grout -> aktywne.
+  Outline (level) nieaktywny też dla kształtów spoza `_HIERARCHICAL_GROUT`.
+- **11:** checkbox raportu kafli usunąć z GUI; w CLI `--save-used-tiles` zostaje.
+  W to miejsce "zapisz ustawienia renderu": JSON obok mozaiki (wejście, rozdzielczość,
+  mnożnik, kształt, mirror, edge-aware, ramki, blend, tint).
+
+## S2 - brzegi i odległości (`src/engine_smart.py`)
+- **9, przyczyna:** `_polygon_sector` oraz osobne gałęzie `kites` i `spectre` wklejają
+  crop na czarne tło, a `_mean_fill_outside_mask` liczy średnią z całej maski, więc
+  razem z czernią spoza kadru. Naprawa: średnia i `_mask_cell_weights` tylko z części
+  maski WIDOCZNEJ w kadrze. Trzy ścieżki, nie jedna (por. lekcja `kites`).
+  Sprawdzić też cechy krawędziowe (edge-aware).
+- **Pomiar wyjściowy** (Mosaic_01, niebo, górna krawędź): piksele L<50 w pasie 0-40 px
+  15,5%, w pasie 150-300 px 1,2%. Najgorszy: `koch_snowflake` (różnica L do -45).
+- **14b:** w ścieżce maskowanej `dists_w_*` to kwadraty; przejść na prawdziwe odległości.
+- Oba w jednym sprincie = jedna regeneracja goldenów. `square` musi zostać bit-w-bit.
+- **14a:** `forbidden_indices` tylko ZMIERZYĆ (jak często wszystkie kafle w paśmie są
+  zakazane); nie ograniczać bez wyniku.
+- **14c:** sylwetka jaszczurki dla `escher_hex`: NIE robić.
+
+## S3 - style (`src/grout.py`)
+Najpierw plansza próbek (penrose + kształt o krzywych brzegach, thin/medium/thick)
+do akceptacji usera, dopiero potem wdrożenie.
+- **4 neon:** miękka poświata (rozmycie, mieszanie rozjaśniające) + jasny rdzeń;
+  kolor czarny -> cyan. Dziś czarny daje ciemną smugę i szary środek.
+- **5 bevel:** jedna próba światła/cienia WEWNĄTRZ kafla; brak akceptacji = usunąć.
+- **6 rope:** obecny wzór -> nazwa `sinusoid`; nowy `rope` = gruby pas ze skośnymi,
+  cieniowanymi splotami (wymaga minimalnej szerokości, żeby był czytelny).
+- **7 squiggle:** usunąć.
+- **8 brush:** usunąć, w zamian **`taper`**: jeden wielokąt na krawędź, ok. 30% grubości
+  przy narożnikach i 130% w środku. Krzywe brzegi (scales/truchet/puzzle): najpierw
+  połączyć odcinki w jedną krawędź, potem zwężać całość.
+  Na planszy obok także `calligraphy` (grubość zależna od kierunku) do porównania.
+- Przy okazji: `double` krzyżuje linie w narożnikach.
+- `solid` musi zostać bit-w-bit. CLI/GUI biorą nazwy ze `style_names()`.
+
+## S4 - podgląd na żywo (`src/gui.py`)
+- Po wyborze kształtu: schemat rysowany z geometrii silnika + aktualne ramki.
+- Gdy jest podgląd ze zdjęciem: trzymać render bez fugi i przerysowywać samą fugę.
+  Gap wymaga nowego renderu -> pokazać schemat.
+- Zmiana każdego parametru Tile Borders odświeża (debounce, wątek poza Tk, token generacji).
+- Render zdjęcia nadal wyłącznie przyciskiem Generate Preview.
+
+## S5 - grupy w penrose
+`Mosaic_04`, `07`, `08` są identyczne (md5): poziomy 2/3 były po cichu ignorowane.
+Poziomy ma dziś tylko square/triangle/hexagon/kites/poincare. Uwaga: granice
+superkafli P3 przecinają kafle, więc grupować kafle wokół wybranych wierzchołków
+(rozety) lub inaczej, byle granice szły po krawędziach. Schemat do akceptacji.
+
+## S6 - audyt 49 kształtów
+Raport: plusy, wady, konkretne propozycje. Już zauważone:
+powtórzenia w niebie (te same samoloty, budynek w `scales`; por. odłożone dosypanie
+zdjęć w MEMORY.md), ciemne punkty na szwach `koch_snowflake` bez ramek.
+
+## S7 - galeria i teksty
+- User wybiera 6-8 mozaik i renderuje je ponownie PO S2. `docs/tiles` = 218 MB, limit Pages 1 GB.
+- Potwierdzić zgodę osób widocznych na zdjęciach. Nazwy plików bywają niezgodne z kształtem.
+- k-d tree: biblioteka jest porównywana macierzowo, drzewo służy tylko do sąsiadów.
+  Poprawić README (EN i sprawdzić PL), `docs/ARCHITECTURE.md`, szkice w `PLAN_SEO.md`.
+- Szkice postów: 50 -> 49 kształtów, liczba testów.
+
+## Czeka na usera
+- Zdjęcie testowe `20230723_104612.jpg` (brak pod podaną ścieżką) - potrzebne do S2.
+- Wybór mozaik do galerii - do S7.
+- **Przypomnieć po S7:** Google Search Console (tag HTML), potem backlinki.

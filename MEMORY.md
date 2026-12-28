@@ -131,6 +131,8 @@
 
 ## Aktywne TODO (długoterminowe)
 
+[2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S7, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Po S7 przypomnieć userowi o Google Search Console.
+
 [2026-12-28] **ODŁOŻONE (opcjonalne): dosypanie zdjęć do biblioteki + ponowna kalibracja `freq_tolerance_de`** — decyzja usera: „na później, w razie czego"
 - **Po co:** w płaskim niebie brakuje kafli w wąskim ΔE od jego koloru (~800 na zdjęciu testowym), więc `freq_tolerance_de` tylko wymienia szum na powtórzenia (tol=2,0: sky_std 5,23 / max 118 użyć). Więcej PASUJĄCYCH kafli poprawia obie rzeczy naraz.
 - **Kiedy wrócić:** gdy na realnym renderze 8K nadal przeszkadzają powtórzenia lub szum. Główna wada jest już naprawiona (`4b675cc`), krok nie jest konieczny.
