@@ -1,7 +1,8 @@
 # PLAN_POPRAWKI.md - poprawki GUI, ramek i brzegów
 
 **Utworzony i zaakceptowany:** 2026-12-28
-**Zasady:** po każdym sprincie testy + commit; przed zmianą modelu stop i komunikat.
+**Zasady:** po każdym sprincie testy + commit; przed zmianą modelu STOP i przypomnienie
+userowi, jaką komendę `/model` ma wpisać (prosił o to wprost).
 Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 
 | Sprint | Zakres (numery z listy usera) | Model | Status |
@@ -32,6 +33,7 @@ Po S0: `docs/index.html` "44 of the 49" -> wszystkie 49.
   mnożnik, kształt, mirror, edge-aware, ramki, blend, tint).
 
 ## S2 - brzegi i odległości (`src/engine_smart.py`)
+- **Zdjęcie testowe (Mosaic_01-23):** `D:\INNE\KANARY_najlepsze_fotki\20230723_104612.jpg`
 - **9, przyczyna:** `_polygon_sector` oraz osobne gałęzie `kites` i `spectre` wklejają
   crop na czarne tło, a `_mean_fill_outside_mask` liczy średnią z całej maski, więc
   razem z czernią spoza kadru. Naprawa: średnia i `_mask_cell_weights` tylko z części
@@ -87,6 +89,5 @@ zdjęć w MEMORY.md), ciemne punkty na szwach `koch_snowflake` bez ramek.
 - Szkice postów: 50 -> 49 kształtów, liczba testów.
 
 ## Czeka na usera
-- Zdjęcie testowe `20230723_104612.jpg` (brak pod podaną ścieżką) - potrzebne do S2.
 - Wybór mozaik do galerii - do S7.
 - **Przypomnieć po S7:** Google Search Console (tag HTML), potem backlinki.
