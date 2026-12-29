@@ -10,7 +10,7 @@
 
 **Pobrać dane o licencjach części train2017 zbioru COCO (ok. 250 MB, same opisy) do `output/pakiety_zdjec/` i zbudować trzy listy zdjęć: 5, 20 i 40 tys.**
 
-Plan zaakceptowany przez usera (szczegóły: MEMORY.md, „PLAN: pakiety zdjęć"):
+Plan zaakceptowany przez usera (szczegóły: `memory/biblioteka-zdjec.md`, „PLAN: pakiety zdjęć"):
 1. ✓ Uczciwy identyfikator w `src/downloader_v2.py`, bez prywatnego adresu.
 2. Licencje train2017; dane `unlabeled2017` już są w `output/pakiety_zdjec/`.
 3. Listy zawierające się w sobie: tylko COCO z `library_public`, bez duplikatów, bez licencji NoDerivs, z licencją i linkiem przy każdym zdjęciu. Zmierzyć też pulę „tylko wolne licencje".
@@ -30,17 +30,27 @@ ryzyka blokady. Przycisk w GUI dopiero po próbie.
 - ✓ **Downloader**: jeden identyfikator programu zamiast losowanych przeglądarek; prywatny adres usunięty.
 - Testy: 725 przechodzi.
 
-## Co zostało (backlog sesji)
+## Co zostało
 
-- ⟳ **Pakiety zdjęć**: kroki 2-4, potem przycisk w GUI i nowy Starter zamiast wyboru metodą FPS.
-- ⟳ **Kadrowanie kafli**: indeks liczony z wycinka, wybór jednej z 3 pozycji (środek i krańce) wg koloru i motywu.
-- ⟳ `src/downloader.py`: do 60 zapytań naraz; LoremFlickr ma różne licencje CC i według opisu serwisu nanosi napisy na zdjęcia.
-- ⟳ Prywatny adres usunięty z plików, ale zostaje w historii gita; wyczyszczenie = przepisanie historii i wymuszony push (decyzja usera).
-- ⟳ **S7**, Sonnet (`/model sonnet`): galeria (user wybiera 6-8 mozaik i renderuje na nowym silniku), opis k-d tree, teksty postów; odświeżyć `typo_matrix_groups.jpg` i `typo_glyph_detail.jpg` (powstały z łacinką), nieaktualne `assets/examples/*.jpg` i `docs/tiles/`.
-- ⟳ Po S7 przypomnieć: tag Google Search Console, potem backlinki (`PLAN_SEO.md`).
-- ⟳ P4 (odpryski na brzegu kadru w voronoi/pebbles/phyllotaxis/sunflower): niesprawdzone.
-- ⟳ `zigzag`, `stitch`, `kintsugi` na łukach nadal upraszczają się do linii.
-- ⟳ (przeniesione) Ponowna kalibracja `freq_tolerance_de`. PLAN_FRACTAL F1a. Hero panorama nieopublikowana.
+- [2026-12-29] **Pakiety zdjęć**: kroki 2-4, potem przycisk w GUI i nowy Starter zamiast wyboru metodą FPS. Gotowe, gdy: próba 500 zdjęć zmierzona (czas, rozmiar, błędy), listy 5/20/40 tys. mają licencję i link przy każdym zdjęciu, a GUI pobiera wybrany pakiet.
+- [2026-12-29] **Kadrowanie kafli**: indeks liczony z wycinka, wybór jednej z 3 pozycji (środek i krańce) wg koloru i motywu.
+- [2026-12-29] `src/downloader.py`: do 60 zapytań naraz; LoremFlickr ma różne licencje CC i według opisu serwisu nanosi napisy na zdjęcia.
+- [2026-12-29] Prywatny adres usunięty z plików, ale zostaje w historii gita; wyczyszczenie = przepisanie historii i wymuszony push (decyzja usera).
+- [2026-12-28] **S7**, Sonnet (`/model sonnet`): galeria (user wybiera 6-8 mozaik i renderuje na nowym silniku), opis k-d tree, teksty postów; odświeżyć `typo_matrix_groups.jpg` i `typo_glyph_detail.jpg` (powstały z łacinką), nieaktualne `assets/examples/*.jpg` i `docs/tiles/`. Gotowe, gdy: galeria pokazuje 6-8 mozaik wybranych przez usera z nowego silnika, a wymienione pliki są odświeżone.
+- [2026-12-28] Po S7 przypomnieć: tag Google Search Console, potem backlinki (`PLAN_SEO.md`).
+- [2026-12-29] P4 (odpryski na brzegu kadru w voronoi/pebbles/phyllotaxis/sunflower): niesprawdzone.
+- [2026-12-29] `zigzag`, `stitch`, `kintsugi` na łukach nadal upraszczają się do linii.
+- [2026-12-29] (przeniesione) Ponowna kalibracja `freq_tolerance_de`. PLAN_FRACTAL F1a. Hero panorama nieopublikowana.
+
+## Wcześniej wykonane
+
+- S0: goldeny 49/49 (`9458fa5`).
+- S1: GUI, zapis ustawień renderu (`a473d98`).
+- S2: kafle brzegowe bez ciemnej obwódki (`b5baaa5`).
+- S3: style fugi na całych krawędziach (`7ad9a61`).
+- S4: podgląd ramek na żywo (`d6551e5`).
+- S5: poziomy fugi w `penrose` (`7ffba53`).
+- S6: audyt 49 kształtów (`c94028e`).
 
 ## Aktywne pliki
 
@@ -54,8 +64,3 @@ ryzyka blokady. Przycisk w GUI dopiero po próbie.
 - **P5:** czy zostawić wszystkie `sunflower_*` i `phyllotaxis` (bez ramek bardzo podobne)? Decyzja usera.
 - Jaką jakość daje pula „tylko wolne licencje" (ok. 4 razy mniejsza)?
 - User ma obejrzeć w GUI: podgląd znaków, `calligraphy`, `sinusoid`, podgląd ramek.
-
-## Do MEMORY.md (przeniesiono)
-
-- Aktywne TODO: plan pakietów zdjęć z wynikami pomiarów.
-- Wcześniej w sesji: S6b, podwójna fala w `sinusoid`, filtr łacinki, zmiana decyzji o `calligraphy`.

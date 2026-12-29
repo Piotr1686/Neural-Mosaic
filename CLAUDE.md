@@ -8,8 +8,7 @@
 - **Cel bieżący:** Dopracowanie SmartEngine (5×5 LAB color features + cKDTree) — budowa biblioteki kafelków i przygotowanie do kolejnych faz; typo engine enhancements (font groups, color modes) zostały ukończone w poprzednich commitach
 
 ## Zasady pracy
-- Zawsze sprawdzaj MEMORY.md przed podjęciem decyzji architektonicznej
-- Nie duplikuj rozwiązań już opisanych w MEMORY.md
+- Przed decyzją architektoniczną sprawdź indeks w MEMORY.md i właściwy plik z `memory/`; nie duplikuj opisanych tam rozwiązań
 - Przy każdej nowej sesji: zacznij od /start
 - Przy zakończeniu sesji: zawsze wywołaj /end
 - W trakcie dłuższej pracy rób checkpointy przez /save
@@ -62,18 +61,36 @@ pytest tests/
 pytest tests/test_processor.py::test_cuda_availability
 ```
 
-## Pliki stanu sesji
-- **MEMORY.md**               — długoterminowa pamięć projektu (czytaj na /start)
-- **last_session.md**         — stan ostatniej sesji + punkt odniesienia git (czytaj na /start, pisz na /end)
-- **last_session.archive.md** — archiwum 5 ostatnich sesji (bezpiecznik /end; powstaje przy pierwszym /end)
+## Pamięć projektu
+- `last_session.md` — stan ostatniej sesji i następny krok.
+- `MEMORY.md` — krótki (do 10 KB): obowiązujące decyzje, TODO, odrzucone pomysły i indeks tematów.
+- `memory/<temat>.md` — szczegóły, uzasadnienia i pomiary; czytane na żądanie.
+- `MEMORY.archive.md`, `last_session.archive.md` — historia sprzed zmiany układu; tylko wyszukiwanie po haśle.
+
+Zasady:
+- **Zanim zmienisz obszar z indeksu lub podejmiesz decyzję architektoniczną, przeczytaj
+  odpowiedni plik z `memory/`** albo przeszukaj ten katalog po haśle.
+- Zanim zaproponujesz nowy kształt lub podejście, sprawdź „Odrzucone podejścia” w MEMORY.md.
+- Nowy wpis: szczegóły z datą [YYYY-MM-DD] do pliku tematu, a do MEMORY.md jedna linia
+  z hasłami, po których da się go rozpoznać.
+- Decyzja nieaktualna → w pliku tematu oznacz ją „ZASTĄPIONA [data]”, a linię w MEMORY.md popraw.
+- Wiedzę o projekcie zapisuj tutaj, a nie w automatycznej pamięci Claude (`~/.claude`).
+- Nie zapisuj pamięci w `docs/`: to publiczna strona GitHub Pages.
+
+## Kontrole przy audycie (`/recover`, `/end`)
+- Zmieniony kod → zaproponuj `pytest tests/`; brak lintera, więc PEP 8 sprawdź wzrokowo.
+- Edytowane pliki są pełne (żadnych `# rest unchanged`).
+- Zmiany w `engine_smart.py`/`engine_typo.py` mogą unieważnić indeksy `data/*_index.pkl`
+  (wymagana przebudowa przez `indexer_smart`/`indexer_typo`).
+- Zmiany w `config.py`/`.env.example` mogą wymagać aktualizacji konfiguracji.
 
 ## Komendy dostępne w tym projekcie
 | Komenda    | Kiedy używać                        | Co robi                                          |
 |------------|-------------------------------------|--------------------------------------------------|
-| `/start`   | Na początku każdej sesji            | Czyta MEMORY.md + last_session.md; sanity-check  |
+| `/start`   | Na początku każdej sesji            | Czyta last_session.md + krótki MEMORY.md; sanity-check |
 | `/save`    | Checkpoint w trakcie pracy          | Aktualizuje last_session.md (sesja trwa)         |
 | `/recover` | Przed /end lub po chaotycznej pracy | Audyt zmian od punktu odniesienia; lista napraw  |
-| `/end`     | Na końcu sesji                      | Weryfikacja → archiwizacja → nadpis + MEMORY     |
+| `/end`     | Na końcu sesji                      | Audyt → zgoda → commit → pamięć → stan sesji     |
 | `/status`  | Szybki podgląd (bez modyfikacji)    | Wyświetla aktualny stan z last_session.md        |
 
 ### Komendy model routing (pakiet `MODEL_ROUTING.md`)
