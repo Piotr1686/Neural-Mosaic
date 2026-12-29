@@ -49,22 +49,9 @@ OPENVERSE_TAGS = [
     "water", "sunset", "winter", "autumn", "summer",
 ]
 
-USER_AGENTS = [
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
-    "(KHTML, like Gecko) Version/17.4 Safari/605.1.15",
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 "
-    "(KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1",
-]
-
-WIKIMEDIA_UA = (
-    "Neural-Mosaic/1.0 "
-    "(https://github.com/Piotr1686/neural-mosaic; p.lazowski.1986@gmail.com)"
-)
+# One honest identity for every source. Posing as a browser breaks the APIs'
+# rules and invites a block; the project page is the contact they ask for.
+USER_AGENT = "Neural-Mosaic/1.0 (+https://github.com/Piotr1686/Neural-Mosaic)"
 
 
 # ---------------------------------------------------------------------------
@@ -354,7 +341,6 @@ class PoliteDownloader:
                     "cmtitle": cat, "cmtype": "file",
                     "cmlimit": 100, "format": "json",
                 },
-                headers={"User-Agent": WIKIMEDIA_UA},
             )
             if resp is None or not resp.ok:
                 continue
@@ -379,7 +365,6 @@ class PoliteDownloader:
                 "prop": "imageinfo", "iiprop": "url|extmetadata",
                 "iiurlwidth": 800, "format": "json",
             },
-            headers={"User-Agent": WIKIMEDIA_UA},
         )
         if resp is None or not resp.ok:
             return None
@@ -507,7 +492,7 @@ class PoliteDownloader:
         self._polite_wait()
         if self._stop_event.is_set():
             return None
-        merged_headers = {"User-Agent": random.choice(USER_AGENTS)}
+        merged_headers = {"User-Agent": USER_AGENT}
         if headers:
             merged_headers.update(headers)
         for attempt in range(4):

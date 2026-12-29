@@ -47,7 +47,7 @@
 > **Zmiany v5 vs v4:**
 > - Faza 6 (GitNexus) → wersja minimalna (opcja B): tylko 6.1–6.4 + 6.6–6.7
 > - Commity git dodane po KAŻDEJ fazie
-> - Email do rejestracji Openverse wpisany wprost: `p.lazowski.1986@gmail.com`
+> - Email do rejestracji Openverse wpisany wprost: `twoj-email@example.com`
 > - Code review: 8 dodatkowych ulepszeń z perspektywy PM/senior dev
 
 ---
@@ -777,7 +777,7 @@ OPENVERSE FETCHER:
   time.sleep(retry_after)
 
 WIKIMEDIA FETCHER:
-- User-Agent: "Neural-Mosaic/1.0 (https://github.com/Piotr1686/neural-mosaic; p.lazowski.1986@gmail.com)"
+- User-Agent: "Neural-Mosaic/1.0 (+https://github.com/Piotr1686/Neural-Mosaic)"
 - TYLKO CC0/PD — ODRZUCA CC-BY, CC-BY-SA
 - Thumbnails 800px
 
@@ -916,7 +916,7 @@ Polecenie:
    # === IMAGE SOURCES ===
    
    # Openverse API (główne źródło CC0). Rejestracja (jednorazowo):
-   # python -c "import requests; r=requests.post('https://api.openverse.org/v1/auth_tokens/register/', json={'name':'Neural-Mosaic','description':'Photomosaic tile downloader','email':'p.lazowski.1986@gmail.com'}); print(r.json())"
+   # python -c "import requests; r=requests.post('https://api.openverse.org/v1/auth_tokens/register/', json={'name':'Neural-Mosaic','description':'Photomosaic tile downloader','email':'twoj-email@example.com'}); print(r.json())"
    # Bez klucza: 100 req/dzień. Z kluczem: 10000 req/dzień.
    OPENVERSE_CLIENT_ID=
    OPENVERSE_CLIENT_SECRET=
@@ -1167,16 +1167,16 @@ Co zrobić:
 Co zrobić:
 
 Preferowana metoda (Python — działa na Windows bez problemów).
-Email już wpisany — wystarczy uruchomić:
+Wpisz swój email zamiast przykładowego i uruchom:
 
-python -c "import requests; r=requests.post('https://api.openverse.org/v1/auth_tokens/register/', json={'name':'Neural-Mosaic','description':'Photomosaic tile downloader','email':'p.lazowski.1986@gmail.com'}); print(r.json())"
+python -c "import requests; r=requests.post('https://api.openverse.org/v1/auth_tokens/register/', json={'name':'Neural-Mosaic','description':'Photomosaic tile downloader','email':'twoj-email@example.com'}); print(r.json())"
 
 Alternatywa (curl — uwaga: w PowerShell `curl` to alias
 Invoke-WebRequest, użyj cmd.exe lub Git Bash):
 
 curl -X POST https://api.openverse.org/v1/auth_tokens/register/ ^
   -H "Content-Type: application/json" ^
-  -d "{\"name\":\"Neural-Mosaic\",\"description\":\"Photomosaic tile downloader\",\"email\":\"p.lazowski.1986@gmail.com\"}"
+  -d "{\"name\":\"Neural-Mosaic\",\"description\":\"Photomosaic tile downloader\",\"email\":\"twoj-email@example.com\"}"
 
 Wynik: JSON z client_id i client_secret.
 Wpisz oba do .env (który utwórz jako kopię .env.example):
@@ -1184,7 +1184,7 @@ Wpisz oba do .env (który utwórz jako kopię .env.example):
   OPENVERSE_CLIENT_SECRET=xyz789...
 
 WAŻNE: .env jest w .gitignore — NIE commituj go.
-Na email p.lazowski.1986@gmail.com może przyjść verification link —
+Na email twoj-email@example.com może przyjść verification link —
 kliknij go, inaczej klucz po kilku dniach przestanie działać.
 ```
 
@@ -2340,7 +2340,7 @@ Poniżej transparentne zestawienie zmian wprowadzonych w v5 w roli profesjonalne
 
 **2. Commity git po każdej fazie** — wcześniej były tylko w fazach 1, 2, 4, 5. Teraz też w Fazie 0 (baseline), Fazie 3 (showcase), Fazie 6 (GitNexus) i sformalizowane jako konwencja projektowa w Kroku 0.1.
 
-**3. Email `p.lazowski.1986@gmail.com`** wpisany w trzech miejscach: `.env.example` (Krok 2.5), instrukcja rejestracji Openverse (Krok 2.6), User-Agent Wikimedia fetcher (Krok 2.1).
+**3. Email `twoj-email@example.com`** wpisany w trzech miejscach: `.env.example` (Krok 2.5), instrukcja rejestracji Openverse (Krok 2.6), User-Agent Wikimedia fetcher (Krok 2.1).
 
 **4. Minimalny `.gitignore` PRZED pierwszym commitem** (Krok 0.1). To był realny bug v4: `git add .` w Fazie 0 wrzucał potencjalnie `__pycache__/`, `.venv/`, istniejące `smart_index.pkl` do baseline. Pełny `.gitignore` z Kroku 2.5 pojawiał się ZA późno.
 
