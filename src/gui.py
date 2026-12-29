@@ -35,7 +35,7 @@ from .render_control import RenderCancelled
 from .render_settings import write_render_settings
 from .preview import PreviewRenderer
 from .glyph_preview import glyph_sheet
-from .grout_preview import scheme_image
+from .grout_preview import scheme_image, view_zoom
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
 from .font_groups import GROUP_LABELS
 from .downloader_v2 import PoliteDownloader, DEFAULT_OUTPUT_DIR
@@ -871,8 +871,8 @@ class App(ctk.CTk):
 
         def _job():
             if base is None:
-                return scheme_image(shape, scale, border_mode, preset, level,
-                                    style, color)
+                return scheme_image(shape, view_zoom(scale), border_mode,
+                                    preset, level, style, color)
             if preset is None:
                 return base
             return engine.overlay_grout(base, shape, scale, preset,

@@ -11,12 +11,17 @@ mosaic gets.
 """
 from functools import lru_cache
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 from .engine_smart import SmartEngine
 
 SCHEME_SIZE = (720, 600)
 _SS = 2                      # supersampling for anti-aliased cell fills
+# Zoom of the scheme per tile-size multiplier. 1.0 is the base view; small tiles
+# zoom out further than their real size so whole super-groups fit in the frame
+# (at a plain 0.5 the 720 px scheme holds under two 9x9 super-groups).
+_VIEW_ZOOM = ((0.5, 0.25), (0.75, 0.5), (1.0, 1.0), (1.75, 1.75), (2.0, 2.0))
 _GAP_SHRINK = 0.94           # same factor as the render's "Gap (uniform)"
 
 # Muted mid tones: both black and white borders stay visible on them.
@@ -24,6 +29,12 @@ _PALETTE = [
     (112, 138, 160), (158, 138, 112), (122, 150, 122), (156, 118, 128),
     (132, 126, 162), (102, 148, 150), (164, 150, 104), (140, 140, 140),
 ]
+
+
+def view_zoom(tile_scale: float) -> float:
+    """Scheme zoom for a tile-size multiplier (interpolated between steps)."""
+    steps, zooms = zip(*_VIEW_ZOOM)
+    return float(np.interp(tile_scale, steps, zooms))
 
 
 @lru_cache(maxsize=1)

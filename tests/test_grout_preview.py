@@ -6,7 +6,7 @@ import pytest
 from PIL import Image
 
 from src.engine_smart import SmartEngine, shape_names
-from src.grout_preview import scheme_image
+from src.grout_preview import scheme_image, view_zoom
 from src.preview import PreviewRenderer
 
 SMALL = (240, 180)
@@ -109,3 +109,11 @@ def test_request_job_delivers_only_the_newest():
     release.set()
     threading.Event().wait(0.2)
     assert got == ["new"]
+
+
+def test_scheme_zoom_keeps_the_base_view_and_follows_tile_size():
+    zooms = [view_zoom(s) for s in (0.5, 0.75, 1.0, 1.75, 2.0)]
+    assert zooms[2] == 1.0
+    assert zooms == sorted(set(zooms))
+    # The smallest step must fit at least two 9x9 super-groups each way.
+    assert min(720, 600) / SmartEngine._base_tile_px(zooms[0]) >= 18
