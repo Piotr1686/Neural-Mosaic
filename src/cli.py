@@ -30,6 +30,7 @@ _SMART_SHAPES = _shape_names()
 _GROUT_PRESETS = ["thin", "medium", "thick"]   # mirrors src.grout.PRESETS
 from .grout import color_names as _grout_color_names
 from .grout import style_names as _grout_style_names
+from .shape_groups import CLASSIC, layout_titles, resolve_layout
 _GROUT_STYLES = _grout_style_names()
 _GROUT_COLORS = _grout_color_names()
 _TYPO_MODES = ["black_on_white", "white_on_black"]
@@ -98,16 +99,19 @@ def _add_smart_args(p: argparse.ArgumentParser) -> None:
         "--grout", default=None, choices=_GROUT_PRESETS, metavar="PRESET",
         help="Draw grout lines between tiles. "
              "Choices: " + ", ".join(_GROUT_PRESETS) + ". "
-             "Hierarchical (thickness by group level) for "
-             "square/hexagon/triangle/kites; flat single-width for other shapes.",
+             "See --grout-level to outline groups of tiles instead.",
     )
     sg.add_argument(
         "--grout-level", type=int, default=1, choices=[1, 2, 3], metavar="N",
         help="Smallest structure to outline: 1 = every tile (default), "
-             "2 = the tile group (kites: the 6-kite hexagon), 3 = the "
-             "super-group (kites: the 7-hexagon flower). Higher levels stay "
-             "drawn, so 2 still emphasises the flower boundaries. Only the "
-             "hierarchical shapes have levels 2-3; the rest ignore this.",
+             "2 = groups of tiles, 3 = super-groups only. At level 2 the "
+             "super-groups get a thicker line.",
+    )
+    sg.add_argument(
+        "--grout-layout", type=int, default=None, choices=[0, 1, 2, 3], metavar="N",
+        help="How tiles are grouped at --grout-level 2 and 3: 1, 2 or 3, "
+             "different for every shape (default: the shape's own default). "
+             "0 = the classic grouping, only for " + ", ".join(CLASSIC) + ".",
     )
     sg.add_argument(
         "--grout-style", default="solid", choices=_GROUT_STYLES,
@@ -258,6 +262,14 @@ def _validate_engine_args(args: argparse.Namespace, parser: argparse.ArgumentPar
         parser.error("--blend must be in range [0.0, 0.3]")
     if not (0.0 <= args.tint <= 0.4):
         parser.error("--tint must be in range [0.0, 0.4]")
+    if args.engine == "smart" and args.grout_layout is not None:
+        if args.grout is None or args.grout_level == 1:
+            parser.error("--grout-layout needs --grout and --grout-level 2 or 3")
+        titles = layout_titles(args.shape)
+        if args.grout_layout not in titles:
+            parser.error(f"--grout-layout {args.grout_layout} is not available for "
+                         f"{args.shape}; choices: "
+                         + ", ".join(f"{n} = {t}" for n, t in titles.items()))
     if args.variation < 1:
         parser.error("--variation must be >= 1")
 
@@ -353,6 +365,7 @@ def _render_smart(engine, input_path: Path, output_path: Path, args: argparse.Na
         grout_level=args.grout_level,
         grout_style=args.grout_style,
         grout_color=args.grout_color,
+        grout_layout=args.grout_layout,
         save_used_tiles=args.save_used_tiles,
     )
 
@@ -383,7 +396,7 @@ def _run_render(args: argparse.Namespace, log: logging.Logger) -> None:
             "  Shape=%s  Scale=%.2f  Border=%s  Grout=%s  Blend=%.2f  Tint=%.2f"
             "  Mirror=%s  EdgeAware=%s",
             args.shape, args.scale, args.border,
-            (f"{args.grout}/L{args.grout_level}"
+            (f"{args.grout}/L{args.grout_level}{_layout_tag(args)}"
              f"/{args.grout_style}/{args.grout_color}") if args.grout else "off",
             args.blend, args.tint, args.mirror, args.edge_aware,
         )
@@ -407,6 +420,18 @@ def _run_render(args: argparse.Namespace, log: logging.Logger) -> None:
 # batch subcommand
 # ---------------------------------------------------------------------------
 
+def _layout_tag(args: argparse.Namespace) -> str:
+    """``-G<n>`` for the group layout in use; empty when it has no effect.
+
+    The classic layout stays untagged: files rendered before layouts existed
+    show exactly that, so skip-if-exists keeps recognising them.
+    """
+    if getattr(args, "grout_level", 1) == 1:
+        return ""
+    layout = resolve_layout(args.shape, getattr(args, "grout_layout", None))
+    return f"-G{layout}" if layout else ""
+
+
 def _batch_output_path(output_dir: Path, stem: str, args: argparse.Namespace) -> Path:
     ext = ".png" if args.engine == "typo" else ".jpg"
     if args.engine == "smart":
@@ -416,7 +441,7 @@ def _batch_output_path(output_dir: Path, stem: str, args: argparse.Namespace) ->
             # level/style/colour in the name only when not the default, so
             # existing batch outputs keep matching skip-if-exists
             if getattr(args, "grout_level", 1) != 1:
-                suffix += f"-L{args.grout_level}"
+                suffix += f"-L{args.grout_level}{_layout_tag(args)}"
             if getattr(args, "grout_style", "solid") != "solid":
                 suffix += f"-{args.grout_style}"
             if getattr(args, "grout_color", "black") != "black":

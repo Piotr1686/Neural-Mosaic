@@ -9,7 +9,7 @@
 - 16K: grupy i granice razem do ok. 20 s; dłużej tylko `koch_snowflake` (niezmierzone w 16K). `penrose_p2` 54 s i `girih` to koszt samej geometrii.
 - Etap 2 (GUI) zrobiony: przyciski Each tile / Groups / Super-groups, miniatury układów (`grout_preview.layout_thumbnail`), wybór na kształt w `ui_prefs["layouts"]`, „Colour groups” dla wszystkich, `borders.group_layout` w JSON ustawień renderu. Miniatury widać tylko, gdy grupy są obrysowane lub pokolorowane. `koch_snowflake`: 3 miniatury ok. 14 s (reszta do ok. 4 s).
 - Pułapka CTk: `CTkButton` utworzony bez obrazka nie pokaże obrazka ustawionego później przez `configure(image=...)`; daj pusty obrazek na start.
-- Zostało: etap 3 (CLI, README; `gen_group_proposals.py` ma używać `shape_groups` zamiast własnych kopii funkcji).
+- Etap 3 zrobiony: CLI `--grout-layout` (tylko z `--grout` i poziomem 2-3), w nazwach batcha `-L2-G<n>`; układ 0 bez dopisku, bo tak wyglądały dawne pliki. README EN/PL. `gen_group_proposals.py` korzysta z `shape_groups`. Porównano ze starym generatorem: układy w silniku odpowiadają obrazkom, z których wybierał user (różni je tylko przesunięcie wzoru).
 
 [2026-12-29] **Wybór układu grup, kolorów schematu i motywu GUI: decyzje usera**
 - User dostaje w GUI WSZYSTKIE warianty (nic nie odrzucone); poniżej tylko wartości domyślne. Numery jak w `src/tools/gen_group_proposals.py` i `output/propozycje_s8/index.html`; 0 = układ sprzed zmian.

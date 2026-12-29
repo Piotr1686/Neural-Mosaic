@@ -193,7 +193,8 @@ Reconstructs the target image by tiling it with photographs from your library. M
 | Tile size multiplier | 0.5 · 0.75 · 1.0 · 1.75 · 2.0 |
 | Tile shape | **49 tilings** — see [the full list](#tile-shapes) below |
 | Allow Mirroring | Horizontally flips tiles on the fly, doubling the effective library without using extra disk |
-| Black Borders (Grout) | Adds a dark gap between tiles — simulates real mosaic grout lines |
+| Tile Borders | Off · uniform gap · grout lines (`thin` / `medium` / `thick`) in 12 stroke styles and a choice of colours |
+| Outline level | Each tile · Groups · Super-groups — see [Tile groups](#tile-groups) |
 | Color Blend | 0%–30% — blends the original photo over the mosaic for softer transitions |
 | Tile Tint | 0%–40% — shifts each tile toward the target sector mean for tighter colour accuracy |
 
@@ -210,6 +211,14 @@ All **49 tilings** partition the frame exactly — no gaps, no overlaps — and 
 | **Aperiodic / quasicrystal** (6) | `spectre` · `penrose` · `penrose_p2` · `ammann_beenker` · `girih` · `gereh` |
 | **Fractal** (6) | `sierpinski` · `koch_island` · `koch_snowflake` · `dragon` · `gosper` · `rosette_fractal` |
 | **Radial & organic** (10) | `voronoi` · `pebbles` · `phyllotaxis` · `nautilus` · `rosette` · `poincare` · `sunflower_grande` · `sunflower_grande_inverse` · `sunflower_rings` · `sunflower_soft` |
+
+#### Tile groups
+
+Grout does not have to follow every tile. In **every one of the 49 shapes** the tiles can be gathered into **groups** and **super-groups**, and the grout can outline just those: flowers of seven in `hexagon`, supertiles in `spectre`, spiral arms in the sunflowers.
+
+- **Layouts.** Each shape offers three ways of grouping its tiles; `square`, `triangle`, `hexagon`, `kites`, `poincare` and `penrose` also keep their classic one. The GUI shows them as clickable miniatures and remembers your choice for each shape.
+- **Preview.** The shape scheme zooms with the tile size, so whole super-groups fit in view. **Colour groups** paints groups instead of single tiles, and five colour palettes are available.
+- **Background.** *Appearance…* offers five window themes with a spectre-tile pattern.
 
 **Anti-repetition system.** A neighbour constraint discourages any tile from the same source image touching itself, combined with a frequency penalty that grows as a tile is reused. Together they stop any single photograph from dominating the composition (details in [How It Works](#how-it-works)).
 
@@ -429,6 +438,10 @@ python -m src.cli render input/portrait.jpg --engine smart --res 8K
 python -m src.cli render input/portrait.jpg --engine smart --res 16K \
   --shape hexagon --blend 0.2 --tint 0.15 --no-mirror
 
+# Outline groups of hexagons (layout 2 = flowers of 7) instead of single tiles
+python -m src.cli render input/portrait.jpg --engine smart --res 8K \
+  --shape hexagon --grout medium --grout-level 2 --grout-layout 2
+
 # Symbol mosaic at 8K, white-on-black, restricted to CJK + Symbol fonts
 python -m src.cli render input/portrait.jpg --engine typo --res 8K \
   --mode white_on_black --font-groups A_cjk C_symbols
@@ -459,7 +472,12 @@ Batch output names are **timestamp-free** — `{stem}_{engine}_{res}_{shape|mode
 | `--scale FLOAT` | both | `1.0` | Tile/glyph size multiplier (0.5–2.0) |
 | `--blend FLOAT` | smart | `0.0` | Original-over-mosaic blend, 0.0–0.3 |
 | `--tint FLOAT` | smart | `0.0` | Tile tint toward sector colour, 0.0–0.4 |
-| `--border` | smart | off | Add dark grout lines between tiles |
+| `--border` | smart | off | Leave a uniform dark gap between tiles |
+| `--grout {thin,medium,thick}` | smart | off | Draw grout lines between tiles |
+| `--grout-level {1,2,3}` | smart | `1` | Outline every tile, [groups](#tile-groups), or super-groups only |
+| `--grout-layout {0,1,2,3}` | smart | per shape | Which grouping to use at level 2 and 3 (`0` = classic, six shapes only) |
+| `--grout-style STYLE` | smart | `solid` | Stroke style of the grout |
+| `--grout-color COLOR` | smart | `black` | Colour of the grout |
 | `--no-mirror` | smart | mirror on | Disable horizontal tile mirroring |
 | `--edge-aware` | smart | off | Use the 4 edge-luminance features when matching (index is always 79-dim; mutually exclusive with mirroring) |
 | `--mode {black_on_white,white_on_black}` | typo | `black_on_white` | Symbol render mode |
@@ -479,6 +497,7 @@ Neural-Mosaic/
 │   ├── gui.py              # Entry point — CustomTkinter app (3 tabs)
 │   ├── engine_smart.py     # Colour-matched photomosaic engine (LAB + cKDTree)
 │   ├── engine_typo.py      # Typography / glyph mosaic engine
+│   ├── shape_groups.py     # Tile groups and super-groups: layouts for every shape
 │   ├── spectre_tiling.py   # Aperiodic spectre monotile substitution system
 │   ├── preview.py          # PreviewRenderer — 300 ms debounced background render
 │   ├── cli.py              # Headless CLI: render + batch subcommands

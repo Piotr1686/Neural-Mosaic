@@ -193,7 +193,8 @@ Odtwarza obraz docelowy, kafelkując go zdjęciami z Twojej biblioteki. Dopasowa
 | Mnożnik rozmiaru kafelka | 0.5 · 0.75 · 1.0 · 1.75 · 2.0 |
 | Kształt kafelka | **49 kafelkowań** — zobacz [pełną listę](#kształty-kafelków) poniżej |
 | Zezwól na odbicia (Mirroring) | W locie odbija kafelki w poziomie, podwajając efektywną bibliotekę bez dodatkowego miejsca na dysku |
-| Czarne obwódki (fuga) | Dodaje ciemną przerwę między kafelkami — symuluje prawdziwe linie fugi w mozaice |
+| Ramki kafelków (Tile Borders) | Brak · równa przerwa · linie fugi (`thin` / `medium` / `thick`) w 12 stylach i kilku kolorach |
+| Poziom obrysu | Każdy kafelek · Grupy · Supergrupy — zobacz [Grupy kafelków](#grupy-kafelków) |
 | Color Blend | 0%–30% — miesza oryginalne zdjęcie na mozaikę, łagodząc przejścia |
 | Tile Tint | 0%–40% — przesuwa każdy kafelek ku średniej barwie docelowego sektora dla większej wierności koloru |
 
@@ -210,6 +211,14 @@ Wszystkie **49 kafelkowań** dzieli kadr dokładnie — bez dziur i bez nakłade
 | **Aperiodyczne / kwazikryształy** (6) | `spectre` · `penrose` · `penrose_p2` · `ammann_beenker` · `girih` · `gereh` |
 | **Fraktalne** (6) | `sierpinski` · `koch_island` · `koch_snowflake` · `dragon` · `gosper` · `rosette_fractal` |
 | **Promieniste i organiczne** (10) | `voronoi` · `pebbles` · `phyllotaxis` · `nautilus` · `rosette` · `poincare` · `sunflower_grande` · `sunflower_grande_inverse` · `sunflower_rings` · `sunflower_soft` |
+
+#### Grupy kafelków
+
+Fuga nie musi obrysowywać każdego kafelka. W **każdym z 49 kształtów** kafelki można zebrać w **grupy** i **supergrupy**, a fugą obrysować tylko je: kwiaty z siedmiu w `hexagon`, superkafle w `spectre`, ramiona spirali w słonecznikach.
+
+- **Układy.** Każdy kształt ma trzy sposoby grupowania kafelków; `square`, `triangle`, `hexagon`, `kites`, `poincare` i `penrose` zachowują też układ klasyczny. GUI pokazuje je jako klikalne miniatury i pamięta wybór osobno dla każdego kształtu.
+- **Podgląd.** Schemat kształtu oddala się wraz z rozmiarem kafelka, dzięki czemu widać całe supergrupy. **Colour groups** koloruje grupy zamiast pojedynczych kafelków, a do wyboru jest pięć palet.
+- **Tło.** *Appearance…* daje pięć motywów okna ze wzorem z kafelków spectre.
 
 **System antypowtórzeniowy.** Ograniczenie sąsiedztwa zniechęca do tego, by jakikolwiek kafelek z tego samego źródłowego obrazu stykał się sam ze sobą, w połączeniu z karą częstotliwościową rosnącą wraz z ponownym użyciem kafelka. Razem powstrzymują pojedyncze zdjęcie przed zdominowaniem kompozycji (szczegóły w [Jak to działa](#jak-to-działa)).
 
@@ -427,6 +436,10 @@ python -m src.cli render input/portrait.jpg --engine smart --res 8K
 python -m src.cli render input/portrait.jpg --engine smart --res 16K \
   --shape hexagon --blend 0.2 --tint 0.15 --no-mirror
 
+# Obrysuj grupy heksagonów (układ 2 = kwiaty z 7) zamiast pojedynczych kafelków
+python -m src.cli render input/portrait.jpg --engine smart --res 8K \
+  --shape hexagon --grout medium --grout-level 2 --grout-layout 2
+
 # Symbol mosaic w 8K, białe na czarnym, ograniczone do fontów CJK + Symbol
 python -m src.cli render input/portrait.jpg --engine typo --res 8K \
   --mode white_on_black --font-groups A_cjk C_symbols
@@ -457,7 +470,12 @@ Nazwy wyjścia batcha są **bez znacznika czasu** — `{stem}_{engine}_{res}_{sh
 | `--scale FLOAT` | oba | `1.0` | Mnożnik rozmiaru kafelka/glifu (0.5–2.0) |
 | `--blend FLOAT` | smart | `0.0` | Blend oryginału na mozaikę, 0.0–0.3 |
 | `--tint FLOAT` | smart | `0.0` | Barwienie kafelka ku kolorowi sektora, 0.0–0.4 |
-| `--border` | smart | wyłączone | Dodaj ciemne linie fugi między kafelkami |
+| `--border` | smart | wyłączone | Zostaw równą ciemną przerwę między kafelkami |
+| `--grout {thin,medium,thick}` | smart | wyłączone | Rysuj linie fugi między kafelkami |
+| `--grout-level {1,2,3}` | smart | `1` | Obrysuj każdy kafelek, [grupy](#grupy-kafelków) albo same supergrupy |
+| `--grout-layout {0,1,2,3}` | smart | zależnie od kształtu | Układ grup dla poziomu 2 i 3 (`0` = klasyczny, tylko sześć kształtów) |
+| `--grout-style STYLE` | smart | `solid` | Styl linii fugi |
+| `--grout-color COLOR` | smart | `black` | Kolor fugi |
 | `--no-mirror` | smart | odbicie wł. | Wyłącz poziome odbijanie kafelków |
 | `--edge-aware` | smart | wyłączone | Użyj 4 cech luminancji krawędzi przy dopasowaniu (indeks zawsze 79-wym.; wzajemnie wyklucza się z odbiciem) |
 | `--mode {black_on_white,white_on_black}` | typo | `black_on_white` | Tryb renderu symboli |
@@ -477,6 +495,7 @@ Neural-Mosaic/
 │   ├── gui.py              # Entry point — aplikacja CustomTkinter (3 zakładki)
 │   ├── engine_smart.py     # Silnik fotomozaiki z dopasowaniem koloru (LAB + cKDTree)
 │   ├── engine_typo.py      # Silnik mozaiki typograficznej / glifowej
+│   ├── shape_groups.py     # Grupy i supergrupy kafelków: układy dla każdego kształtu
 │   ├── spectre_tiling.py   # System podstawień aperiodycznego monokafelka spectre
 │   ├── preview.py          # PreviewRenderer — render w tle z debounce 300 ms
 │   ├── cli.py              # Bezgłowe CLI: podkomendy render + batch

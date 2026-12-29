@@ -312,6 +312,24 @@ class TestValidateBatch:
         assert out_dir.exists() and out_dir.is_dir()
 
 
+class TestGroutLayout:
+    @pytest.mark.parametrize("extra,ok", [
+        (["--grout", "thin", "--grout-level", "2", "--grout-layout", "3"], True),
+        (["--grout", "thin", "--grout-level", "2", "--grout-layout", "0"], False),
+        (["--grout", "thin", "--grout-layout", "3"], False),
+        (["--grout-level", "2", "--grout-layout", "3"], False)])
+    def test_layout_needs_groups_and_a_known_number(self, fake_index, tmp_path,
+                                                    extra, ok):
+        args, parser = _parse("batch", str(tmp_path), str(tmp_path), "--engine",
+                              "smart", "--shape", "cairo", *extra)
+        if ok:
+            cli._validate_batch(args, parser)
+            assert args.grout_layout == 3
+        else:
+            with pytest.raises(SystemExit):
+                cli._validate_batch(args, parser)
+
+
 # ---------------------------------------------------------------------------
 # _batch_output_path — deterministic, timestamp-free
 # ---------------------------------------------------------------------------
@@ -342,6 +360,14 @@ class TestBatchOutputNaming:
                                grout="medium")
         out = cli._batch_output_path(tmp_path, "photo", args)
         assert out.name == "photo_smart_4K_hexagon_grout-medium.jpg"
+
+    @pytest.mark.parametrize("level,layout,tag", [
+        (1, None, ""), (2, None, "-L2-G1"), (3, 3, "-L3-G3"), (2, 0, "-L2")])
+    def test_group_layout_is_in_name(self, tmp_path, level, layout, tag):
+        args = self._make_args(shape="hexagon", grout="thin", grout_level=level,
+                               grout_layout=layout)
+        out = cli._batch_output_path(tmp_path, "photo", args)
+        assert out.name == f"photo_smart_8K_hexagon_grout-thin{tag}.jpg"
 
     def test_no_grout_omits_suffix(self, tmp_path):
         args = self._make_args(engine="smart", shape="hexagon", res="4K",
