@@ -35,8 +35,9 @@ from .render_control import RenderCancelled
 from .render_settings import write_render_settings
 from .preview import PreviewRenderer
 from .glyph_preview import glyph_sheet
-from .grout_preview import (has_groups, palette_names, palette_swatch,
+from .grout_preview import (layout_thumbnail, palette_names, palette_swatch,
                             scheme_image, view_zoom)
+from .shape_groups import layout_titles, resolve_layout
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
 from .font_groups import GROUP_LABELS
 from .theme_apply import ThemeApplier, set_role
@@ -54,9 +55,9 @@ STARTER_TARGET = 500
 # names the STRUCTURE, not the number, because the number alone reads backwards
 # (level 2 keeps the big outlines and drops the small ones).
 _GROUT_LEVELS = (
-    "Outline: each tile",
-    "Outline: tile groups",
-    "Outline: super-groups",
+    "Each tile",
+    "Groups",
+    "Super-groups",
 )
 
 # Stroke style + colour choices come from src.grout (single source of truth,
@@ -263,6 +264,7 @@ class App(ctk.CTk):
         self.theme = get_theme(name)
         self._themer.apply(name)
         self._mark_palette()
+        self._mark_layout()
         for path, cell in self._lib_cell_frames.items():
             cell.configure(fg_color=self.theme.accent if path in self._lib_selected
                            else self.theme.panel)
@@ -314,11 +316,13 @@ class App(ctk.CTk):
         self.prefs["palette"] = name
         save_prefs(self.prefs)
         self._mark_palette()
+        self._update_layout_bar()
         self._refresh_border_preview()
 
     def _on_colour_groups(self):
         self.prefs["colour_groups"] = bool(self.check_groups.get())
         save_prefs(self.prefs)
+        self._update_layout_bar()
         self._refresh_border_preview()
 
     def _mark_palette(self):
@@ -594,12 +598,21 @@ class App(ctk.CTk):
         # thickness was user-facing, so every level was always drawn at once.
         # Picking a level means dropping the ones BELOW it: for kites, level 2
         # stops outlining the single kites and leaves the 6-kite hexagons, and
-        # level 3 leaves only the 7-hexagon flowers. Shapes with flat grout own a
-        # single level, so the menu is disabled for them.
-        self.combo_grout_level = ctk.CTkOptionMenu(
+        # level 3 leaves only the 7-hexagon flowers.
+        self.seg_grout_level = ctk.CTkSegmentedButton(
             frame, values=list(_GROUT_LEVELS), command=self._on_borders_changed)
-        self.combo_grout_level.set(_GROUT_LEVELS[0])
-        self.combo_grout_level.pack(pady=(0, 5))
+        self.seg_grout_level.set(_GROUT_LEVELS[0])
+        self.seg_grout_level.pack(pady=(0, 5))
+
+        # HOW the tiles are grouped: miniatures of the selected shape. Shown only
+        # while groups are visible somewhere (outlined or coloured); the anchor
+        # keeps their place in the column.
+        layout_anchor = ctk.CTkFrame(frame, fg_color="transparent", height=1)
+        layout_anchor.pack()
+        self.layout_bar = ctk.CTkFrame(layout_anchor, fg_color="transparent")
+        self._layout_btns = {}
+        self._layout_shown = None        # (shape, palette) of the miniatures
+        self._layout_images = {}
 
         # Stroke style + colour of the grout lines (user verdict 2026-07-19:
         # all 10 decorative styles + basic palette). Only read when a
@@ -909,20 +922,91 @@ class App(ctk.CTk):
 
     _ZOOM_SHORT_EDGE = {"¼": 450, "½": 900, "Full": 1800}
 
-    def _has_grout_levels(self):
-        """True when the selected shape groups its tiles into outline levels."""
-        return self.combo_shape.get() in SmartEngine._HIERARCHICAL_GROUT
-
     def _update_grout_controls(self, _choice=None):
         """Enable only the grout menus that affect the current render."""
         grout = self.combo_borders.get().startswith("Grout: ")
         state = "normal" if grout else "disabled"
         self.combo_grout_style.configure(state=state)
         self.combo_grout_color.configure(state=state)
-        self.combo_grout_level.configure(
-            state="normal" if grout and self._has_grout_levels() else "disabled")
-        self.check_groups.configure(
-            state="normal" if has_groups(self.combo_shape.get()) else "disabled")
+        self.seg_grout_level.configure(state=state)
+        self._update_layout_bar()
+
+    # --- group layouts -------------------------------------------------------
+
+    def _group_layout(self, shape):
+        """The layout chosen for *shape*, or its default."""
+        try:
+            return resolve_layout(shape, self.prefs["layouts"].get(shape))
+        except ValueError:                   # hand-edited or outdated choice
+            return resolve_layout(shape)
+
+    def _set_layout(self, shape, layout):
+        self.prefs["layouts"][shape] = layout
+        save_prefs(self.prefs)
+        self._mark_layout()
+        self._refresh_border_preview()
+
+    def _update_layout_bar(self):
+        """Show the layout miniatures when they have an effect on screen."""
+        shape = self.combo_shape.get()
+        grout = self.combo_borders.get().startswith("Grout: ")
+        outlined = grout and self.seg_grout_level.get() != _GROUT_LEVELS[0]
+        if shape not in shape_names() or not (outlined
+                                              or self.prefs["colour_groups"]):
+            self.layout_bar.pack_forget()
+            self.layout_bar.master.configure(height=1)
+            return
+        if not self.layout_bar.winfo_manager():
+            self.layout_bar.pack(pady=(4, 8))
+        wanted = (shape, self.prefs["palette"])
+        if self._layout_shown == wanted:
+            self._mark_layout()
+            return
+        if self._layout_shown is None or self._layout_shown[0] != shape:
+            self._build_layout_buttons(shape)
+        self._layout_shown = wanted
+        layouts = list(self._layout_btns)
+
+        def _draw():
+            for n in layouts:
+                img = layout_thumbnail(shape, n, wanted[1])
+                self.after(0, lambda n=n, img=img: self._put_layout_image(
+                    wanted, n, img))
+        threading.Thread(target=_draw, daemon=True).start()
+
+    def _build_layout_buttons(self, shape):
+        for btn in self._layout_btns.values():
+            btn.destroy()
+        self._layout_btns, self._layout_images = {}, {}
+        # A button created without an image never shows one set later; the blank
+        # also gives the buttons their final size at once.
+        blank = Image.new("RGBA", (140, 105), (0, 0, 0, 0))
+        for i, (n, title) in enumerate(layout_titles(shape).items()):
+            btn = set_role(ctk.CTkButton(
+                self.layout_bar, text=title, compound="top",
+                image=ctk.CTkImage(light_image=blank, size=blank.size), width=156, height=136,
+                border_width=3, corner_radius=6, font=self.FONT_SMALL,
+                command=lambda n=n: self._set_layout(shape, n)), "keep")
+            btn.grid(row=i // 2, column=i % 2, padx=4, pady=4)
+            self._layout_btns[n] = btn
+        self._mark_layout()
+
+    def _put_layout_image(self, wanted, n, img):
+        if self._layout_shown != wanted or n not in self._layout_btns:
+            return                           # another shape was picked meanwhile
+        self._layout_images[n] = ctk.CTkImage(light_image=img, dark_image=img,
+                                              size=img.size)
+        self._layout_btns[n].configure(image=self._layout_images[n])
+
+    def _mark_layout(self):
+        shape = self.combo_shape.get()
+        if shape not in shape_names():
+            return
+        chosen, t = self._group_layout(shape), self.theme
+        for n, btn in self._layout_btns.items():
+            btn.configure(fg_color=t.panel, hover_color=t.hover, bg_color=t.base,
+                          text_color="#dfe2e7",
+                          border_color=t.accent if n == chosen else t.border)
 
     def _border_settings(self):
         """Map the 'Tile Borders' menu to engine kwargs.
@@ -932,10 +1016,7 @@ class App(ctk.CTk):
         grout), the smallest structure the grout outlines, and the stroke
         style/colour. Gap and grout are mutually exclusive by construction.
         """
-        # A disabled level menu keeps its last choice for when the user returns
-        # to a grouped shape; it must not leak into a shape without groups.
-        level = (_GROUT_LEVELS.index(self.combo_grout_level.get()) + 1
-                 if self._has_grout_levels() else 1)
+        level = _GROUT_LEVELS.index(self.seg_grout_level.get()) + 1
         style = self.combo_grout_style.get().removeprefix("Style: ")
         color = self.combo_grout_color.get().removeprefix("Color: ")
         val = self.combo_borders.get()
@@ -997,6 +1078,7 @@ class App(ctk.CTk):
         if self._base_p is not None and self._base_p[1] == key:
             base = self._base_p[0]
         engine = self.smart_engine
+        layout = self._group_layout(shape)
         palette, groups = self.prefs["palette"], self.prefs["colour_groups"]
         # Fractal seams (koch_snowflake) take seconds to stroke.
         if not self._rendering_p:
@@ -1006,11 +1088,13 @@ class App(ctk.CTk):
             if base is None:
                 return scheme_image(shape, view_zoom(scale), border_mode,
                                     preset, level, style, color,
-                                    palette=palette, colour_groups=groups)
+                                    palette=palette, colour_groups=groups,
+                                    layout=layout)
             if preset is None:
                 return base
             return engine.overlay_grout(base, shape, scale, preset,
-                                        level=level, style=style, color=color)
+                                        level=level, style=style, color=color,
+                                        layout=layout)
 
         self._preview_borders.request_job(
             _job,
@@ -1447,6 +1531,7 @@ class App(ctk.CTk):
         scale = float(self.seg_scale_p.get() or "1.0")
         border_mode, grout_preset, grout_level, grout_style, grout_color = \
             self._border_settings()
+        grout_layout = self._group_layout(shape)
         blend_strength = int((self.seg_blend.get() or "0%").replace("%", "")) / 100.0
         tint_strength = int((self.seg_tint.get() or "0%").replace("%", "")) / 100.0
         save_settings = bool(self.check_save_settings.get())
@@ -1479,6 +1564,7 @@ class App(ctk.CTk):
                     grout_level=grout_level,
                     grout_style=grout_style,
                     grout_color=grout_color,
+                    grout_layout=grout_layout,
                     progress_cb=_progress, cancel_event=cancel_event,
                 )
                 self.log("DONE! Smart Mosaic saved.")
@@ -1492,7 +1578,7 @@ class App(ctk.CTk):
                         mirror=mirror, edge_aware=edge_aware,
                         border_mode=border_mode, grout_preset=grout_preset,
                         grout_level=grout_level, grout_style=grout_style,
-                        grout_color=grout_color,
+                        grout_color=grout_color, grout_layout=grout_layout,
                         blend_strength=blend_strength,
                         tint_strength=tint_strength,
                     )

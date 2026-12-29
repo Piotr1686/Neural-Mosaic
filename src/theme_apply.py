@@ -52,7 +52,8 @@ class ThemeApplier:
     def _align(self):
         x0, y0 = self.app.winfo_rootx(), self.app.winfo_rooty()
         for holder, label, scrolls in self._backs:
-            if not holder.winfo_ismapped():
+            # The window may be closing: holders vanish one by one.
+            if not holder.winfo_exists() or not holder.winfo_ismapped():
                 continue
             x, y = x0 - holder.winfo_rootx(), y0 - holder.winfo_rooty()
             if scrolls:

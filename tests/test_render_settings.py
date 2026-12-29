@@ -59,3 +59,10 @@ def test_grout_borders_record_all_four_controls(tmp_path):
         "mode": "grout", "thickness": "medium", "level": 2,
         "style": "double", "color": "white",
     }
+
+
+def test_group_layout_is_recorded_only_when_groups_are_outlined(tmp_path):
+    for level, expected in ((1, None), (2, 3)):
+        _, data = _write(tmp_path, grout_preset="thin", grout_level=level,
+                         grout_layout=3)
+        assert data["borders"].get("group_layout") == expected

@@ -11,6 +11,7 @@ mosaic gets.
 """
 from functools import lru_cache
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -69,9 +70,12 @@ def _pick_colours(cells, units, n_colours):
     ``units[i]`` is the id of what cell ``i`` belongs to: the cell itself, its
     group or its super-group.
     """
+    # Many points of a fractal outline round to the same pixel: keep one of each.
     corners: dict = {}
     for (poly, _, _), unit in zip(cells, units):
-        corners.setdefault(unit, []).extend((round(x), round(y)) for x, y in poly)
+        px = np.rint(np.asarray(poly, float)).astype(np.int64)
+        px = px[np.r_[True, (px[1:] != px[:-1]).any(1)]]
+        corners.setdefault(unit, set()).update(map(tuple, px.tolist()))
     at_vertex: dict = {}
     picks = {}
     for i, (unit, keys) in enumerate(corners.items()):
@@ -105,27 +109,32 @@ def _group_colours(cells, palette=DEFAULT_PALETTE):
             for s, g in zip(supers, groups)]
 
 
-def has_groups(shape_mode: str) -> bool:
-    """True when the shape has tile groups that can be coloured."""
-    return shape_mode in SmartEngine._HIERARCHICAL_GROUT
+def _grouped_cells(shape_mode, width, height, base_s, layout):
+    """The shape's cells as ``(poly, g2, g3)`` under one of its group layouts."""
+    polys, g2, g3 = _geometry_engine()._group_cells(
+        shape_mode, width, height, base_s, layout)
+    return list(zip(polys, g2.tolist(), g3.tolist()))
 
 
 @lru_cache(maxsize=8)
 def _tiles_layer(shape_mode: str, tile_scale: float, gap: bool,
                  size: tuple, palette: str = DEFAULT_PALETTE,
-                 colour_groups: bool = False) -> Image.Image:
+                 colour_groups: bool = False,
+                 layout: int | None = None) -> Image.Image:
     """The flat-coloured tiling without grout (cached: restyling reuses it)."""
-    engine = _geometry_engine()
     width, height = size
     base_s = SmartEngine._base_tile_px(tile_scale)
-    cells = engine._grout_cells(shape_mode, width, height, base_s)
-    if cells is None:
-        raise ValueError(f"no geometry for shape {shape_mode!r}")
+    if colour_groups:
+        cells = _grouped_cells(shape_mode, width, height, base_s, layout)
+        fills = _group_colours(cells, palette)
+    else:
+        cells = _geometry_engine()._grout_cells(shape_mode, width, height, base_s)
+        if cells is None:
+            raise ValueError(f"no geometry for shape {shape_mode!r}")
+        fills = _cell_colours(cells, palette)
 
     img = Image.new("RGB", (width * _SS, height * _SS), (0, 0, 0))
     draw = ImageDraw.Draw(img)
-    fills = (_group_colours if colour_groups and has_groups(shape_mode)
-             else _cell_colours)(cells, palette)
     for (poly, _, _), colour in zip(cells, fills):
         if gap:
             cx = sum(x for x, _ in poly) / len(poly)
@@ -141,19 +150,47 @@ def scheme_image(shape_mode: str, tile_scale: float = 1.0,
                  grout_level: int = 1, grout_style: str = "solid",
                  grout_color: str = "black",
                  size: tuple = SCHEME_SIZE, palette: str = DEFAULT_PALETTE,
-                 colour_groups: bool = False) -> Image.Image:
+                 colour_groups: bool = False,
+                 layout: int | None = None) -> Image.Image:
     """Return the tiling scheme of *shape_mode* with the given borders.
 
-    ``colour_groups`` colours super-groups and groups instead of single tiles;
-    shapes without groups ignore it.
+    ``colour_groups`` colours super-groups and groups instead of single tiles.
+    ``layout`` is the group layout (None = the shape's default); it matters only
+    for group colours and for borders of level 2 and 3.
     """
     tiles = _tiles_layer(shape_mode, tile_scale, border_mode, size, palette,
-                         colour_groups)
+                         colour_groups, layout if colour_groups else None)
     if grout_preset is None:
         return tiles.copy()
     return _geometry_engine().overlay_grout(
         tiles, shape_mode, tile_scale, grout_preset, level=grout_level,
-        style=grout_style, color=grout_color)
+        style=grout_style, color=grout_color, layout=layout)
+
+
+_THUMB_TILE = 20             # px per tile edge while a thumbnail is computed
+_THUMB_WORK = (560, 420)
+
+
+@lru_cache(maxsize=64)
+def layout_thumbnail(shape_mode: str, layout: int, palette: str = DEFAULT_PALETTE,
+                     size: tuple = (140, 105)) -> Image.Image:
+    """Miniature of a group layout: coloured super-groups with both outlines."""
+    width, height = _THUMB_WORK
+    cells = _grouped_cells(shape_mode, width, height, _THUMB_TILE, layout)
+    fills = np.array(_group_colours(cells, palette), np.uint8)
+    label = np.zeros((height, width), np.int32)
+    for i, (poly, _, _) in enumerate(cells):
+        cv2.fillPoly(label, [np.rint(np.array(poly) * 16).astype(np.int32)], i,
+                     shift=4)
+    rgb = fills[label]
+    for ids, thick in ((np.array([g2 for _, g2, _ in cells]), 3),
+                       (np.array([g3 for _, _, g3 in cells]), 7)):
+        ids = ids[label]
+        seam = np.zeros(label.shape, np.uint8)
+        seam[:, 1:] |= ids[:, 1:] != ids[:, :-1]
+        seam[1:] |= ids[1:] != ids[:-1]
+        rgb[cv2.dilate(seam, np.ones((thick, thick), np.uint8)) > 0] = (16, 17, 20)
+    return Image.fromarray(rgb).resize(size, Image.Resampling.LANCZOS)
 
 
 def palette_swatch(palette: str, size: tuple = (56, 18)) -> Image.Image:

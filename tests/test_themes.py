@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from src.grout_preview import (PALETTES, has_groups, palette_names,
+from src.grout_preview import (PALETTES, layout_thumbnail, palette_names,
                                palette_swatch, scheme_image)
 from src.themes import DEFAULT_THEME, THEMES, _draw_pattern, get_theme, thumbnail
 from src.ui_prefs import DEFAULTS, load_prefs, save_prefs
@@ -68,10 +68,20 @@ def test_palettes_change_the_scheme():
         scheme_image("cairo", size=SMALL, palette="nope")
 
 
-def test_group_colouring_only_touches_shapes_with_groups():
-    def pair(shape):
-        return [np.asarray(scheme_image(shape, 0.25, size=SMALL, colour_groups=g))
-                for g in (False, True)]
-    assert has_groups("square") and not has_groups("cairo")
-    assert not np.array_equal(*pair("square"))
-    assert np.array_equal(*pair("cairo"))
+def test_group_colouring_follows_the_layout():
+    def scheme(**kw):
+        return scheme_image("cairo", 0.25, size=SMALL, **kw).tobytes()
+    plain = scheme()
+    one, two = (scheme(colour_groups=True, layout=n) for n in (1, 2))
+    assert len({plain, one, two}) == 3
+    assert scheme(layout=1) == plain              # layout alone changes nothing
+
+
+def test_layout_thumbnails_differ():
+    thumbs = {layout_thumbnail("hexagon", n).tobytes() for n in (0, 1, 2, 3)}
+    assert len(thumbs) == 4
+
+
+def test_defaults_are_not_shared_between_loads(tmp_path):
+    load_prefs(tmp_path / "none.json")["layouts"]["square"] = 2
+    assert load_prefs(tmp_path / "none.json")["layouts"] == {}

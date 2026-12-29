@@ -35,6 +35,7 @@ def write_render_settings(
     grout_color: str,
     blend_strength: float,
     tint_strength: float,
+    grout_layout: int | None = None,
 ) -> Path:
     """Write the sidecar JSON for one render and return its path.
 
@@ -49,6 +50,8 @@ def write_render_settings(
             "style": grout_style,
             "color": grout_color,
         }
+        if grout_level > 1 and grout_layout is not None:
+            borders["group_layout"] = grout_layout
     else:
         borders = {"mode": "gap" if border_mode else "off"}
 
