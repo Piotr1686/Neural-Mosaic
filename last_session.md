@@ -6,7 +6,11 @@
 
 ---
 
-## ▸ NASTĘPNY KROK (zacznij tutaj)
+## ▸ W TOKU: wybór w GUI (przed pakietami zdjęć)
+
+Kolejność: (C) kolory schematu, (D) motyw tła, (B) układy grup. Plan, wartości domyślne i pułapki: `memory/fuga.md`, wpis „Wybór układu grup…”. Punkt (A), oddalanie schematu, jest zacommitowany.
+
+## ▸ NASTĘPNY KROK (po C, D i B)
 
 **Pobrać dane o licencjach części train2017 zbioru COCO (ok. 250 MB, same opisy) do `output/pakiety_zdjec/` i zbudować trzy listy zdjęć: 5, 20 i 40 tys.**
 
@@ -62,5 +66,5 @@ ryzyka blokady. Przycisk w GUI dopiero po próbie.
 ## Otwarte pytania
 
 - **P5:** czy zostawić wszystkie `sunflower_*` i `phyllotaxis` (bez ramek bardzo podobne)? Decyzja usera.
-- Jaką jakość daje pula „tylko wolne licencje" (ok. 4 razy mniejsza)?
+- Pula „tylko wolne licencje" zmierzona na unlabeled2017 (20 tys.): dE 7,6 wobec 7,0 w 3K i 8,4 wobec 7,7 w siatce 16K, czyli ok. 9% gorzej. Powtórzyć po pobraniu licencji train2017.
 - User ma obejrzeć w GUI: podgląd znaków, `calligraphy`, `sinusoid`, podgląd ramek.

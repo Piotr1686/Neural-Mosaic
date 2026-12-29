@@ -3,6 +3,14 @@
 > Szczegóły czytane na żądanie; indeks: `MEMORY.md`. Wpisy przeniesione dosłownie 2026-12-29,
 > więc odwołania do sekcji („Rozwiązane problemy”, „TODO”) dotyczą dawnego układu MEMORY.md.
 
+[2026-12-29] **Wybór układu grup, kolorów schematu i motywu GUI: decyzje usera**
+- User dostaje w GUI WSZYSTKIE warianty (nic nie odrzucone); poniżej tylko wartości domyślne. Numery jak w `src/tools/gen_group_proposals.py` i `output/propozycje_s8/index.html`; 0 = układ sprzed zmian.
+- Domyślne kolory schematu = 4 (ocean z żółtym), motyw GUI = 3 (tłoczenie).
+- Domyślne układy: ammann_beenker=3, braid=2, brick_wall=2, cairo=2, dragon=3, escher_hex=2, floret=1, gereh=1, girih=1, gosper=1, hexagon=1, hexagon_romb=1, kites=3, koch_island=2, koch_snowflake=1, moire=2, nautilus=1, pebbles=3, penrose=0, penrose_p2=2, phyllotaxis=2, pinwheel=2, poincare=0, puzzle_classic=2, puzzle_hex=1, puzzle_ribbon=2, pythagorean=2, rectangle_3x1=2, rhombitrihex=1, romb=3, rosette=3, scales=2, rosette_fractal=2, sierpinski=2, spectre=3, square=0, weave=1, voronoi=3, voderberg=2, trunc_square=2, trunc_hex=3, truchet_hex=1, truchet=1, triangle=3, sunflower_soft=3, sunflower_rings=1, sunflower_grande_inverse=3, sunflower_grande=2, stagger_tri=2.
+- Plan GUI: (B) pod „Tile Borders” przyciski kafel/grupy/supergrupy i miniatury układów wybranego kształtu, wybór pamiętany osobno dla kształtu, zapisywany w ustawieniach renderu i dostępny w CLI; (C) próbki kolorów nad podglądem, tylko przy schemacie, plus przełącznik „Koloruj grupy”; (D) okno „Wygląd” z panelu bocznego, zmiana bez restartu. Kolejność: C, D, B.
+- PUŁAPKA dla (B): propozycje rysują granice z mapy etykiet; `classify_edges` paruje identyczne krawędzie, więc w `girih`, `voderberg`, `pinwheel`, `koch_snowflake` itd. styk bez pary dostałby poziom 3.
+- PUŁAPKA: Pillow `polygon` gubi całe wiersze przy krzywych konturach; w mapach etykiet używać `cv2.fillPoly` z `shift=4`.
+
 <!-- dawna sekcja: Architektura -->
 [2026-07-19] **Grout: 10 stylów kreski + paleta 12 kolorów** (commit `8945009`; propozycje `86975a5`)
 - `src/grout.py`: `draw_grout(style=…, color=…)` — `solid` = klasyczna ścieżka BIT-IDENTYCZNA (test `test_solid_default_is_the_classic_pass`); 10 stylów — AKTUALNA LISTA i zasada całych krawędzi: „Rozwiązane problemy” [2026-12-29]; pierwotnie (zigzag, squiggle, double, stitch, beads, rope, bevel, neon, kintsugi, brush) przez `_draw_grout_styled`: syntezatory per-segment do masek L per warstwa koloru (bevel światło/cień, neon halo+rdzeń, kintsugi złoto+blik, beads obwódka+wypełnienie), kompozycja w kolejności deklaracji; ta sama maszyneria ss=4+BOX+paste-with-self co solid

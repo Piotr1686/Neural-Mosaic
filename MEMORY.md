@@ -35,6 +35,7 @@
 - `docs/` jest publiczne (GitHub Pages): nie trzymać tam notatek. `docs/robots.txt` jest ignorowany.
 
 ## Aktywne TODO (długoterminowe)
+- **[2026-12-29] Wybór układu grup, kolorów schematu i motywu w GUI** (C → D → B, wszystkie warianty zostają, domyślne wybrane) → [fuga](memory/fuga.md)
 - **Pakiety zdjęć 5/20/40 tys.** (plan zaakceptowany): lista numerów COCO, nie zdjęcia; dobór k-means, nie farthest-point → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S7, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Zostało S7. Po S7 przypomnieć userowi o Google Search Console, potem backlinki (`PLAN_SEO.md`).
 - Odłożone „na później, w razie czego”: gładkie zdjęcia nieba i ponowna kalibracja `freq_tolerance_de` → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
