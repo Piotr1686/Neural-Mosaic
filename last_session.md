@@ -8,7 +8,7 @@
 
 ## ▸ W TOKU: wybór w GUI (przed pakietami zdjęć)
 
-Kolejność: (C) kolory schematu, (D) motyw tła, (B) układy grup. Plan, wartości domyślne i pułapki: `memory/fuga.md`, wpis „Wybór układu grup…”. Punkt (A), oddalanie schematu, jest zacommitowany.
+Kolejność: (C) kolory schematu, (D) motyw tła, (B) układy grup. Plan, wartości domyślne i pułapki: `memory/fuga.md`, wpis „Wybór układu grup…”. Zrobione: (A) oddalanie schematu, (C), (D) oraz (B) etap 1 (układy w silniku). Zostało (B): etap 2 GUI, etap 3 CLI, zapis ustawień i README.
 
 ## ▸ NASTĘPNY KROK (po C, D i B)
 

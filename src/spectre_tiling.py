@@ -300,7 +300,8 @@ class SpectrePlacement:
 def _collect_spectres(geom: _Geom, m: Affine,
                       rect: Tuple[float, float, float, float],
                       memo: Dict[int, _BBox], slack: float,
-                      out: List[SpectrePlacement]) -> None:
+                      out: List[SpectrePlacement],
+                      paths: list = None, path: tuple = ()) -> None:
     bbox = _transform_bbox(m, _node_bbox(geom, memo))
     if (bbox[2] < rect[0] - slack or bbox[0] > rect[2] + slack
             or bbox[3] < rect[1] - slack or bbox[1] > rect[3] + slack):
@@ -316,14 +317,18 @@ def _collect_spectres(geom: _Geom, m: Affine,
                 and max_y > rect[1] and min_y < rect[3]):
             det = m[0] * m[4] - m[1] * m[3]
             out.append(SpectrePlacement(points=pts, mirrored=det < 0.0))
+            if paths is not None:
+                paths.append(path)
         return
 
-    for ct, child in geom.children:
-        _collect_spectres(child, _mul(m, ct), rect, memo, slack, out)
+    for i, (ct, child) in enumerate(geom.children):
+        _collect_spectres(child, _mul(m, ct), rect, memo, slack, out,
+                          paths, path + (i,))
 
 
 def generate_spectre_tiling(width: int, height: int, tile_size: float,
-                            max_levels: int = 10) -> List[SpectrePlacement]:
+                            max_levels: int = 10,
+                            paths: list = None) -> List[SpectrePlacement]:
     """Generate an exact chiral spectre tiling covering a width x height rect.
 
     Args:
@@ -332,6 +337,8 @@ def generate_spectre_tiling(width: int, height: int, tile_size: float,
                        roughly tile_size**2 pixels (parity with square
                        tiles).
         max_levels:    Safety cap on substitution depth.
+        paths:         Optional list; receives, per spectre, its address in the
+                       substitution tree (child indices from the root).
 
     Returns:
         List of SpectrePlacement whose polygons jointly cover the
@@ -380,7 +387,7 @@ def generate_spectre_tiling(width: int, height: int, tile_size: float,
     spectres: List[SpectrePlacement] = []
     _collect_spectres(sys["Delta"], to_screen,
                       (0.0, 0.0, float(width), float(height)),
-                      memo, tile_diag_px, spectres)
+                      memo, tile_diag_px, spectres, paths)
 
     mirrored = sum(1 for s in spectres if s.mirrored)
     logger.info(

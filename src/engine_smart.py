@@ -34,6 +34,7 @@ from scipy.ndimage import (label as nd_label, find_objects as nd_find_objects,
 import skimage.color
 from skimage.measure import find_contours, approximate_polygon
 
+from . import shape_groups
 from .spectre_tiling import generate_spectre_tiling
 from .render_control import RenderCancelled
 from .grout import (classify_edges, draw_grout, resolve_color, scale_widths,
@@ -609,13 +610,22 @@ def _pin_sub(A, B, C):
 
 
 def _gen_pinwheel(engine, target_w, target_h, base_s):
+    """Pinwheel triangles as polygons; see `_pinwheel_tris`."""
+    for (A, B, C), _path in _pinwheel_tris(target_w, target_h, base_s):
+        yield [(A.real, A.imag), (B.real, B.imag), (C.real, C.imag)]
+
+
+def _pinwheel_tris(target_w, target_h, base_s):
     """Conway-Radin pinwheel: 1:2:sqrt5 right triangles subdivided until the
     short leg ~ base_s. The seed rectangle is tilted 13 degrees (scheme
     decision: new orientation classes emerge only at unrenderable depths, so
     the two dominant families are taken off-axis instead) and sized to cover
     the frame at any tilt. Fully-outside triangles are pruned DURING
     subdivision (children stay inside the parent), so the oversized seed
-    patch never explodes the tile count."""
+    patch never explodes the tile count.
+
+    Returns ``[(triangle, path)]``; the path (child index per level) names the
+    supertiles a triangle belongs to."""
     ctr = complex(target_w / 2.0, target_h / 2.0)
     R = math.hypot(target_w, target_h) / 2.0 + 2.0 * base_s
     L = 2.0 * R                     # 2L x L rect centred on ctr covers radius R
@@ -624,22 +634,21 @@ def _gen_pinwheel(engine, target_w, target_h, base_s):
     def _t(z):                      # seed-rect coords -> tilted image coords
         return ctr + (z - complex(L, L / 2.0)) * rot
 
-    tris = [(_t(0j), _t(complex(2 * L, 0)), _t(complex(0, L))),
-            (_t(complex(2 * L, L)), _t(complex(0, L)), _t(complex(2 * L, 0)))]
+    tris = [((_t(0j), _t(complex(2 * L, 0)), _t(complex(0, L))), (0,)),
+            ((_t(complex(2 * L, L)), _t(complex(0, L)), _t(complex(2 * L, 0))), (1,))]
     depth = max(1, round(math.log(L / base_s) / math.log(math.sqrt(5.0))))
     pad = float(base_s)
     for _ in range(depth):
         nxt = []
-        for (A, B, C) in tris:
+        for (A, B, C), path in tris:
             if (max(A.real, B.real, C.real) < -pad
                     or min(A.real, B.real, C.real) > target_w + pad
                     or max(A.imag, B.imag, C.imag) < -pad
                     or min(A.imag, B.imag, C.imag) > target_h + pad):
                 continue
-            nxt += _pin_sub(A, B, C)
+            nxt += [(t, path + (i,)) for i, t in enumerate(_pin_sub(A, B, C))]
         tris = nxt
-    for (A, B, C) in tris:
-        yield [(A.real, A.imag), (B.real, B.imag), (C.real, C.imag)]
+    return tris
 
 
 def _gen_stagger_tri(engine, target_w, target_h, base_s):
@@ -3366,7 +3375,7 @@ class SmartEngine:
         print(f"Used-tiles report: {json_path.name} "
               f"({len(report)} unique tiles, {payload['total_placements']} placements)")
 
-    def create_mosaic(self, target_path, output_path, resolution_key, shape_mode, tile_scale, border_mode=False, blend_strength=0.0, tint_strength=0.0, grout_preset=None, grout_level=1, grout_style="solid", grout_color="black", save_used_tiles=False, progress_cb=None, cancel_event=None):
+    def create_mosaic(self, target_path, output_path, resolution_key, shape_mode, tile_scale, border_mode=False, blend_strength=0.0, tint_strength=0.0, grout_preset=None, grout_level=1, grout_style="solid", grout_color="black", grout_layout=None, save_used_tiles=False, progress_cb=None, cancel_event=None):
         """Public API — resolves resolution_key and delegates to _do_render.
 
         ``grout_preset`` (None | "thin"/"medium"/"thick") is an independent
@@ -3391,7 +3400,7 @@ class SmartEngine:
         img_w, img_h = target.size
         scale_res = target_long / max(img_w, img_h)
         target = target.resize((int(img_w * scale_res), int(img_h * scale_res)), Image.Resampling.LANCZOS)
-        result = self._do_render(target, shape_mode, tile_scale, border_mode, blend_strength, tint_strength, grout_preset=grout_preset, grout_level=grout_level, grout_style=grout_style, grout_color=grout_color, progress_cb=progress_cb, cancel_event=cancel_event)
+        result = self._do_render(target, shape_mode, tile_scale, border_mode, blend_strength, tint_strength, grout_preset=grout_preset, grout_level=grout_level, grout_style=grout_style, grout_color=grout_color, grout_layout=grout_layout, progress_cb=progress_cb, cancel_event=cancel_event)
         save_kwargs = {"quality": 95}
         if str(output_path).lower().endswith((".jpg", ".jpeg")):
             # 4:4:4 chroma (no subsampling): a mosaic is thousands of hard
@@ -3406,7 +3415,7 @@ class SmartEngine:
 
     def render_preview(self, target_path, short_edge=512, shape_mode="hexagon_romb",
                        tile_scale=1.0, border_mode=False, grout_preset=None,
-                       grout_level=1, grout_style="solid", grout_color="black"):
+                       grout_level=1, grout_style="solid", grout_color="black", grout_layout=None):
         """Return a PIL Image preview at ~short_edge px short side — no file I/O."""
         if not self.paths:
             raise RuntimeError("Index not loaded.")
@@ -3416,7 +3425,7 @@ class SmartEngine:
         prev_w = max(1, int(img_w * scale))
         prev_h = max(1, int(img_h * scale))
         target = target.resize((prev_w, prev_h), Image.Resampling.LANCZOS)
-        return self._do_render(target, shape_mode, tile_scale, border_mode, 0.0, 0.0, grout_preset=grout_preset, grout_level=grout_level, grout_style=grout_style, grout_color=grout_color)
+        return self._do_render(target, shape_mode, tile_scale, border_mode, 0.0, 0.0, grout_preset=grout_preset, grout_level=grout_level, grout_style=grout_style, grout_color=grout_color, grout_layout=grout_layout)
 
     def _resolve_matching_modes(self):
         """Resolve edge_aware/allow_mirror, degrading on conflicts (warns on stdout).
@@ -3636,6 +3645,35 @@ class SmartEngine:
                     for poly in spec.generator(self, target_w, target_h, base_s)]
         return None
 
+    def _group_cells(self, shape_mode, target_w, target_h, base_s, layout=None):
+        """``(polys, g2, g3)`` under one of the shape's group layouts.
+
+        ``layout`` is a number from `shape_groups.layout_titles`; None picks the
+        shape's default. The polygons are exactly those of `_grout_cells`.
+        """
+        layout = shape_groups.resolve_layout(shape_mode, layout)
+        cells = self._grout_cells(shape_mode, target_w, target_h, base_s)
+        polys = [list(poly) for poly, _, _ in cells]
+        native = [(g2, g3) for _, g2, g3 in cells]
+        if layout == 0:
+            return (polys, *(np.array([ids.setdefault(g[i], len(ids)) for g in native])
+                             for i, ids in ((0, {}), (1, {}))))
+        paths = None
+        if shape_mode == "pinwheel":
+            paths = [p for _, p in _pinwheel_tris(target_w, target_h, base_s)]
+        elif shape_mode == "spectre":
+            paths = []
+            generate_spectre_tiling(target_w, target_h, base_s, paths=paths)
+            depth = min(len(p) for p in paths)       # a mystic is one level deeper
+            paths = [p[:depth] for p in paths]
+
+        def patch(w, h):
+            return [list(p) for p, _, _ in self._grout_cells(shape_mode, w, h, base_s)]
+
+        return (polys, *shape_groups.group_labels(
+            shape_mode, layout, polys, target_w, target_h, base_s,
+            patch=patch, native=native, paths=paths))
+
     def _grout_cells_square(self, target_w, target_h, base_s):
         s = base_s
         cols = int(target_w / s) + 2
@@ -3842,8 +3880,7 @@ class SmartEngine:
                 cells.append(([C, B, LR, UR], 0, 0))          # right romb
         return cells
 
-    # Shapes with an approved multi-level grouping get graded widths (thin L1 ->
-    # thick L3); every other supported shape draws flat single-width grout.
+    # Shapes whose own cells carry group ids (layout 0 in `shape_groups`).
     _HIERARCHICAL_GROUT = ("square", "triangle", "hexagon", "kites", "poincare",
                            "penrose")
 
@@ -3853,7 +3890,7 @@ class SmartEngine:
         return max(10, int(100 * tile_scale))
 
     def overlay_grout(self, image, shape_mode, tile_scale, preset, level=1,
-                      style="solid", color="black"):
+                      style="solid", color="black", layout=None):
         """Return a copy of *image* with grout drawn on it.
 
         *image* must be a render of the same shape and tile scale made without
@@ -3864,59 +3901,53 @@ class SmartEngine:
         width, height = out.size
         self._apply_grout(out, shape_mode, width, height,
                           self._base_tile_px(tile_scale), preset,
-                          min_level=level, style=style, color_name=color)
+                          min_level=level, style=style, color_name=color,
+                          layout=layout)
         return out
 
     def _apply_grout(self, mosaic_rgb, shape_mode, target_w, target_h, base_s,
-                     preset, min_level=1, style="solid", color_name="black"):
+                     preset, min_level=1, style="solid", color_name="black",
+                     layout=None):
         """Draw the grout overlay on the finished RGB mosaic.
 
-        Hierarchical shapes (``_HIERARCHICAL_GROUT``) get graded widths from the
-        preset (thin L1 -> thick L3). Flat shapes reuse the same classified
-        segments but draw every level at one uniform width (the preset's L1),
-        including the frame-boundary edges (drawn, not suppressed). A no-op (with
-        a note) for shapes still lacking any grouping.
-
-        ``min_level`` picks the smallest structure that gets an outline (kites:
-        1 = each kite, 2 = the 6-kite hexagon, 3 = the 7-hexagon flower). Flat
-        shapes own a single level, so for them the choice is ignored rather than
-        honoured — obeying it would erase their grout entirely and leave a bare
-        frame.
+        ``min_level`` picks the smallest structure that gets an outline: 1 = each
+        tile, 2 = the tile groups, 3 = only the super-groups. Level 1 draws every
+        seam at one uniform width (graded widths made group outlines read as
+        heavy structure the user had not asked for); levels 2 and 3 drop what is
+        below them and grade the rest. ``layout`` chooses how the tiles are
+        grouped (`shape_groups.layout_titles`); None = the shape's default. It has
+        no effect on level 1.
         """
-        cells = self._grout_cells(shape_mode, target_w, target_h, base_s)
-        if cells is None:
-            print(f"Grout: '{shape_mode}' has no grouping yet — grout skipped.")
-            return
-        hierarchical = shape_mode in self._HIERARCHICAL_GROUT
-        if hierarchical and min_level == 1:
-            # "each tile": outline every seam at a single uniform width (the
-            # preset's L1), exactly like the flat shapes. The graded L1<L2<L3
-            # widths made the tile-group / super-group boundaries read as heavy
-            # higher-order structure even though the user asked for "each tile";
-            # grading is now reserved for an explicit level 2/3 request (which
-            # still drops the lower levels and grades the survivors).
-            w = scale_widths(preset, base_s)[1]
-            level_w = {1: w, 2: w, 3: w}
-            kind = "hierarchical -> uniform (level 1 = each tile)"
-        elif hierarchical:
-            level_w = scale_widths(preset, base_s, min_level=min_level)
-            kind = f"hierarchical, from level {min_level}"
+        if min_level > 1 and shape_mode in SHAPE_MODES:
+            layout = shape_groups.resolve_layout(shape_mode, layout)
         else:
-            w = scale_widths(preset, base_s)[1]
-            level_w = {1: w, 2: w, 3: w}
-            kind = "flat"
-            if min_level > 1:
-                print(f"Grout: '{shape_mode}' has no tile grouping — "
-                      f"level {min_level} ignored, drawing every seam.")
+            layout = 0
+        level_w = scale_widths(preset, base_s, min_level=min_level)
+        if layout:
+            polys, g2, g3 = self._group_cells(shape_mode, target_w, target_h,
+                                              base_s, layout)
+            n_cells = len(polys)
+            by_level = shape_groups.group_edges(polys, g2, g3, target_w,
+                                                target_h, base_s)
+        else:
+            cells = self._grout_cells(shape_mode, target_w, target_h, base_s)
+            if cells is None:
+                print(f"Grout: '{shape_mode}' has no geometry - grout skipped.")
+                return
+            n_cells = len(cells)
+            by_level = classify_edges(cells)
+            if min_level == 1:
+                level_w = dict.fromkeys((1, 2, 3), level_w[1])
+        kind = "uniform" if min_level == 1 else \
+            f"group (layout {layout}, from level {min_level})"
         deco = "" if (style, color_name) == ("solid", "black") else \
             f", style={style}, color={color_name}"
         print(f"Grout: drawing {kind} borders '{preset}'{deco} "
-              f"over {len(cells)} cells...")
-        by_level = classify_edges(cells)
+              f"over {n_cells} cells...")
         draw_grout(mosaic_rgb, by_level, level_w,
                    color=resolve_color(color_name), style=style)
 
-    def _do_render(self, target, shape_mode, tile_scale, border_mode=False, blend_strength=0.0, tint_strength=0.0, grout_preset=None, grout_level=1, grout_style="solid", grout_color="black", progress_cb=None, cancel_event=None):
+    def _do_render(self, target, shape_mode, tile_scale, border_mode=False, blend_strength=0.0, tint_strength=0.0, grout_preset=None, grout_level=1, grout_style="solid", grout_color="black", grout_layout=None, progress_cb=None, cancel_event=None):
         """Core rendering kernel — accepts a pre-scaled PIL Image, returns PIL Image.
 
         ``progress_cb``, if given, is called ``progress_cb(done, total)`` after each
@@ -4466,7 +4497,8 @@ class SmartEngine:
             _check_cancel()
             self._apply_grout(mosaic_rgb, shape_mode, target_w, target_h, base_s,
                               grout_preset, min_level=grout_level,
-                              style=grout_style, color_name=grout_color)
+                              style=grout_style, color_name=grout_color,
+                              layout=grout_layout)
         # Expose which library tiles were placed (indexed like self.paths) so
         # create_mosaic can dump a used-tiles report for the hi-res upgrade
         # tool (Sprint 3). Kept in memory only; render_preview never writes it

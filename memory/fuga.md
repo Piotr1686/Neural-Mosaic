@@ -3,6 +3,12 @@
 > Szczegóły czytane na żądanie; indeks: `MEMORY.md`. Wpisy przeniesione dosłownie 2026-12-29,
 > więc odwołania do sekcji („Rozwiązane problemy”, „TODO”) dotyczą dawnego układu MEMORY.md.
 
+[2026-12-29] **Układy grup w silniku (B, etap 1)** — `src/shape_groups.py`: `layout_titles`, `DEFAULT_LAYOUT`, `group_labels`, `group_edges`; w silniku `_group_cells` i parametr `grout_layout` (None = domyślny). Poziomy 2 i 3 działają dla wszystkich 49 kształtów; poziom 1 bez zmian (goldeny te same).
+- `group_edges`: identyczne krawędzie paruje wprost, resztę tnie w narożnikach sąsiadów i pyta mapę etykiet, jakie kafle leżą po obu stronach. Test porównuje wynik z prawdą rastrową dla 153 układów.
+- `hexagon`, `triangle`, `kites`: domyślny układ inny niż dawny; dawny to układ 0.
+- 16K: grupy i granice razem do ok. 20 s; dłużej tylko `koch_snowflake` (niezmierzone w 16K). `penrose_p2` 54 s i `girih` to koszt samej geometrii.
+- Zostało: etap 2 (GUI: miniatury i przyciski poziomu, „Colour groups” dla wszystkich), etap 3 (CLI, zapis ustawień, README; `gen_group_proposals.py` ma używać `shape_groups` zamiast własnych kopii funkcji).
+
 [2026-12-29] **Wybór układu grup, kolorów schematu i motywu GUI: decyzje usera**
 - User dostaje w GUI WSZYSTKIE warianty (nic nie odrzucone); poniżej tylko wartości domyślne. Numery jak w `src/tools/gen_group_proposals.py` i `output/propozycje_s8/index.html`; 0 = układ sprzed zmian.
 - Domyślne kolory schematu = 4 (ocean z żółtym), motyw GUI = 3 (tłoczenie).
