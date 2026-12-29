@@ -35,8 +35,8 @@
 - `docs/` jest publiczne (GitHub Pages): nie trzymać tam notatek. `docs/robots.txt` jest ignorowany.
 
 ## Aktywne TODO (długoterminowe)
-- **[2026-12-29] Wybór układu grup, kolorów schematu i motywu w GUI** (C → D → B, wszystkie warianty zostają, domyślne wybrane) → [fuga](memory/fuga.md)
-- **Pakiety zdjęć 5/20/40 tys.** (plan zaakceptowany): lista numerów COCO, nie zdjęcia; dobór k-means, nie farthest-point → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
+- **Pakiety zdjęć** (listy COCO 5/20/40 tys. gotowe; propozycja: zostawić 5 i 20): najpierw dodatek „kolory” z wolnych źródeł, potem przycisk w GUI; dobór k-means, nie farthest-point → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
+- **Dobór kafli według wycinka**, nie całego zdjęcia (przycinanie zostaje) → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S7, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Zostało S7. Po S7 przypomnieć userowi o Google Search Console, potem backlinki (`PLAN_SEO.md`).
 - Odłożone „na później, w razie czego”: gładkie zdjęcia nieba i ponowna kalibracja `freq_tolerance_de` → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - Niezatwierdzone: ② kształt widoczny tylko przy 100%, ③ ziarno różne między kształtami, ④ `sierpinski` z komórką 16× mediany → [ksztalty-analiza-8k](memory/ksztalty-analiza-8k.md)
@@ -55,7 +55,7 @@ Nie proponować ponownie; powody → [odrzucone](memory/odrzucone.md)
 Przeczytaj plik, zanim zmienisz coś z jego obszaru.
 - [silnik-smart](memory/silnik-smart.md) — dopasowanie, LAB, GEMM, maski, promień i kara za powtórzenia, szum w niebie, ciemne brzegi, `hexagon_romb`, `brick_wall`
 - [hires](memory/hires.md) — ostrość kafli, `upgrade_tiles`, `optimizer.py`, dryf picsum, bramka LAB
-- [fuga](memory/fuga.md) — `grout.py`, style, kolory, poziomy, `penrose`, `sinusoid`, `calligraphy`, `koch_snowflake` w 16K, podgląd ramek
+- [fuga](memory/fuga.md) — `grout.py`, style, kolory, poziomy, `penrose`, `sinusoid`, `calligraphy`, `koch_snowflake` w 16K, podgląd ramek, grupy i supergrupy (`shape_groups.py`), palety, motywy okna
 - [typo](memory/typo.md) — `engine_typo.py`, grupy fontów, tryby kolorów, podgląd znaków
 - [ksztalty](memory/ksztalty.md) — puzzle, `dragon`, `koch_*`, `gereh`, `rosette*`, `scales`, `nautilus`, `sierpinski`, audyt 49, usuwanie i zmiana nazw
 - [ksztalty-testy](memory/ksztalty-testy.md) — partycja, pokrycie, dziury, T-junctions, scanline Pillow, goldeny, audyt AST, kopie ścieżek (`kites`)
