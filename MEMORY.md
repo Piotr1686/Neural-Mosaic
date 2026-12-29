@@ -158,6 +158,15 @@
 
 ## Aktywne TODO (długoterminowe)
 
+[2026-12-29] **PLAN: pakiety zdjęć Starter / Medium / Extended (5 / 20 / 40 tys.)** — zaakceptowany przez usera
+- **Dobór liczy się bardziej niż liczba.** „Dobór do potrzeb" = k-means na fragmentach (5x5 LAB) prawdziwych zdjęć, potem najbliższe nieużyte zdjęcie do każdego środka. Mediana dE, kwadraty, pakiety z COCO: 3K 7,1 / 6,4 / 6,3 (cała biblioteka 6,1); 8K 8,0 / 7,2 / 7,1 (6,8); siatka 16K 8,4 / 7,6 / 7,4 (6,9). Losowe 5000: 10,6-11,1.
+- ⚠ **Farthest-point sampling (`curate_starter.py`, obecny Starter) wypada GORZEJ niż losowanie** (12,7 vs 10,2): wybiera kolory skrajne, rzadkie w zdjęciach.
+- ⚠ Strata rośnie z rozdzielczością (więcej kafli): nie wnioskować o 16K z 8K. Tani pomiar 16K: kafle 37 px na kadrze 7680 (ta sama liczba kafli).
+- **Rozdajemy LISTĘ numerów COCO, nie zdjęcia**: program pobiera je z publicznego serwera COCO (oryginały ok. 640 px zamiast lokalnych 250 px). Pakiety zawierają się w sobie. PD12M odłożone: przed pobraniem nie zna się kolorów.
+- Licencje (unlabeled2017): ok. 69% niekomercyjne, 26% wolne, 5% bez prawa do przeróbek (te pomijać). Lista ma zawierać licencję i link; w GUI przełącznik „tylko wolne licencje" (jakość tej puli niezmierzona).
+- Indeks liczy kolor z CAŁEGO zdjęcia, a render wkleja środkowy wycinek; naprawa dała ok. 0,1 dE dla kwadratów, wydłużone kafle niezmierzone. Nie przycinać zdjęć przy pobieraniu (kształt nieznany).
+- Skrypty i dane: `output/pakiety_zdjec/` (poza gitem).
+
 [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S7, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Po S7 przypomnieć userowi o Google Search Console.
 
 [2026-12-28] **ODŁOŻONE (opcjonalne): dosypanie zdjęć do biblioteki + ponowna kalibracja `freq_tolerance_de`** — decyzja usera: „na później, w razie czego"
