@@ -3373,7 +3373,7 @@ class SmartEngine:
         opt-in border pass: when set, hierarchical grout lines are drawn on the
         finished mosaic (see _do_render). Orthogonal to ``border_mode`` (the
         tile-shrink gap), which is left untouched. ``grout_style`` picks the
-        stroke style (grout.style_names(): "solid" + 10 decorative) and
+        stroke style (grout.style_names(): "solid" + the decorative ones) and
         ``grout_color`` the base colour (grout.color_names()); both only
         matter when ``grout_preset`` is set.
 

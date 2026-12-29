@@ -35,10 +35,13 @@ Tym razem zmieni się także golden `square` bez ramek (P3), to oczekiwane.
 - ✓ Plan S6b dopisany do `PLAN_POPRAWKI.md`.
 - Stan testów po S5: 702 przechodzą (później zmieniały się tylko dokumenty).
 
+**Checkpoint 2026-12-29 (kolejna sesja, trwa):**
+- ✓ **S6b** (`203644a`, lokalnie, bez pusha): P1 (szwy bez czerni), P2 (`hexagon_romb`), P3 (promień powtórzeń 3,5; biblioteki < 5000 zdjęć zostają przy 1,5), mapa sąsiadów w 16K 605 → 99 MB.
+- ✓ 44 z 98 goldenów zregenerowane, nowe `tests/test_seams_and_repeats.py`; 710 testów przechodzi. README EN/PL, MEMORY.md i PLAN_POPRAWKI.md zaktualizowane.
+
 ## Co zostało (backlog sesji)
 
-- ⟳ **S6b** (P1-P3), Opus: następny krok.
-- ⟳ **S7**, Sonnet: galeria (user wybiera 6-8 mozaik i renderuje PO S6b), opis k-d tree, teksty postów.
+- ⟳ **S7**, Sonnet (`/model sonnet`): NASTĘPNY KROK, S6b już zrobione. Galeria (user wybiera 6-8 mozaik i renderuje je na nowym silniku), opis k-d tree, teksty postów.
 - ⟳ Po S7 przypomnieć: tag Google Search Console, potem backlinki (`PLAN_SEO.md`).
 - ⟳ P4 (odpryski na brzegu kadru w voronoi/pebbles/phyllotaxis/sunflower): niesprawdzone.
 - ⟳ `zigzag`, `stitch`, `kintsugi` na łukach nadal upraszczają się do linii; można przenieść na `_join_edges`.
@@ -48,6 +51,7 @@ Tym razem zmieni się także golden `square` bez ramek (P3), to oczekiwane.
 ## Aktywne pliki
 
 - `PLAN_POPRAWKI.md`, `RAPORT_KSZTALTY.md`
+- NOWE (S6b): `tests/test_seams_and_repeats.py`
 - `src/engine_smart.py`, `src/grout.py`, `src/gui.py`, `src/preview.py`
 - NOWE: `src/render_settings.py`, `src/grout_preview.py`, `tests/test_render_settings.py`, `tests/test_edge_sampling.py`, `tests/test_grout_preview.py`
 - Poza gitem: `output/grout_proposals/s3`, `output/grout_proposals/s5`, `output/audyt_s6`

@@ -72,6 +72,7 @@ do akceptacji usera, dopiero potem wdrożenie.
 
 **Decyzja usera (2026-12-28):** bevel zostaje, `calligraphy` odrzucone, `sinusoid`
 ma falę także na łukach. Plansza: `output/grout_proposals/s3/`.
+**Zmiana decyzji (2026-12-29):** `calligraphy` jednak dodane do silnika.
 
 ## S4 - podgląd na żywo (`src/gui.py`)
 - Po wyborze kształtu: schemat rysowany z geometrii silnika + aktualne ramki.

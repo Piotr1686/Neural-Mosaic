@@ -1212,7 +1212,7 @@ def test_penrose_groups_do_not_depend_on_the_frame():
 # decorative stroke styles + colour palette (2026-07-19)
 # ---------------------------------------------------------------------------
 from src.grout import (GROUT_COLORS, classify_edges as _classify,
-                       _join_edges, color_names, draw_grout as _draw, resolve_color,
+                       _join_edges, _split_tees, color_names, draw_grout as _draw, resolve_color,
                        style_names)
 
 
@@ -1234,7 +1234,7 @@ def test_style_names_start_with_solid_and_cover_the_verdict():
     assert names[0] == "solid"
     assert set(names[1:]) == {"zigzag", "sinusoid", "double", "stitch",
                               "beads", "rope", "bevel", "neon", "kintsugi",
-                              "taper"}, "accepted style set drifted"
+                              "taper", "calligraphy"}, "accepted style set drifted"
 
 
 def test_solid_default_is_the_classic_pass():
@@ -1316,6 +1316,70 @@ def test_sinusoid_waves_on_curves_too():
     ys, xs = np.nonzero(np.asarray(img)[..., 0] < 100)
     radius = np.hypot(xs - 80, ys - 80)
     assert radius.min() < 57 and radius.max() > 63
+
+
+def _tee_scene():
+    """One 120 px side on top facing two 60 px sides below."""
+    return _classify([
+        ([(20, 20), (140, 20), (140, 80), (20, 80)], 0, 0),
+        ([(20, 80), (80, 80), (80, 140), (20, 140)], 0, 0),
+        ([(80, 80), (140, 80), (140, 140), (80, 140)], 0, 0)])
+
+
+def test_a_long_side_facing_two_short_ones_is_drawn_once():
+    split = _split_tees(_tee_scene())
+    on_seam = [s for level in split.values() for s in level
+               if s[0][1] == s[1][1] == 80]
+    assert sorted(tuple(sorted((a[0], b[0]))) for a, b in on_seam) == [
+        (20, 80), (80, 140)]
+
+
+def test_split_tees_leaves_edge_to_edge_tilings_alone():
+    _, by_level = _style_canvas()
+    split = _split_tees(by_level)
+    norm = {lv: {tuple(sorted(s)) for s in segs} for lv, segs in by_level.items()}
+    assert {lv: {tuple(sorted(s)) for s in segs} for lv, segs in split.items()} == norm
+
+
+def test_sinusoid_is_a_single_wave_at_a_tee():
+    img = Image.new("RGB", (160, 160), (255, 255, 255))
+    _draw(img, _tee_scene(), {1: 4, 2: 4, 3: 4}, style="sinusoid")
+    ink = np.asarray(img)[70:91, 30:70, 0] < 128
+    # One wave crosses every column in one run of pixels, two waves in two.
+    runs = (np.diff(ink.astype(int), axis=0) == 1).sum(axis=0)
+    assert runs.max() == 1
+
+
+def test_sinusoid_reaches_both_ends_and_keeps_sharp_corners_apart():
+    # Two 100 px edges meeting at 36 degrees (the sharp penrose rhomb).
+    a = np.radians(36)
+    tip, p, q = (20, 100), (120, 100), (20 + 100 * np.cos(a), 100 - 100 * np.sin(a))
+    ink = []
+    for seg in ((tip, p), (tip, q)):
+        img = Image.new("RGB", (150, 130), (255, 255, 255))
+        # The other edge must be present: it is what flattens the wave.
+        lvl = {1: [seg], 2: [(tip, q) if seg[1] is p else (tip, p)], 3: []}
+        full = img.copy()
+        _draw(full, lvl, {1: 4, 2: 4}, style="sinusoid")
+        ink.append(np.asarray(full)[..., 0] < 128)
+    drawn = ink[0]
+    assert np.array_equal(ink[0], ink[1])
+    for x, y in (tip, p, q):
+        assert drawn[int(y) - 3:int(y) + 4, int(x) - 3:int(x) + 4].any()
+    # Along the bisector, past the shared tip, nothing is painted.
+    for d in range(18, 90):
+        x, y = 20 + d * np.cos(a / 2), 100 - d * np.sin(a / 2)
+        assert not drawn[round(y), round(x)]
+
+
+def test_calligraphy_is_thin_along_the_nib_and_thick_across_it():
+    def width(end):
+        img = Image.new("RGB", (120, 120), (255, 255, 255))
+        _draw(img, {1: [((60 - end[0], 60 - end[1]), (60 + end[0], 60 + end[1]))],
+                    2: [], 3: []}, {1: 10}, style="calligraphy")
+        return (255.0 - np.asarray(img)[..., 0]).sum()
+
+    assert width((35, 35)) > 3 * width((35, -35))
 
 
 def test_black_neon_glows_cyan():

@@ -354,7 +354,7 @@ def _blit_dot(mask, c, r, ss):
 def _sy_zigzag(m, a, b, wd, ss):
     L, u, n = _seg_frame(a, b)
     P = 5.0 * wd
-    if L < 2 * P:
+    if L < 1.4 * P:                           # room for one tooth each way
         _blit_polyline(m["main"], [a, b], 0.5 * wd, ss)
         return
     amp, pts, side, t = 1.6 * wd, [a], 1, P / 2
@@ -495,6 +495,65 @@ def _merge_subpixel(by_level, level_w, active):
     return out
 
 
+_SEAM_TOL = 0.6           # px; vertices this close are the same point
+
+
+def _split_tees(by_level):
+    """Cut long seams where a neighbour's corner touches them, once per piece.
+
+    Where one long tile side faces two shorter ones (brick_wall, pythagorean,
+    weave, ...) the seam reaches us twice: as the long side and as the two short
+    ones. A solid line hides that, a pattern does not: two waves out of phase ran
+    along the same edge. Such sides have no exact twin, so `classify_edges` put
+    them all on level 3 and only that level needs cutting.
+    """
+    segs = [s for level in (1, 2, 3) for s in by_level[level]]
+    if not segs or sum(math.dist(a, b) for a, b in segs) / len(segs) < 1.0:
+        return by_level                       # fractal seam: _merge_subpixel
+    size = 16.0
+    grid, reps = {}, {}
+
+    def rep(p):
+        k = _vkey(p)
+        if k not in reps:
+            cx, cy = int(p[0] // size), int(p[1] // size)
+            near = [q for i in (cx - 1, cx, cx + 1) for j in (cy - 1, cy, cy + 1)
+                    for q in grid.get((i, j), ()) if math.dist(p, q) <= _SEAM_TOL]
+            if near:
+                reps[k] = min(near, key=lambda q: math.dist(p, q))
+            else:
+                reps[k] = p
+                grid.setdefault((cx, cy), []).append(p)
+        return reps[k]
+
+    snapped = {level: [(rep(a), rep(b)) for a, b in by_level[level]]
+               for level in (1, 2, 3)}
+    out, seen = {1: [], 2: [], 3: []}, set()
+    for level in (3, 2, 1):
+        for a, b in snapped[level]:
+            chain = [a, b]
+            L, u, n = _seg_frame(a, b)
+            if level == 3 and L > 2 * _SEAM_TOL:
+                cuts = []
+                for i in range(int((min(a[0], b[0]) - 1) // size),
+                               int((max(a[0], b[0]) + 1) // size) + 1):
+                    for j in range(int((min(a[1], b[1]) - 1) // size),
+                                   int((max(a[1], b[1]) + 1) // size) + 1):
+                        for q in grid.get((i, j), ()):
+                            dx, dy = q[0] - a[0], q[1] - a[1]
+                            t = dx * u[0] + dy * u[1]
+                            if (_SEAM_TOL < t < L - _SEAM_TOL
+                                    and abs(dx * n[0] + dy * n[1]) <= _SEAM_TOL):
+                                cuts.append((t, q))
+                chain = [a] + [q for _, q in sorted(cuts)] + [b]
+            for p, q in zip(chain, chain[1:]):
+                k = (p, q) if p <= q else (q, p)
+                if p != q and k not in seen:
+                    seen.add(k)
+                    out[level].append((p, q))
+    return out
+
+
 def _join_edges(by_level, level_w):
     """Join classified segments into whole tile edges: ``[(level, _Edge)]``.
 
@@ -598,19 +657,52 @@ def _line_mask(size, edges, level_w, factor, ss):
     return mask
 
 
+def _corner_slopes(edges, reach):
+    """Per edge, how fast a stroke may swing away from each of its two ends.
+
+    At a corner of angle ``v`` two edges stay apart as long as neither leaves its
+    own line by more than ``distance * tan(v / 2)``. Directions are taken
+    ``reach`` px along the edge, so an arc counts with its real course.
+    """
+    at_vertex, dirs = {}, []
+    for i, (_, e) in enumerate(edges):
+        r = min(reach, e.length)
+        ends = []
+        for end, (p, q) in enumerate(((e.pts[0], e.at(r)),
+                                      (e.pts[-1], e.at(e.length - r)))):
+            ends.append(math.atan2(q[1] - p[1], q[0] - p[0]))
+            at_vertex.setdefault(_vkey(p), []).append((i, end))
+        dirs.append(ends)
+    slopes = [[math.inf, math.inf] for _ in edges]
+    for meet in at_vertex.values():
+        for i, end in meet:
+            gaps = [abs((dirs[k][m] - dirs[i][end] + math.pi) % (2 * math.pi)
+                        - math.pi) for k, m in meet if (k, m) != (i, end)]
+            if gaps:
+                slopes[i][end] = math.tan(min(min(gaps), 3.1) / 2)
+    return slopes
+
+
 def _st_sinusoid(img, edges, level_w, color, ss):
+    """A meander of half circles. A whole number of them fills each edge, and
+    they flatten towards a corner so that neighbouring edges meet in a point
+    instead of tangling."""
     mask = Image.new("L", img.size, 0)
-    for level, e in edges:
+    widest = max(2.0, float(max(level_w.values())))
+    slopes = _corner_slopes(edges, 5.2 * widest)
+    for (level, e), (slope0, slope1) in zip(edges, slopes):
         wd = max(2.0, float(level_w[level]))  # below 2 px the wave is just noise
-        span = 2.6 * wd
-        if e.length < 2 * span:
+        if e.length < 2 * 2.6 * wd:
             _blit_strokes(mask, [e.pts], 0.5 * wd, ss)
             continue
+        n = round(e.length / (2.6 * wd))
+        span = e.length / n
         waves = []
-        for k in range(int(e.length / span)):
-            side = 1.0 if k % 2 == 0 else -1.0
-            waves.append([e.at((k + 0.5 + 0.5 * math.cos(ph)) * span,
-                               side * span / 2 * math.sin(ph))
+        for k in range(n):
+            mid = (k + 0.5) * span
+            room = min(mid * slope0, (e.length - mid) * slope1) - 0.5 * wd
+            amp = min(span / 2, max(0.0, room)) * (1.0 if k % 2 == 0 else -1.0)
+            waves.append([e.at(mid - span / 2 * math.cos(ph), amp * math.sin(ph))
                           for ph in [i * math.pi / 8 for i in range(9)]])
         _blit_strokes(mask, waves, 0.5 * wd, ss)
     img.paste(color, (0, 0), mask)
@@ -624,24 +716,42 @@ def _st_double(img, edges, level_w, color, ss):
         _line_mask(img.size, edges, level_w, 1.75, ss)))
 
 
-def _st_taper(img, edges, level_w, color, ss):
-    """Leaf-shaped edges: 30% of the width at the corners, 130% mid-edge."""
-    mask = Image.new("L", img.size, 0)
+def _ribbon_mask(size, edges, level_w, width, ss):
+    """Edges as filled ribbons of changing width. ``width(e, i, n)`` gives the
+    width in stroke units at step ``i`` of ``n``; the ends are rounded."""
+    mask = Image.new("L", size, 0)
     for level, e in edges:
         wd = float(level_w[level])
         n = max(12, min(64, math.ceil(e.length / 2)))
-        left, right = [], []
-        for i in range(n + 1):
-            h = wd * (0.3 + math.sin(math.pi * i / n)) / 2
-            left.append(e.at(e.length * i / n, h))
-            right.append(e.at(e.length * i / n, -h))
+        halves = [wd * width(e, i, n) / 2 for i in range(n + 1)]
+        left = [e.at(e.length * i / n, h) for i, h in enumerate(halves)]
+        right = [e.at(e.length * i / n, -h) for i, h in enumerate(halves)]
         loc, d, origin, to = _local(left + right, wd, ss)
         d.polygon([to(p) for p in left + right[::-1]], fill=255)
-        r = 0.15 * wd * ss
-        for x, y in (to(e.pts[0]), to(e.pts[-1])):
+        for p, h in ((e.pts[0], halves[0]), (e.pts[-1], halves[-1])):
+            (x, y), r = to(p), h * ss
             d.ellipse([x - r, y - r, x + r, y + r], fill=255)
         _commit(mask, loc, origin, ss)
-    img.paste(color, (0, 0), mask)
+    return mask
+
+
+def _st_taper(img, edges, level_w, color, ss):
+    """Leaf-shaped edges: 30% of the width at the corners, 130% mid-edge."""
+    img.paste(color, (0, 0), _ribbon_mask(
+        img.size, edges, level_w,
+        lambda e, i, n: 0.3 + math.sin(math.pi * i / n), ss))
+
+
+def _st_calligraphy(img, edges, level_w, color, ss):
+    """A broad nib held at 45 degrees: strokes running along the nib are 30% of
+    the width, strokes across it 150%."""
+    def width(e, i, n):
+        step = e.length / n
+        p, q = e.at(max(0, i - 1) * step), e.at(min(n, i + 1) * step)
+        _, _, nrm = _seg_frame(p, q)
+        return 0.3 + 1.2 * abs(nrm[0] - nrm[1]) / math.sqrt(2)
+
+    img.paste(color, (0, 0), _ribbon_mask(img.size, edges, level_w, width, ss))
 
 
 def _st_rope(img, edges, level_w, color, ss):
@@ -745,6 +855,7 @@ _STYLES = {
                   ("hl", lambda c: _mix(c, (255, 255, 255), 0.55), 0.90)],
                  _sy_kintsugi),
     "taper":    _st_taper,
+    "calligraphy": _st_calligraphy,
 }
 DEFAULT_STYLE = "solid"
 
@@ -755,6 +866,10 @@ def style_names():
 
 
 def _draw_grout_styled(img, by_level, level_w, color, ss, style):
+    # Bevel shades each side of a seam for its own tile, so it wants the long
+    # sides whole; everything else must run along a seam only once.
+    if style != "bevel":
+        by_level = _split_tees(by_level)
     if callable(_STYLES[style]):
         edges = _join_edges(by_level, level_w)
         if edges:
