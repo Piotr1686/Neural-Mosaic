@@ -256,8 +256,8 @@ class TestNeighborsMapCache:
             def __init__(self, points):
                 calls.append(1)
 
-            def query_ball_tree(self, other, r):
-                return [[0]]
+            def query_ball_point(self, points, r):
+                return [[0] for _ in points]
 
         monkeypatch.setattr("src.engine_smart.cKDTree", _FakeTree)
 

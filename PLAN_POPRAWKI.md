@@ -14,7 +14,7 @@ Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 | S4 | Podgląd ramek na żywo: 1 | Sonnet | [x] |
 | S5 | Grupy w penrose: 3 | Opus | [x] |
 | S6 | Audyt 49 kształtów + raport: 13 | Opus | [x] |
-| **S6b** | **P1-P3 z audytu (NASTĘPNY KROK)** | Opus | [ ] |
+| S6b | P1-P3 z audytu | Opus | [x] |
 | S7 | Galeria: 12, opis k-d tree, teksty postów | Sonnet | [ ] |
 
 ## S0 - goldeny
@@ -100,6 +100,9 @@ Kolor romba pochodzi więc spoza miejsca, w którym romb leży.
 **Raport:** `RAPORT_KSZTALTY.md`.
 
 ## S6b - wdrożenie P1-P3 (`src/engine_smart.py`)
+**Zrobione 2026-12-29.** Odstępstwa od planu: biblioteki poniżej 5000 zdjęć zostają przy
+promieniu 1,5 (Starter: p95 dE +7..10 przy 3,5), więc golden `square` się nie zmienił (44 z 98
+zregenerowane); koszt P3 na pełnej bibliotece to +0,10..0,20 dE, nie 0,1.
 Zlecone przez usera 2026-12-29 na następną sesję. Przed S7, bo galeria będzie renderowana
 od nowa. Wszystkie trzy w jednym commicie = jedna regeneracja goldenów.
 Łatki były sprawdzone na kopii silnika: `output/audyt_s6/exp.py` (słownik `P`; katalog poza gitem).

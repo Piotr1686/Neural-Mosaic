@@ -57,6 +57,21 @@ EDGE_WEIGHT = 2.0
 # hand-built settings dicts that predate the key, and the two must not drift.
 DEFAULT_FREQ_TOLERANCE_DE = 2.0
 
+# Radius, in tile units (base_s), within which a source photo may not repeat.
+# 1.5 protects only the direct neighbours, so a photo could come back two tiles
+# away: on the full library (455k) 5-15% of tiles had a twin among their 24
+# nearest neighbours. 3.5 brings that to 0-0.3% for +0.1..0.2 median dE.
+# A small library cannot pay for it: the ban uses up the few photos that fit, and
+# below ~5000 the worst-matched tiles (p95) drift by 7-11 dE. Those keep 1.5.
+NO_REPEAT_RADIUS = 3.5
+NO_REPEAT_RADIUS_SMALL = 1.5
+SMALL_LIBRARY = 5000
+
+
+def no_repeat_radius(library_size):
+    """Anti-repetition radius in tile units for a library of this many photos."""
+    return NO_REPEAT_RADIUS_SMALL if library_size < SMALL_LIBRARY else NO_REPEAT_RADIUS
+
 
 def _euclid_f32(chunk, feats, feat_sq):
     """Euclidean distances (float32) via the GEMM identity
@@ -3158,7 +3173,14 @@ class SmartEngine:
             neighbors_map = self._neighbors_cache.get(_nkey)
             if neighbors_map is None:
                 tree = cKDTree(points)
-                neighbors_map = tree.query_ball_tree(tree, r=search_radius)
+                # Compact int32 arrays, converted in slices. The radius covers
+                # up to ~140 neighbours per tile, and as lists of Python ints
+                # that took ~600 MB at 16K (hexagon_romb) -- held in the cache.
+                neighbors_map = []
+                for i in range(0, len(points), 4096):
+                    neighbors_map.extend(
+                        np.asarray(near, dtype=np.int32) for near in
+                        tree.query_ball_point(points[i:i + 4096], r=search_radius))
                 if len(self._neighbors_cache) > 8:
                     self._neighbors_cache.pop(next(iter(self._neighbors_cache)))
                 self._neighbors_cache[_nkey] = neighbors_map
@@ -3915,7 +3937,14 @@ class SmartEngine:
         base_s = self._base_tile_px(tile_scale)
         render_padding = 0.94 if border_mode else 1.02
 
-        final_mosaic = Image.new("RGBA", (target_w, target_h), (0,0,0,255))
+        # Anti-aliased tile edges never add up to full opacity along a seam, so
+        # the canvas shows through it. Without borders that has to be the photo
+        # itself (a black canvas drew dark hairlines, worst on dragon/koch_*);
+        # in Gap mode the black canvas IS the border.
+        if border_mode:
+            final_mosaic = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 255))
+        else:
+            final_mosaic = target.convert("RGBA")
         sectors_data = []
 
         # ==========================================
@@ -4117,12 +4146,12 @@ class SmartEngine:
                         if (c+r)%2==1: is_flipped = True
 
                     if shape_mode == "hexagon_romb":
-                        off_d = tile_w // 4
-                        sample_offsets = [(-off_d, off_d), (off_d, off_d), (0, -off_d)]
+                        # All three rombs share the hexagon's canvas, and each
+                        # mask already sits at its romb's place in it. Sample
+                        # there: shifting the crop as well moved it twice.
+                        spx, spy = int(pos_x), int(pos_y)
                         masks = [mask_left, mask_right, mask_top]
                         for k in range(3):
-                            spx = int(pos_x + tile_w/2 + sample_offsets[k][0] - tile_w/2)
-                            spy = int(pos_y + tile_h/2 + sample_offsets[k][1] - tile_h/2)
                             if spx > target_w or spy > target_h: continue
                             safe = (max(0, spx), max(0, spy), min(target_w, spx+tile_w), min(target_h, spy+tile_h))
                             if safe[2]<=safe[0]: continue
@@ -4140,7 +4169,7 @@ class SmartEngine:
                             feat_img = self._mean_fill_outside_mask(s_img, masks[k])
 
                             sectors_data.append({
-                                "meta": (r, int(pos_x), int(pos_y), masks[k], tile_w, tile_h, False),
+                                "meta": (r, spx, spy, masks[k], tile_w, tile_h, False),
                                 "feature": self._compute_sector_feature(feat_img, edge_aware),
                                 "wmask": romb_weights[k]
                             })
@@ -4193,12 +4222,13 @@ class SmartEngine:
 
         print(f"Building Spatial Tree for {len(sectors_data)} tiles...")
         points = [(s["meta"][1] + s["meta"][4]/2.0, s["meta"][2] + s["meta"][5]/2.0) for s in sectors_data]
-        search_radius = base_s * 1.5
+        search_radius = base_s * no_repeat_radius(len(self.paths))
         # border_mode changes render_padding (0.94 vs 1.02), which can shift the
         # sector count of edge tiles for kite/spectre. Without it in the key, a
         # second render of the same geometry with the border toggled reuses a
         # stale neighbors_map of the wrong length -> IndexError.
-        _nkey = (base_s, shape_mode, target_w, target_h, border_mode)
+        # The radius depends on the library size, so it is part of the key too.
+        _nkey = (base_s, shape_mode, target_w, target_h, border_mode, search_radius)
         neighbors_map = self._get_neighbors_map(_nkey, points, search_radius)
 
         print("Matching and generating final mosaic...")
@@ -4303,17 +4333,13 @@ class SmartEngine:
                         diff = features_flip[top_k_flip[j]] - chunk_tgt[j]
                         dists_w_flip = np.sqrt(np.einsum("kd,kd->k", diff * wmask, diff))
 
-                forbidden_indices = set()
+                # Unplaced neighbours (this sector included) are still -1.
                 my_neighbors = neighbors_map[global_idx]
-                for n_idx in my_neighbors:
-                    if n_idx == global_idx: continue
-                    if is_hat:
-                        if sectors_data[n_idx]["meta"][0] == idx_id:
-                            assigned = sector_assignments[n_idx]
-                            if assigned != -1: forbidden_indices.add(assigned)
-                    else:
-                        assigned = sector_assignments[n_idx]
-                        if assigned != -1: forbidden_indices.add(assigned)
+                if is_hat:
+                    my_neighbors = [n for n in my_neighbors
+                                    if sectors_data[n]["meta"][0] == idx_id]
+                assigned = sector_assignments[my_neighbors]
+                forbidden_indices = set(assigned[assigned != -1].tolist())
 
                 # Colour-fidelity band. The penalty used to be unbounded, so
                 # used_counts**2 eventually outweighed any distance gap: in flat
@@ -4426,7 +4452,7 @@ class SmartEngine:
         if failed_tiles > 0:
             print(f"WARNING: {failed_tiles} of {len(sectors_data)} tiles "
                   f"failed to load/composite and were skipped (holes show "
-                  f"the black background).")
+                  f"the {'black background' if border_mode else 'source photo'}).")
 
         mosaic_rgb = final_mosaic.convert("RGB")
         if blend_strength > 0.0:

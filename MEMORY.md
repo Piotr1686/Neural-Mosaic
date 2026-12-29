@@ -15,7 +15,7 @@
 - Silnik w `src/engine_smart.py` używa 75-wymiarowego wektora cech (siatka 5×5 w przestrzeni CIELAB)
 - Indeks buduje `src/indexer_smart.py` → `data/smart_index.pkl`; schema_version="5x5", feature_dim=75
 - Dopasowanie przez `cKDTree` + `cdist` (euclidean), chunk_size=500, top-50 kandydatów
-- Spatial anti-repetition: `cKDTree` po współrzędnych kafelka, search_radius = 1.5×base_s
+- Spatial anti-repetition: `cKDTree` po współrzędnych kafelka, search_radius = 3.5×base_s (od 2026-12-29; 1.5 dla bibliotek < 5000 zdjęć, `no_repeat_radius()`)
 - Obsługuje **50 geometrii** — jedyne źródło prawdy to `SHAPE_MODES` w `engine_smart.py` (kolejność ALFABETYCZNA od 2026-07-26); nie duplikuj listy w kodzie ani w dokumentach, czytaj przez `shape_names()`
 - Geometria `kites` = deltoidalna trójheksagonalna: każdy spłaszczony heksagon dzielony na 6 latawców, każdy latawiec = osobny sektor/zdjęcie (per-tile, deterministyczne, bez RNG). Zastąpiła stary tryb `kite` (8-kite "hat" z losową orientacją) — 2026-06-30
 - LIBRARY_DIRS: data/library_starter/tiles, library_public, library_extended, library_private
@@ -83,7 +83,14 @@
 
 [2026-12-29] **Poziomy fugi w `penrose` (S5)** — suma współrzędnych klucza wierzchołka (Z^5) daje klasy 0..3, każdy romb ma dokładnie JEDEN wierzchołek klasy 0 lub 3 → dokładny podział na gwiazdę/łódkę/sześciokąt (poziom 2). Poziom 3: centra z okna akceptacji w przestrzeni prostopadłej skalowanego o phi^-2. PUŁAPKA: współrzędna prostopadła to `K + gamma` (znak plus), minus daje nieregularne grupy.
 
-[2026-12-29] **Audyt 49 kształtów (S6)** — `RAPORT_KSZTALTY.md`. Instrument szwów: render biblioteką z jednym BIAŁYM kaflem, ciemny piksel = dziura. Potwierdzone na kopii silnika, NIEWDROŻONE: P1 czarne kreski (tło ze zdjęcia), P2 hexagon_romb (podwójne przesunięcie próbki, dE 6,3→5,0), P3 promień zakazu 1,5→3,5 (powtórzenia 9,7%→0,2%). Plan: `PLAN_POPRAWKI.md` S6b.
+[2026-12-29] **Audyt 49 kształtów (S6)** — `RAPORT_KSZTALTY.md`. Instrument szwów: render biblioteką z jednym BIAŁYM kaflem, ciemny piksel = dziura. Potwierdzone na kopii silnika, wdrożone w S6b (wpis niżej): P1 czarne kreski (tło ze zdjęcia), P2 hexagon_romb (podwójne przesunięcie próbki, dE 6,3→5,0), P3 promień zakazu 1,5→3,5 (powtórzenia 9,7%→0,2%). Plan: `PLAN_POPRAWKI.md` S6b.
+
+[2026-12-29] **P1-P3 wdrożone (S6b)** — P1: bez ramek płótno startuje od zdjęcia (Gap: czerń). P2: próbka rombu brana tam, gdzie jest malowana. P3: `NO_REPEAT_RADIUS` 3,5.
+- Pełna biblioteka (455 tys., 4K): powtórzenia wśród 24 sąsiadów 5-15% → 0-0,3%, mediana dE +0,10..0,20 (więcej niż szacowane w audycie <0,1). `hexagon_romb` dE 4,58.
+- ⚠ **Mała biblioteka nie udźwignie 3,5:** Starter (500) mediana dE +1,1..2,3, p95 +7..10; 2000 zdjęć p95 +9..11; 5000 już +4. Stąd próg `SMALL_LIBRARY = 5000`. Lista top-200 nigdy się nie wyczerpała: psuje się dobór koloru, nie sam zakaz.
+- ⚠ Goldeny NIE widzą P3 (ich biblioteka jest mała, więc ma promień 1,5; `square` bit-w-bit). P3 pilnuje `tests/test_seams_and_repeats.py`.
+- Mapa sąsiadów to teraz tablice int32: w 16K `hexagon_romb` 605 → 99 MB. Promień jest częścią klucza cache.
+- PUŁAPKA METRYKI: trzy romby `hexagon_romb` mają wspólny środek, więc „pierwszy sąsiad = ja sam" jest fałszem; wykluczać po indeksie.
 
 [2026-08-20] **Szum w niebie NAPRAWIONY — pasmo wierności koloru dla kary antypowtórzeniowej** (commit `4b675cc`; 574 testy; zamyka punkt ① z 2026-07-26)
 - **Wada:** kara `used_counts**2 * freq_penalty * 0.001` była NIEOGRANICZONA, więc licznik w końcu przerastał dowolną różnicę odległości w top-K. W płaskim niebie spychało to wybór poza wszystkie pasujące kafle, aż do ciemnych.
