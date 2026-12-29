@@ -13,7 +13,7 @@ from src.engine_typo import TypoEngine
 
 #: A font that belongs to a Latin-family group (curated ASCII subset applies).
 _LATIN_FONT = "NotoSans-Regular.ttf"
-#: A font from an exotic group (trusted as-is; ASCII subset does NOT apply).
+#: A font from an exotic group (keeps its own script, not the Latin filler).
 _EXOTIC_FONT = "NotoSansEgyptianHieroglyphs-Regular.ttf"
 
 
@@ -104,7 +104,7 @@ class TestCjkFilter:
 
 
 # ---------------------------------------------------------------------------
-# Exotic-script filtering (Option B: ancient/symbol/other groups are trusted)
+# Exotic-script filtering (ancient/symbol/other groups keep their own script)
 # ---------------------------------------------------------------------------
 
 class TestExoticFilter:
@@ -115,10 +115,25 @@ class TestExoticFilter:
         assert len(engine.library) == 1
         assert engine.library[0]["char"] == glyph
 
-    def test_unsafe_ascii_kept_for_exotic_font(self):
-        """Non-Latin fonts are trusted, so the indexer's glyph set is preserved."""
-        engine = _load_engine(_make_lib("@", "#", font=_EXOTIC_FONT))
+    def test_latin_filler_dropped_for_exotic_font(self):
+        glyph = chr(0x13000)
+        engine = _load_engine(_make_lib("B", "7", "@", chr(0xE9), glyph,
+                                        font=_EXOTIC_FONT))
+        assert [x["char"] for x in engine.library] == [glyph]
+
+    def test_symbol_fonts_keep_signs_but_not_letters_or_digits(self):
+        engine = _load_engine(_make_lib("B", "7", "+", chr(0x2192),
+                                        font="NotoSansMath-Regular.ttf"))
+        assert [x["char"] for x in engine.library] == ["+", chr(0x2192)]
+
+    def test_ornament_font_keeps_its_letters(self):
+        """Yarndings draws ornaments on A-Z and 0-9."""
+        engine = _load_engine(_make_lib("B", "7", font="Yarndings20-Regular.ttf"))
         assert len(engine.library) == 2
+
+    def test_font_outside_the_groups_is_not_filtered(self):
+        engine = _load_engine(_make_lib("B", "@", chr(0xE9), font="MyOwnFont.ttf"))
+        assert len(engine.library) == 3
 
 
 # ---------------------------------------------------------------------------

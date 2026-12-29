@@ -76,6 +76,10 @@
 
 ## Rozwiązane problemy
 
+[2026-12-29] **Łacinka odfiltrowana z egzotycznych grup fontów** (`_is_native` w `engine_typo.py`) — fonty hieroglifów, arabskie itd. niosą też litery łacińskie: 14-55% znaków tych grup. Zakres i największa luka gęstości bez zmian, szum tonalny bez zmian (A, B, C); `G_uncategorized` +0,5..0,7 na 255.
+- PUŁAPKA: `Yarndings*` rysuje ORNAMENTY na kodach A-Z/0-9 → wyjątek po nazwie fontu. Fonty spoza `FONT_GROUPS` nigdy nie są filtrowane.
+- Zakładka Symbol startuje bez zaznaczonych grup; zaznaczenie pokazuje losowe znaki z biblioteki silnika (`src/glyph_preview.py`).
+
 [2026-12-29] **Ciemna obwódka kadru (S2)** — kafle przecinające kadr były uśredniane z czarnym paddingiem w TRZECH kopiach kodu (kites, spectre, `_polygon_sector`). Teraz jedna `_sample_masked_sector`: średnia i wagi tylko z WIDOCZNEJ części maski, kafel bez widocznych pikseli pomijany. `dists_w_*` to od S2 prawdziwe odległości, nie kwadraty (koszt: 5-12% mniej unikalnych kafli w kształtach maskowanych). `forbidden_indices` zmierzone: całe pasmo zakazane w 0,1-1,7% sektorów, ograniczanie zbędne.
 
 [2026-12-29] **Style fugi na łukach (S3)** — wzór rysowany per segment rozpada się na krzywych (scales: 2961 segmentów = 411 krawędzi). `_join_edges` łączy segmenty w krawędź kafla, `_Edge.at(t, off)` adresuje ją długością łuku. Lista stylów: zigzag, sinusoid (dawny rope), double, stitch, beads, rope (nowy), bevel, neon, kintsugi, taper; squiggle/brush usunięte; calligraphy najpierw odrzucone, DODANE 2026-12-29 na życzenie usera. PUŁAPKA: `koch_snowflake` ma 168 tys. podpikselowych segmentów na 760x560 (sąsiednie płatki przybliżają szew różnie) — `_merge_subpixel`; w 16K ramki nadal ok. 20-60 min (szacunek).

@@ -234,7 +234,9 @@ Skanowanie fontów to jedno kliknięcie w GUI (lub `python -m src.indexer_typo`)
 | **Latin Clean** | `D_latin_clean` | Noto Sans, IBM Plex Mono, JetBrains Mono, Inconsolata, Space Mono |
 | **Dekoracyjne / display** | `E_decorative` | Creepster, Monoton, Matemasie, Bitcount, Danfo, Splash |
 | **Odręczne / pismo ozdobne** | `F_handwriting` | Dancing Script, Sacramento, Tangerine, Allura, Pinyon |
-| **Inne** | `G_uncategorized` | Arabski, bengalski, syngaleski, Amiri, Tajawal |
+| **Inne** | `G_uncategorized` | Arabski, bengalski, syngaleski |
+
+Grupy CJK, starożytne, symbole i inne używają tylko własnych znaków: zwykłe litery łacińskie i cyfry, które te fonty też zawierają, są pomijane.
 
 ### Przeglądarka biblioteki kafelków
 
@@ -399,7 +401,7 @@ cp .env.example .env
 
 1. **Zakładka: Symbol Mosaic → „Update Database (Scan Assets)"** — indeksuje każdy font w `assets/fonts/`. Uruchom raz po dodaniu fontów.
 2. **„Load Typo Index (Fast)"** — wczytuje indeks fontów; etykieta statusu pokazuje, ile symboli jest gotowych.
-3. Wybierz obraz wejściowy, rozdzielczość, rozmiar symbolu, grupy fontów i tryb stylu. Kliknij **Generate Preview**, aby zobaczyć podgląd.
+3. Wybierz obraz wejściowy, rozdzielczość, rozmiar symbolu, grupy fontów i tryb stylu. Na starcie żadna grupa nie jest zaznaczona; po zaznaczeniu widać losowe znaki z jej fontów. Kliknij **Generate Preview**, aby zobaczyć podgląd.
 4. Kliknij **RENDER SYMBOL MOSAIC**. Plik zapisuje się jako `<ProjectName>_Symbol_<timestamp>.png`.
 
 ### Tile Library

@@ -34,6 +34,7 @@ from .engine_typo import TypoEngine
 from .render_control import RenderCancelled
 from .render_settings import write_render_settings
 from .preview import PreviewRenderer
+from .glyph_preview import glyph_sheet
 from .grout_preview import scheme_image
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
 from .font_groups import GROUP_LABELS
@@ -200,6 +201,8 @@ class App(ctk.CTk):
         self._rendering_p = False    # a photo preview is being matched
         self._showing_scheme_p = False
         self._preview_typo = PreviewRenderer()
+        self._preview_glyphs = PreviewRenderer(serial=True)
+        self._showing_glyphs_t = False   # glyph sample (not a photo) on screen
         self._preview_img_ref_p = None
         self._preview_img_ref_t = None
         self._preview_pil_p = None        # last full-res preview (for refit on resize)
@@ -626,6 +629,8 @@ class App(ctk.CTk):
                                  padx=20, pady=(0, 15))
         self.progress_dzi_p.grid_remove()
 
+    _TYPO_PLACEHOLDER = "Tick a Font Group\nto see its glyphs"
+
     def _setup_typo_tab(self):
         outer = self.tab_typo
         outer.grid_columnconfigure(0, weight=1)
@@ -678,11 +683,12 @@ class App(ctk.CTk):
         groups_frame = ctk.CTkFrame(frame, fg_color="transparent")
         groups_frame.pack(pady=5, padx=20, fill="x")
 
-        default_selected = {"D_latin_clean"}
+        # Nothing is ticked at start; ticking a group shows random glyphs from it.
         for group_key, label in GROUP_LABELS.items():
-            var = ctk.BooleanVar(value=(group_key in default_selected))
+            var = ctk.BooleanVar(value=False)
             cb = ctk.CTkCheckBox(
                 groups_frame, text=label, variable=var,
+                command=self._on_font_groups_changed,
             )
             cb.pack(anchor="w", pady=2)
             self.font_group_vars[group_key] = var
@@ -691,6 +697,7 @@ class App(ctk.CTk):
         self.combo_mode = ctk.CTkComboBox(
             frame,
             values=["black_on_white", "white_on_black"],
+            command=self._on_typo_mode_changed,
         )
         self.combo_mode.set("black_on_white")
         self.combo_mode.pack(pady=5)
@@ -734,7 +741,7 @@ class App(ctk.CTk):
 
         self.lbl_preview_t = ctk.CTkLabel(
             prev_frame,
-            text="Select image and load typo index\nto enable preview",
+            text=self._TYPO_PLACEHOLDER,
             text_color="#555555",
             font=ctk.CTkFont(size=14),
         )
@@ -991,6 +998,48 @@ class App(ctk.CTk):
             self._typo_preview_key = key
         return self._typo_preview_engine
 
+    # --- glyph sample ---------------------------------------------------------
+
+    def _selected_font_groups(self):
+        return [k for k, v in self.font_group_vars.items() if v.get()]
+
+    def _on_font_groups_changed(self):
+        """Show random glyphs from the ticked groups. Never renders the photo:
+        that stays on the Generate Preview button."""
+        # A photo preview still in flight was started for the old groups.
+        self._preview_typo.cancel()
+        self.btn_preview_t.configure(state="normal")
+        groups = self._selected_font_groups()
+        if not groups:
+            self._preview_glyphs.cancel()
+            self._showing_glyphs_t = False
+            self._preview_pil_t = None
+            self._preview_last_fit_t = None
+            self.lbl_preview_t.configure(image="", text=self._TYPO_PLACEHOLDER)
+            self.lbl_preview_status_t.configure(text="")
+            return
+        library, mode = self.typo_engine.library, self.combo_mode.get()
+        self._preview_glyphs.request_job(
+            lambda: glyph_sheet(library, groups, mode),
+            on_done=lambda img: self.after(0, lambda: self._show_glyph_sheet(img)),
+            on_error=lambda msg: self.after(
+                0, lambda: self.lbl_preview_status_t.configure(
+                    text=f"Glyph preview: {msg}")),
+        )
+
+    def _on_typo_mode_changed(self, _choice=None):
+        # A photo preview on screen stays until the user asks for a new one.
+        if self._showing_glyphs_t:
+            self._on_font_groups_changed()
+
+    def _show_glyph_sheet(self, pil_img):
+        if not self._selected_font_groups():
+            return                            # everything was unticked meanwhile
+        self._show_typo_preview(pil_img)
+        self._showing_glyphs_t = True
+        self.lbl_preview_status_t.configure(
+            text="Random glyphs  —  click Generate Preview to render")
+
     def _trigger_typo_preview(self):
         if not getattr(self, "path_t", None):
             self.lbl_preview_status_t.configure(
@@ -998,7 +1047,7 @@ class App(ctk.CTk):
             return
         # Match run_typo: the preview must reflect the selected Font Groups,
         # not the all-groups self.typo_engine used only as a load sanity check.
-        selected_groups = [k for k, v in self.font_group_vars.items() if v.get()]
+        selected_groups = self._selected_font_groups()
         if not selected_groups:
             self.lbl_preview_status_t.configure(
                 text="Select at least one Font Group")
@@ -1014,6 +1063,7 @@ class App(ctk.CTk):
             "variation": int(self.seg_variation.get()),
         }
         short_edge = self._ZOOM_SHORT_EDGE.get(self.seg_zoom_t.get(), 900)
+        self._preview_glyphs.cancel()
         self.btn_preview_t.configure(state="disabled")
         self.lbl_preview_status_t.configure(text="Rendering preview...")
         self._preview_typo.request(
@@ -1031,6 +1081,7 @@ class App(ctk.CTk):
         self.lbl_preview_status_t.configure(text=f"Preview error: {msg}")
 
     def _show_typo_preview(self, pil_img):
+        self._showing_glyphs_t = False
         self._preview_pil_t = pil_img
         self._preview_last_fit_t = None
         self._fit_preview(self.lbl_preview_t, pil_img, "t", self._avail_for(self.lbl_preview_t))
@@ -1374,7 +1425,7 @@ class App(ctk.CTk):
         res = self.seg_res_t.get()
         mode = self.combo_mode.get()
         scale = float(self.seg_scale_t.get() or "1.0")
-        selected_groups = [k for k, v in self.font_group_vars.items() if v.get()]
+        selected_groups = self._selected_font_groups()
         if not selected_groups:
             self.log("ERROR: Select at least one Font Group!")
             return

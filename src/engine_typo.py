@@ -13,15 +13,36 @@ from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageOps, ImageFilter
 import bisect
 import os
 import random
+import unicodedata
 
 from .font_groups import get_fonts_for_groups, get_font_group, GROUP_LABELS
 from .render_control import RenderCancelled
 
 # Font groups rendered with Latin/ASCII glyphs. For these we keep a curated
 # ASCII subset (high-legibility, smooth density ramp). Every other group is an
-# exotic script (CJK, ancient, symbols, other) and is trusted as-is, since the
-# indexer already drops tofu (.notdef) and blank glyphs.
+# exotic script (CJK, ancient, symbols, other) and keeps only its own characters
+# (see _is_native); the indexer already drops tofu (.notdef) and blank glyphs.
 _LATIN_GROUPS = {"D_latin_clean", "E_decorative", "F_handwriting"}
+
+# Basic Latin, Latin-1 and Latin Extended end here.
+_LATIN_END = 0x0250
+
+# Fonts that draw ornaments, not letters, on the Latin codepoints.
+_PICTURE_FONT_PREFIXES = ("Yarndings",)
+
+
+def _is_native(char, group, font_filename=""):
+    """False for the Latin filler that exotic fonts carry besides their script.
+
+    It made up 14-55% of those groups, so hieroglyph mosaics were full of plain
+    letters. Dropping it leaves the density range and its largest gap unchanged.
+    The symbol group keeps signs such as + = % and loses only letters and digits.
+    Fonts outside the groups (added by the user) are never filtered.
+    """
+    if (group is None or ord(char[0]) >= _LATIN_END
+            or font_filename.startswith(_PICTURE_FONT_PREFIXES)):
+        return True
+    return group == "C_symbols" and unicodedata.category(char[0])[0] not in "LN"
 
 
 class TypoEngine:
@@ -56,12 +77,12 @@ class TypoEngine:
                 font_filename = os.path.basename(font_path)
 
                 # Character-level check. Latin-family groups keep the curated
-                # ASCII subset; every other script trusts the indexer's output.
+                # ASCII subset; every other group keeps its own script.
                 group = get_font_group(font_filename)
                 if group in _LATIN_GROUPS:
                     char_ok = char in allowed_ascii
                 else:
-                    char_ok = True
+                    char_ok = _is_native(char, group, font_filename)
 
                 # Font-level check (group filter)
                 font_ok = (allowed_font_files is None) or (font_filename in allowed_font_files)

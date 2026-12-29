@@ -234,7 +234,9 @@ Font scanning is one click in the GUI (or `python -m src.indexer_typo`). All bun
 | **Latin Clean** | `D_latin_clean` | Noto Sans, IBM Plex Mono, JetBrains Mono, Inconsolata, Space Mono |
 | **Decorative / Display** | `E_decorative` | Creepster, Monoton, Matemasie, Bitcount, Danfo, Splash |
 | **Handwriting / Script** | `F_handwriting` | Dancing Script, Sacramento, Tangerine, Allura, Pinyon |
-| **Other** | `G_uncategorized` | Arabic, Bengali, Sinhala, Amiri, Tajawal |
+| **Other** | `G_uncategorized` | Arabic, Bengali, Sinhala |
+
+The CJK, Ancient, Symbols and Other groups use only their own characters: the plain Latin letters and digits those fonts also carry are left out.
 
 ### Tile Library Browser
 
@@ -401,7 +403,7 @@ cp .env.example .env
 
 1. **Tab: Symbol Mosaic → "Update Database (Scan Assets)"** — indexes every font in `assets/fonts/`. Run once after adding fonts.
 2. **"Load Typo Index (Fast)"** — loads the font index; the status label shows how many symbols are ready.
-3. Select the input image, choose resolution, symbol size, font groups and style mode. Click **Generate Preview** for a proof.
+3. Select the input image, choose resolution, symbol size, font groups and style mode. No group is ticked at start; ticking one shows random glyphs from it. Click **Generate Preview** for a proof.
 4. Click **RENDER SYMBOL MOSAIC**. The file is saved as `<ProjectName>_Symbol_<timestamp>.png`.
 
 ### Tile Library
