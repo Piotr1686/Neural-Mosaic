@@ -24,11 +24,20 @@ _SS = 2                      # supersampling for anti-aliased cell fills
 _VIEW_ZOOM = ((0.5, 0.25), (0.75, 0.5), (1.0, 1.0), (1.75, 1.75), (2.0, 2.0))
 _GAP_SHRINK = 0.94           # same factor as the render's "Gap (uniform)"
 
-# Muted mid tones: both black and white borders stay visible on them.
-_PALETTE = [
-    (112, 138, 160), (158, 138, 112), (122, 150, 122), (156, 118, 128),
-    (132, 126, 162), (102, 148, 150), (164, 150, 104), (140, 140, 140),
-]
+# Fill colours of the scheme. They only help to tell the tiles apart and never
+# reach a mosaic. Each set mixes light and dark tones, so neighbours contrast.
+_PALETTES_HEX = {
+    "sunset":   "1f4e79 f2a541 2a9d8f e76f51 8ecae6 6d597a f4e3b2 3d5a40",
+    "poster":   "14213d fca311 e5e5e5 3a6ea5 9b2226 94d2bd 5f5f6e 6a994e",
+    "graphite": "22252b f1f1ef 5b6069 c4c7cc 3b3f47 a0a5ad 787e88 dfe1e4",
+    "ocean":    "0b3c5d 9fd8e8 1d7a8c e3f4f1 145374 5fb7b9 2c4a6e f2c14e",
+    "pastel":   "f7c8c4 5c7ea8 f5e2a8 7d5f94 a9d6b8 c96f6b b9d0ec 4f8a78",
+}
+PALETTES = {name: [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+                   for c in colours.split()]
+            for name, colours in _PALETTES_HEX.items()}
+DEFAULT_PALETTE = "ocean"
+_GROUP_SHADES = (0.74, 0.88, 1.0, 1.12, 1.24)   # groups inside one super-group
 
 
 def view_zoom(tile_scale: float) -> float:
@@ -43,27 +52,68 @@ def _geometry_engine() -> SmartEngine:
     return SmartEngine.__new__(SmartEngine)
 
 
-def _cell_colours(cells):
-    """One palette colour per cell, avoiding cells that share a vertex."""
+def palette_names() -> list:
+    """Ordered palette names (single source of truth for the GUI swatches)."""
+    return list(PALETTES)
+
+
+def _palette(name: str) -> list:
+    if name not in PALETTES:
+        raise ValueError(f"unknown palette {name!r}; choices: {palette_names()}")
+    return PALETTES[name]
+
+
+def _pick_colours(cells, units, n_colours):
+    """A colour index per unit, avoiding units that share a vertex.
+
+    ``units[i]`` is the id of what cell ``i`` belongs to: the cell itself, its
+    group or its super-group.
+    """
+    corners: dict = {}
+    for (poly, _, _), unit in zip(cells, units):
+        corners.setdefault(unit, []).extend((round(x), round(y)) for x, y in poly)
     at_vertex: dict = {}
-    colours = []
-    for i, (poly, _, _) in enumerate(cells):
-        keys = [(round(x), round(y)) for x, y in poly]
+    picks = {}
+    for i, (unit, keys) in enumerate(corners.items()):
         taken = set()
         for k in keys:
             taken |= at_vertex.get(k, set())
-        start = (i * 5) % len(_PALETTE)
-        order = [(start + j) % len(_PALETTE) for j in range(len(_PALETTE))]
+        start = (i * 5) % n_colours
+        order = [(start + j) % n_colours for j in range(n_colours)]
         pick = next((c for c in order if c not in taken), start)
         for k in keys:
             at_vertex.setdefault(k, set()).add(pick)
-        colours.append(_PALETTE[pick])
-    return colours
+        picks[unit] = pick
+    return picks
+
+
+def _cell_colours(cells, palette=DEFAULT_PALETTE):
+    """One palette colour per cell, avoiding cells that share a vertex."""
+    colours = _palette(palette)
+    picks = _pick_colours(cells, range(len(cells)), len(colours))
+    return [colours[picks[i]] for i in range(len(cells))]
+
+
+def _group_colours(cells, palette=DEFAULT_PALETTE):
+    """Colour = super-group, shade of it = tile group."""
+    colours = _palette(palette)
+    supers = [g3 for _, _, g3 in cells]
+    groups = [(g3, g2) for _, g2, g3 in cells]
+    hue = _pick_colours(cells, supers, len(colours))
+    tone = _pick_colours(cells, groups, len(_GROUP_SHADES))
+    return [tuple(min(255, int(c * _GROUP_SHADES[tone[g]])) for c in colours[hue[s]])
+            for s, g in zip(supers, groups)]
+
+
+def has_groups(shape_mode: str) -> bool:
+    """True when the shape has tile groups that can be coloured."""
+    return shape_mode in SmartEngine._HIERARCHICAL_GROUT
 
 
 @lru_cache(maxsize=8)
 def _tiles_layer(shape_mode: str, tile_scale: float, gap: bool,
-                 size: tuple) -> Image.Image:
+                 size: tuple, palette: str = DEFAULT_PALETTE,
+                 colour_groups: bool = False) -> Image.Image:
     """The flat-coloured tiling without grout (cached: restyling reuses it)."""
     engine = _geometry_engine()
     width, height = size
@@ -74,7 +124,9 @@ def _tiles_layer(shape_mode: str, tile_scale: float, gap: bool,
 
     img = Image.new("RGB", (width * _SS, height * _SS), (0, 0, 0))
     draw = ImageDraw.Draw(img)
-    for (poly, _, _), colour in zip(cells, _cell_colours(cells)):
+    fills = (_group_colours if colour_groups and has_groups(shape_mode)
+             else _cell_colours)(cells, palette)
+    for (poly, _, _), colour in zip(cells, fills):
         if gap:
             cx = sum(x for x, _ in poly) / len(poly)
             cy = sum(y for _, y in poly) / len(poly)
@@ -88,11 +140,25 @@ def scheme_image(shape_mode: str, tile_scale: float = 1.0,
                  border_mode: bool = False, grout_preset: str | None = None,
                  grout_level: int = 1, grout_style: str = "solid",
                  grout_color: str = "black",
-                 size: tuple = SCHEME_SIZE) -> Image.Image:
-    """Return the tiling scheme of *shape_mode* with the given borders."""
-    tiles = _tiles_layer(shape_mode, tile_scale, border_mode, size)
+                 size: tuple = SCHEME_SIZE, palette: str = DEFAULT_PALETTE,
+                 colour_groups: bool = False) -> Image.Image:
+    """Return the tiling scheme of *shape_mode* with the given borders.
+
+    ``colour_groups`` colours super-groups and groups instead of single tiles;
+    shapes without groups ignore it.
+    """
+    tiles = _tiles_layer(shape_mode, tile_scale, border_mode, size, palette,
+                         colour_groups)
     if grout_preset is None:
         return tiles.copy()
     return _geometry_engine().overlay_grout(
         tiles, shape_mode, tile_scale, grout_preset, level=grout_level,
         style=grout_style, color=grout_color)
+
+
+def palette_swatch(palette: str, size: tuple = (56, 18)) -> Image.Image:
+    """Stripes of the palette's colours, for the picker."""
+    colours = _palette(palette)
+    row = Image.new("RGB", (len(colours), 1))
+    row.putdata(colours)
+    return row.resize(size, Image.Resampling.NEAREST)

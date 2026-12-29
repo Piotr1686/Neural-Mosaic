@@ -35,9 +35,13 @@ from .render_control import RenderCancelled
 from .render_settings import write_render_settings
 from .preview import PreviewRenderer
 from .glyph_preview import glyph_sheet
-from .grout_preview import scheme_image, view_zoom
+from .grout_preview import (has_groups, palette_names, palette_swatch,
+                            scheme_image, view_zoom)
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
 from .font_groups import GROUP_LABELS
+from .theme_apply import ThemeApplier, set_role
+from .themes import THEMES, get_theme, thumbnail
+from .ui_prefs import load_prefs, save_prefs
 from .downloader_v2 import PoliteDownloader, DEFAULT_OUTPUT_DIR
 
 ctk.set_appearance_mode("Dark")
@@ -184,6 +188,9 @@ class App(ctk.CTk):
         self.FONT_CONSOLE = ctk.CTkFont(size=12)
         self.FONT_SMALL = ctk.CTkFont(size=12)
 
+        self.prefs = load_prefs()
+        self.theme = get_theme(self.prefs["theme"])
+        self._appearance_win = None
         self.output_dir = None
         self._active_dl: PoliteDownloader | None = None
         self._lib_images: list = []   # keeps CTkImage refs alive
@@ -212,6 +219,7 @@ class App(ctk.CTk):
 
         self._init_sidebar()
         self._init_tabs()
+        self._init_theme()
 
         # Mirror all stdout/stderr (engine prints + tqdm bars) into the
         # sidebar console so the GUI shows exactly what the terminal shows.
@@ -229,6 +237,102 @@ class App(ctk.CTk):
         sys.stderr = self._stderr_orig
         self.destroy()
 
+    # --- APPEARANCE ---
+
+    def _init_theme(self):
+        """Mark the few widgets with a special role, then paint the window."""
+        for btn in (self.btn_load_smart, self.btn_input_p, self.btn_run_p,
+                    self.btn_input_t, self.btn_run_t):
+            set_role(btn, "primary")
+        for btn in (self.btn_stop_dl, self.btn_cancel_p, self.btn_cancel_t):
+            set_role(btn, "danger")
+        for frame in (self.lbl_preview_p.master, self.lbl_preview_t.master):
+            set_role(frame, "outline")
+        set_role(self.sidebar, "base")
+        self._themer = ThemeApplier(self)
+        for box in (self, self.sidebar, self.tab_photo, self.tab_typo,
+                    self.tab_library, self.frame_settings_p,
+                    self.frame_settings_t, self.lib_scroll,
+                    self.lbl_preview_p.master, self.lbl_preview_t.master):
+            self._themer.add_background(box)
+        self._themer.apply(self.prefs["theme"])
+
+    def _set_theme(self, name):
+        self.prefs["theme"] = name
+        save_prefs(self.prefs)
+        self.theme = get_theme(name)
+        self._themer.apply(name)
+        self._mark_palette()
+        for path, cell in self._lib_cell_frames.items():
+            cell.configure(fg_color=self.theme.accent if path in self._lib_selected
+                           else self.theme.panel)
+        self._mark_theme()
+
+    def _open_appearance(self):
+        """Theme picker: one click on a miniature restyles the running program."""
+        if self._appearance_win is not None and self._appearance_win.winfo_exists():
+            self._appearance_win.focus()
+            return
+        win = self._appearance_win = ctk.CTkToplevel(self)
+        win.title("Appearance")
+        win.resizable(False, False)
+        win.transient(self)
+        ctk.CTkLabel(win, text="Background theme",
+                     font=ctk.CTkFont(size=16, weight="bold")).grid(
+            row=0, column=0, columnspan=3, pady=(16, 6))
+        self._theme_cards = {}
+        for i, (name, theme) in enumerate(THEMES.items()):
+            img = thumbnail(name)
+            card = ctk.CTkButton(
+                win, text=theme.label, compound="top",
+                image=ctk.CTkImage(light_image=img, dark_image=img, size=img.size),
+                fg_color="transparent", border_width=3,
+                command=lambda n=name: self._set_theme(n))
+            card.grid(row=1 + i // 3, column=i % 3, padx=8, pady=8)
+            self._theme_cards[name] = card
+        ctk.CTkButton(win, text="Close", width=100, command=win.destroy).grid(
+            row=3, column=0, columnspan=3, pady=(4, 16))
+        self._mark_theme()
+
+    def _mark_theme(self):
+        win = self._appearance_win
+        if win is None or not win.winfo_exists():
+            return
+        t = self.theme
+        win.configure(fg_color=t.base)
+        for child in win.winfo_children():
+            if isinstance(child, ctk.CTkButton):
+                child.configure(fg_color=t.panel, hover_color=t.hover,
+                                bg_color=t.base, border_color=t.border)
+            elif isinstance(child, ctk.CTkLabel):
+                child.configure(bg_color=t.base)
+        self._theme_cards[self.prefs["theme"]].configure(border_color=t.accent)
+
+    # --- scheme colours ---
+
+    def _set_palette(self, name):
+        self.prefs["palette"] = name
+        save_prefs(self.prefs)
+        self._mark_palette()
+        self._refresh_border_preview()
+
+    def _on_colour_groups(self):
+        self.prefs["colour_groups"] = bool(self.check_groups.get())
+        save_prefs(self.prefs)
+        self._refresh_border_preview()
+
+    def _mark_palette(self):
+        for name, btn in self._palette_btns.items():
+            btn.configure(border_color=self.theme.accent
+                          if name == self.prefs["palette"] else self.theme.panel)
+
+    def _show_scheme_bar(self, visible):
+        """The colours belong to the scheme, so they show up only with it."""
+        if visible and not self.scheme_bar.winfo_manager():
+            self.scheme_bar.pack(pady=(6, 0))
+        elif not visible:
+            self.scheme_bar.pack_forget()
+
     def _init_sidebar(self):
         self.sidebar = ctk.CTkFrame(self, width=250, corner_radius=0)
         self.sidebar.grid(row=0, column=0, sticky="nsew")
@@ -237,10 +341,10 @@ class App(ctk.CTk):
         self.logo.grid(row=0, column=0, padx=20, pady=(20, 10))
 
         # --- INDEXING SECTION ---
-        self.btn_load_smart = ctk.CTkButton(self.sidebar, text="Load Smart Index", fg_color="#1a6b1a", hover_color="#22891a", command=self.load_index)
+        self.btn_load_smart = ctk.CTkButton(self.sidebar, text="Load Smart Index", command=self.load_index)
         self.btn_load_smart.grid(row=1, column=0, padx=20, pady=(10, 5))
 
-        self.btn_update_smart = ctk.CTkButton(self.sidebar, text="Update / Create Index", fg_color="#1f538d", command=self.run_smart_indexer)
+        self.btn_update_smart = ctk.CTkButton(self.sidebar, text="Update / Create Index", command=self.run_smart_indexer)
         self.btn_update_smart.grid(row=2, column=0, padx=20, pady=(5, 10))
 
         # --- TILE LIBRARY SECTION ---
@@ -251,25 +355,25 @@ class App(ctk.CTk):
 
         self.btn_dl_starter = ctk.CTkButton(
             self.sidebar, text="Download Starter (500 · ~25 MB)",
-            fg_color="#5a3e8a", width=220, command=self.download_starter,
+            width=220, command=self.download_starter,
         )
         self.btn_dl_starter.grid(row=5, column=0, padx=15, pady=2)
 
         self.btn_dl_public = ctk.CTkButton(
             self.sidebar, text="Download Gallery (5K · ~250 MB)",
-            fg_color="#5a3e8a", width=220, command=self.download_public,
+            width=220, command=self.download_public,
         )
         self.btn_dl_public.grid(row=6, column=0, padx=15, pady=2)
 
         self.btn_dl_extended = ctk.CTkButton(
             self.sidebar, text="Download Extended (30K · ~2.5 GB)",
-            fg_color="#5a3e8a", width=220, command=self.download_extended,
+            width=220, command=self.download_extended,
         )
         self.btn_dl_extended.grid(row=7, column=0, padx=15, pady=2)
 
         self.btn_import = ctk.CTkButton(
             self.sidebar, text="Import Your Photos...",
-            fg_color="gray", width=220, command=self.import_photos,
+            width=220, command=self.import_photos,
         )
         self.btn_import.grid(row=8, column=0, padx=15, pady=(2, 6))
 
@@ -280,7 +384,7 @@ class App(ctk.CTk):
 
         self.btn_stop_dl = ctk.CTkButton(
             self.sidebar, text="Stop Download",
-            fg_color="#8a1a1a", hover_color="#a83232", width=220,
+            width=220,
             command=self._stop_download,
         )
         self.btn_stop_dl.grid(row=10, column=0, padx=15, pady=(0, 6))
@@ -289,7 +393,7 @@ class App(ctk.CTk):
         # --- OUTPUT SETTINGS ---
         ctk.CTkLabel(self.sidebar, text="OUTPUT SETTINGS", font=ctk.CTkFont(size=11, weight="bold"), text_color="#aaaaaa").grid(row=11, column=0, pady=(10, 5))
 
-        self.btn_out_dir = ctk.CTkButton(self.sidebar, text="Set Output Folder", fg_color="gray", command=self.select_output_dir)
+        self.btn_out_dir = ctk.CTkButton(self.sidebar, text="Set Output Folder", command=self.select_output_dir)
         self.btn_out_dir.grid(row=12, column=0, padx=20, pady=5)
 
         self.entry_project_name = ctk.CTkEntry(self.sidebar, placeholder_text="Project Name")
@@ -298,6 +402,11 @@ class App(ctk.CTk):
         self.console = ctk.CTkTextbox(self.sidebar, width=220, font=self.FONT_CONSOLE)
         self.console.grid(row=14, column=0, padx=10, pady=20, sticky="nsew")
         self.sidebar.grid_rowconfigure(14, weight=1)
+
+        self.btn_appearance = ctk.CTkButton(
+            self.sidebar, text="Appearance...", width=220,
+            command=self._open_appearance)
+        self.btn_appearance.grid(row=15, column=0, padx=15, pady=(0, 16))
 
         self._check_library_status()
 
@@ -314,10 +423,10 @@ class App(ctk.CTk):
         self._setup_library_tab()
 
     def _make_quickstart_frame(self, parent, steps: list):
-        outer = ctk.CTkFrame(parent, fg_color=("#d4d4e8", "#23233a"), corner_radius=8)
+        outer = ctk.CTkFrame(parent, fg_color="#3d4147", corner_radius=8)
         outer.pack(fill="x", padx=10, pady=(0, 14))
 
-        ctk.CTkFrame(outer, width=3, fg_color="#4a3a7a", corner_radius=0).pack(
+        set_role(ctk.CTkFrame(outer, width=3, corner_radius=0), "accent").pack(
             side="left", fill="y"
         )
 
@@ -328,28 +437,26 @@ class App(ctk.CTk):
             content,
             text="Quick Start",
             font=ctk.CTkFont(size=13, weight="bold"),
-            text_color=("#4a3a7a", "#c0b8e8"),
+            text_color="#c9cdd4",
         ).pack(anchor="w", pady=(0, 8))
 
         for i, step in enumerate(steps, 1):
             row = ctk.CTkFrame(content, fg_color="transparent")
             row.pack(anchor="w", fill="x", pady=2)
 
-            ctk.CTkLabel(
+            set_role(ctk.CTkLabel(
                 row,
                 text=str(i),
                 width=22, height=22,
                 corner_radius=11,
-                fg_color="#3a2e6a",
-                text_color="#9999bb",
                 font=ctk.CTkFont(size=11, weight="bold"),
-            ).pack(side="left", padx=(0, 10))
+            ), "accent").pack(side="left", padx=(0, 10))
 
             ctk.CTkLabel(
                 row,
                 text=step,
                 font=ctk.CTkFont(size=13),
-                text_color=("#333333", "#b8b0d8"),
+                text_color="#c9cdd4",
                 justify="left",
                 anchor="w",
                 wraplength=400,
@@ -357,9 +464,9 @@ class App(ctk.CTk):
 
     def _make_info_banner(self, parent, title, subtitle, steps, warn=None):
         """Return (not place) an explainer banner frame; caller grids/packs it."""
-        outer = ctk.CTkFrame(parent, fg_color=("#d4d4e8", "#23233a"), corner_radius=8)
+        outer = ctk.CTkFrame(parent, fg_color="#3d4147", corner_radius=8)
 
-        ctk.CTkFrame(outer, width=3, fg_color="#4a3a7a", corner_radius=0).pack(
+        set_role(ctk.CTkFrame(outer, width=3, corner_radius=0), "accent").pack(
             side="left", fill="y"
         )
 
@@ -369,29 +476,28 @@ class App(ctk.CTk):
         ctk.CTkLabel(
             content, text=title,
             font=ctk.CTkFont(size=14, weight="bold"),
-            text_color=("#4a3a7a", "#c0b8e8"),
+            text_color="#c9cdd4",
         ).pack(anchor="w", pady=(0, 2))
 
         ctk.CTkLabel(
             content, text=subtitle,
             font=ctk.CTkFont(size=12),
-            text_color=("#444444", "#a8a0c8"),
+            text_color="#c9cdd4",
             justify="left", anchor="w", wraplength=820,
         ).pack(anchor="w", pady=(0, 8))
 
         for i, step in enumerate(steps, 1):
             row = ctk.CTkFrame(content, fg_color="transparent")
             row.pack(anchor="w", fill="x", pady=2)
-            ctk.CTkLabel(
+            set_role(ctk.CTkLabel(
                 row, text=str(i),
                 width=22, height=22, corner_radius=11,
-                fg_color="#3a2e6a", text_color="#9999bb",
                 font=ctk.CTkFont(size=11, weight="bold"),
-            ).pack(side="left", padx=(0, 10))
+            ), "accent").pack(side="left", padx=(0, 10))
             ctk.CTkLabel(
                 row, text=step,
                 font=ctk.CTkFont(size=12),
-                text_color=("#333333", "#b8b0d8"),
+                text_color="#c9cdd4",
                 justify="left", anchor="w", wraplength=780,
             ).pack(side="left", anchor="w")
 
@@ -407,14 +513,15 @@ class App(ctk.CTk):
 
     def _setup_photo_tab(self):
         outer = self.tab_photo
-        outer.grid_columnconfigure(0, weight=1)
-        outer.grid_columnconfigure(1, weight=1)
+        # uniform: a wide preview image must not squeeze the settings
+        outer.grid_columnconfigure((0, 1), weight=1, uniform="half")
         outer.grid_rowconfigure(0, weight=1)
         outer.grid_rowconfigure(1, weight=0)
 
         # LEFT — settings
         frame = ctk.CTkScrollableFrame(outer, fg_color="transparent")
         frame.grid(row=0, column=0, sticky="nsew", padx=(10, 4), pady=(10, 0))
+        self.frame_settings_p = frame
 
         ctk.CTkLabel(frame, text="REGIONAL COLOR MOSAIC", font=ctk.CTkFont(size=18, weight="bold")).pack(pady=10)
 
@@ -509,7 +616,6 @@ class App(ctk.CTk):
             command=self._on_borders_changed)
         self.combo_grout_color.set(f"Color: {_GROUT_COLORS[0]}")
         self.combo_grout_color.pack(pady=(0, 5))
-        self._update_grout_controls()
 
         # Opt-in sidecar <mosaic>_settings.json, so a render can be repeated.
         # (The used-tiles report is CLI only: --save-used-tiles.)
@@ -536,7 +642,7 @@ class App(ctk.CTk):
         self.seg_tint.pack(pady=5)
 
         # RIGHT — preview pane
-        prev_frame = ctk.CTkFrame(outer, fg_color=("#e0e0e0", "#1a1a2a"), corner_radius=8)
+        prev_frame = ctk.CTkFrame(outer, fg_color="#33363b", corner_radius=8)
         prev_frame.grid(row=0, column=1, sticky="nsew", padx=(4, 10), pady=(10, 0))
         prev_frame.grid_columnconfigure(0, weight=1)
         prev_frame.grid_rowconfigure(2, weight=1)
@@ -544,11 +650,36 @@ class App(ctk.CTk):
         ctk.CTkLabel(
             prev_frame, text="PREVIEW",
             font=ctk.CTkFont(size=13, weight="bold"),
-            text_color="#888888",
+            text_color="#a8adb5",
         ).grid(row=0, column=0, pady=(10, 0))
 
-        ctrl_p = ctk.CTkFrame(prev_frame, fg_color="transparent")
-        ctrl_p.grid(row=1, column=0, pady=(4, 0))
+        head_p = ctk.CTkFrame(prev_frame, fg_color="transparent")
+        head_p.grid(row=1, column=0, pady=(4, 0))
+        ctrl_p = ctk.CTkFrame(head_p, fg_color="transparent")
+        ctrl_p.pack()
+
+        # Colours of the shape scheme. Not a render setting: a mosaic takes its
+        # colours from the photos.
+        self.scheme_bar = ctk.CTkFrame(head_p, fg_color="transparent")
+        self._palette_btns = {}
+        for name in palette_names():
+            img = palette_swatch(name)
+            btn = set_role(ctk.CTkButton(
+                self.scheme_bar, text="", width=62, height=26, border_width=3,
+                corner_radius=5, fg_color="transparent", hover=False,
+                image=ctk.CTkImage(light_image=img, dark_image=img, size=(44, 14)),
+                command=lambda n=name: self._set_palette(n)), "keep")
+            btn.grid(row=0, column=len(self._palette_btns), padx=2)
+            self._palette_btns[name] = btn
+        self.check_groups = ctk.CTkCheckBox(
+            self.scheme_bar, text="Colour groups",
+            command=self._on_colour_groups)
+        if self.prefs["colour_groups"]:
+            self.check_groups.select()
+        self.check_groups.grid(row=1, column=0, columnspan=len(self._palette_btns),
+                               pady=(6, 0))
+        self._mark_palette()
+        self._update_grout_controls()
 
         self.seg_zoom_p = ctk.CTkSegmentedButton(
             ctrl_p,
@@ -569,14 +700,14 @@ class App(ctk.CTk):
         self.lbl_preview_p = ctk.CTkLabel(
             prev_frame,
             text="Select image and load index\nto enable preview",
-            text_color="#555555",
+            text_color="#a8adb5",
             font=ctk.CTkFont(size=14),
         )
-        self.lbl_preview_p.grid(row=2, column=0, sticky="nsew", padx=8, pady=8)
+        self.lbl_preview_p.grid(row=2, column=0, padx=8, pady=8)
         self.lbl_preview_p.bind("<Configure>", self._on_preview_resize_p)
 
         self.lbl_preview_status_p = ctk.CTkLabel(
-            prev_frame, text="", text_color="#777777",
+            prev_frame, text="", text_color="#a8adb5",
             font=self.FONT_SMALL,
         )
         self.lbl_preview_status_p.grid(row=3, column=0, pady=(0, 8))
@@ -591,7 +722,7 @@ class App(ctk.CTk):
         self.cancel_event_p = None
         self.btn_cancel_p = ctk.CTkButton(
             prev_frame, text="Cancel render", width=140, height=28,
-            fg_color="#8a2a2a", hover_color="#a83232",
+           
             command=self._cancel_render_p,
         )
         self.btn_cancel_p.grid(row=5, column=0, pady=(0, 10))
@@ -600,8 +731,6 @@ class App(ctk.CTk):
         self.btn_run_p = ctk.CTkButton(
             outer,
             text="RENDER SMART MOSAIC",
-            fg_color="#1a7a1a",
-            hover_color="#22991a",
             height=50,
             font=ctk.CTkFont(size=14, weight="bold"),
             command=self.run_photo,
@@ -613,8 +742,6 @@ class App(ctk.CTk):
         self.btn_dzi_p = ctk.CTkButton(
             outer,
             text="Export Deep Zoom (DZI)...",
-            fg_color="#1f538d",
-            hover_color="#2a6ab0",
             height=36,
             command=self.export_dzi,
         )
@@ -633,14 +760,15 @@ class App(ctk.CTk):
 
     def _setup_typo_tab(self):
         outer = self.tab_typo
-        outer.grid_columnconfigure(0, weight=1)
-        outer.grid_columnconfigure(1, weight=1)
+        # uniform: a wide preview image must not squeeze the settings
+        outer.grid_columnconfigure((0, 1), weight=1, uniform="half")
         outer.grid_rowconfigure(0, weight=1)
         outer.grid_rowconfigure(1, weight=0)
 
         # LEFT — settings
         frame = ctk.CTkScrollableFrame(outer, fg_color="transparent")
         frame.grid(row=0, column=0, sticky="nsew", padx=(10, 4), pady=(10, 0))
+        self.frame_settings_t = frame
 
         ctk.CTkLabel(frame, text="SYMBOL MOSAIC (GLOBAL FONTS)", font=ctk.CTkFont(size=18, weight="bold")).pack(pady=10)
 
@@ -650,13 +778,13 @@ class App(ctk.CTk):
             "Configure font/symbol settings and click  RENDER",
         ])
 
-        self.btn_load_typo = ctk.CTkButton(frame, text="Load Typo Index (Fast)", fg_color="#1f538d", hover_color="#2a6ab0", command=self.load_typo_index)
+        self.btn_load_typo = ctk.CTkButton(frame, text="Load Typo Index (Fast)", command=self.load_typo_index)
         self.btn_load_typo.pack(pady=5)
 
         self.lbl_typo_status = ctk.CTkLabel(frame, text="Status: Not Loaded", text_color="red")
         self.lbl_typo_status.pack(pady=(0, 10))
 
-        self.btn_scan_fonts = ctk.CTkButton(frame, text="Update Database (Scan Assets)", fg_color="gray", width=200, command=self.scan_fonts)
+        self.btn_scan_fonts = ctk.CTkButton(frame, text="Update Database (Scan Assets)", width=200, command=self.scan_fonts)
         self.btn_scan_fonts.pack(pady=5)
 
         ctk.CTkLabel(frame, text="--------------------------------").pack(pady=10)
@@ -710,7 +838,7 @@ class App(ctk.CTk):
         self.seg_variation.pack(pady=5)
 
         # RIGHT — preview pane
-        prev_frame = ctk.CTkFrame(outer, fg_color=("#e0e0e0", "#1a1a2a"), corner_radius=8)
+        prev_frame = ctk.CTkFrame(outer, fg_color="#33363b", corner_radius=8)
         prev_frame.grid(row=0, column=1, sticky="nsew", padx=(4, 10), pady=(10, 0))
         prev_frame.grid_columnconfigure(0, weight=1)
         prev_frame.grid_rowconfigure(2, weight=1)
@@ -718,7 +846,7 @@ class App(ctk.CTk):
         ctk.CTkLabel(
             prev_frame, text="PREVIEW",
             font=ctk.CTkFont(size=13, weight="bold"),
-            text_color="#888888",
+            text_color="#a8adb5",
         ).grid(row=0, column=0, pady=(10, 0))
 
         ctrl_t = ctk.CTkFrame(prev_frame, fg_color="transparent")
@@ -742,14 +870,14 @@ class App(ctk.CTk):
         self.lbl_preview_t = ctk.CTkLabel(
             prev_frame,
             text=self._TYPO_PLACEHOLDER,
-            text_color="#555555",
+            text_color="#a8adb5",
             font=ctk.CTkFont(size=14),
         )
-        self.lbl_preview_t.grid(row=2, column=0, sticky="nsew", padx=8, pady=8)
+        self.lbl_preview_t.grid(row=2, column=0, padx=8, pady=8)
         self.lbl_preview_t.bind("<Configure>", self._on_preview_resize_t)
 
         self.lbl_preview_status_t = ctk.CTkLabel(
-            prev_frame, text="", text_color="#777777",
+            prev_frame, text="", text_color="#a8adb5",
             font=self.FONT_SMALL,
         )
         self.lbl_preview_status_t.grid(row=3, column=0, pady=(0, 8))
@@ -762,7 +890,7 @@ class App(ctk.CTk):
         self.cancel_event_t = None
         self.btn_cancel_t = ctk.CTkButton(
             prev_frame, text="Cancel render", width=140, height=28,
-            fg_color="#8a2a2a", hover_color="#a83232",
+           
             command=self._cancel_render_t,
         )
         self.btn_cancel_t.grid(row=5, column=0, pady=(0, 10))
@@ -771,8 +899,6 @@ class App(ctk.CTk):
         self.btn_run_t = ctk.CTkButton(
             outer,
             text="RENDER SYMBOL MOSAIC",
-            fg_color="#6b2f9e",
-            hover_color="#7d35b8",
             height=50,
             font=ctk.CTkFont(size=14, weight="bold"),
             command=self.run_typo,
@@ -795,6 +921,8 @@ class App(ctk.CTk):
         self.combo_grout_color.configure(state=state)
         self.combo_grout_level.configure(
             state="normal" if grout and self._has_grout_levels() else "disabled")
+        self.check_groups.configure(
+            state="normal" if has_groups(self.combo_shape.get()) else "disabled")
 
     def _border_settings(self):
         """Map the 'Tile Borders' menu to engine kwargs.
@@ -828,7 +956,10 @@ class App(ctk.CTk):
             self._preview_borders.cancel()
             self._preview_pil_p = None
             self._preview_last_fit_p = None
-            self.lbl_preview_p.configure(image="", text="Select a Tile Shape\nto enable preview")
+            self._showing_scheme_p = False
+            self._show_scheme_bar(False)
+            self._show_placeholder(self.lbl_preview_p,
+                                   "Select a Tile Shape\nto enable preview")
             self.lbl_preview_status_p.configure(text="")
             self.btn_preview_p.configure(state="disabled")
             return
@@ -844,7 +975,8 @@ class App(ctk.CTk):
 
     def _on_tile_scale_changed(self, _value=None):
         # A photo preview on screen stays until the user asks for a new one.
-        if self._showing_scheme_p:
+        # Nothing on screen yet = the first scheme is still being drawn.
+        if self._showing_scheme_p or self._preview_pil_p is None:
             self._refresh_border_preview()
 
     def _preview_key(self):
@@ -865,6 +997,7 @@ class App(ctk.CTk):
         if self._base_p is not None and self._base_p[1] == key:
             base = self._base_p[0]
         engine = self.smart_engine
+        palette, groups = self.prefs["palette"], self.prefs["colour_groups"]
         # Fractal seams (koch_snowflake) take seconds to stroke.
         if not self._rendering_p:
             self.lbl_preview_status_p.configure(text="Drawing borders...")
@@ -872,7 +1005,8 @@ class App(ctk.CTk):
         def _job():
             if base is None:
                 return scheme_image(shape, view_zoom(scale), border_mode,
-                                    preset, level, style, color)
+                                    preset, level, style, color,
+                                    palette=palette, colour_groups=groups)
             if preset is None:
                 return base
             return engine.overlay_grout(base, shape, scale, preset,
@@ -889,6 +1023,7 @@ class App(ctk.CTk):
 
     def _show_border_preview(self, pil_img, shape, is_scheme):
         self._showing_scheme_p = is_scheme
+        self._show_scheme_bar(is_scheme)
         self._show_smart_preview(pil_img)
         if self._rendering_p:
             text = "Rendering preview..."
@@ -966,7 +1101,17 @@ class App(ctk.CTk):
             self._preview_img_ref_t = ctk_img
         label.configure(image=ctk_img, text="")
 
+    @staticmethod
+    def _show_placeholder(label, text):
+        """Shrink the empty preview to its text, so the background shows."""
+        label.configure(image="", text=text)
+        label.grid_configure(sticky="")
+
     def _avail_for(self, label):
+        # A placeholder is only as big as its text: stretch it before measuring.
+        if not label.grid_info().get("sticky"):
+            label.grid_configure(sticky="nsew")
+            self.update_idletasks()
         w, h = label.winfo_width(), label.winfo_height()
         if w <= 1 or h <= 1:
             w, h = 560, 620
@@ -1015,7 +1160,7 @@ class App(ctk.CTk):
             self._showing_glyphs_t = False
             self._preview_pil_t = None
             self._preview_last_fit_t = None
-            self.lbl_preview_t.configure(image="", text=self._TYPO_PLACEHOLDER)
+            self._show_placeholder(self.lbl_preview_t, self._TYPO_PLACEHOLDER)
             self.lbl_preview_status_t.configure(text="")
             return
         library, mode = self.typo_engine.library, self.combo_mode.get()
@@ -1115,9 +1260,6 @@ class App(ctk.CTk):
         else:
             text, color = f"{total} images", "#33cc55"
         self.lbl_library_status.configure(text=text, text_color=color)
-
-        starter_color = "#1a6b1a" if total >= STARTER_TARGET else "#5a3e8a"
-        self.btn_dl_starter.configure(fg_color=starter_color)
 
     def _run_download(self, plan: str):
         def _work():
@@ -1533,12 +1675,12 @@ class App(ctk.CTk):
         self.lbl_lib_count.grid(row=0, column=2, sticky="e", padx=10)
 
         ctk.CTkButton(
-            header, text="Refresh", width=90, fg_color="#1f538d",
+            header, text="Refresh", width=90,
             command=self._lib_refresh,
         ).grid(row=0, column=3, sticky="e")
 
         # Filter bar — row 0: filename + sort / row 1: lightness + texture
-        filter_frame = ctk.CTkFrame(outer, fg_color=("#e8e8e8", "#1e1e2e"), corner_radius=6)
+        filter_frame = ctk.CTkFrame(outer, fg_color="#3d4147", corner_radius=6)
         filter_frame.grid(row=2, column=0, sticky="ew", padx=10, pady=(8, 0))
         filter_frame.columnconfigure(1, weight=1)
 
@@ -1599,21 +1741,20 @@ class App(ctk.CTk):
 
         self.btn_export_bad = ctk.CTkButton(
             action_bar, text="Export Bad Tiles...", width=160,
-            fg_color="gray", state="disabled",
+            state="disabled",
             command=self._lib_export_bad_tiles,
         )
         self.btn_export_bad.pack(side="right", padx=5)
 
         self.btn_lib_more = ctk.CTkButton(
             action_bar, text="Load More", width=110,
-            fg_color="gray", state="disabled",
+            state="disabled",
             command=self._lib_load_more,
         )
         self.btn_lib_more.pack(side="right", padx=5)
 
         ctk.CTkButton(
             action_bar, text="LAB Coverage Map", width=160,
-            fg_color="#4a3070",
             command=self._lib_show_lab_map,
         ).pack(side="right", padx=5)
 
@@ -1625,7 +1766,7 @@ class App(ctk.CTk):
         ctk.CTkLabel(
             self.lib_scroll,
             text=text,
-            text_color="#555555",
+            text_color="#a8adb5",
             font=ctk.CTkFont(size=14),
         ).grid(row=0, column=0, columnspan=_GRID_COLS, pady=80)
 
@@ -1703,7 +1844,7 @@ class App(ctk.CTk):
         self._lib_selected.clear()
         self._lib_cell_frames.clear()
         self.btn_export_bad.configure(state="disabled")
-        self.btn_lib_more.configure(state="disabled", fg_color="gray")
+        self.btn_lib_more.configure(state="disabled")
         self.after(0, lambda: self.lbl_lib_status.configure(text="Scanning..."))
         threading.Thread(target=self._lib_load_grid,
                          kwargs={"fresh": True}, daemon=True).start()
@@ -1712,7 +1853,7 @@ class App(ctk.CTk):
         if self._lib_loading:
             return
         self._lib_loading = True
-        self.btn_lib_more.configure(state="disabled", fg_color="gray")
+        self.btn_lib_more.configure(state="disabled")
         self.after(0, lambda: self.lbl_lib_status.configure(text="Loading more..."))
         threading.Thread(target=self._lib_load_grid,
                          kwargs={"fresh": False}, daemon=True).start()
@@ -1784,7 +1925,7 @@ class App(ctk.CTk):
                     def _add(row=r, col=c, img=ctk_img, lbl=name, path=src):
                         cell = ctk.CTkFrame(
                             self.lib_scroll,
-                            fg_color=("#dddddd", "#2a2a3a"),
+                            fg_color=self.theme.panel,
                             corner_radius=6,
                             width=px + 14,
                             height=px + 28,
@@ -1829,7 +1970,7 @@ class App(ctk.CTk):
 
             if remaining > 0:
                 self.after(0, lambda: self.btn_lib_more.configure(
-                    state="normal", fg_color="#1f538d"))
+                    state="normal"))
                 status = (f"Ready — {n_shown} tiles shown, "
                           f"{remaining} files not scanned yet (Load More)")
             else:
@@ -1844,10 +1985,10 @@ class App(ctk.CTk):
     def _lib_toggle_tile(self, path: Path, cell: ctk.CTkFrame):
         if path in self._lib_selected:
             self._lib_selected.discard(path)
-            cell.configure(fg_color=("#dddddd", "#2a2a3a"))
+            cell.configure(fg_color=self.theme.panel)
         else:
             self._lib_selected.add(path)
-            cell.configure(fg_color=("#7722bb", "#4a1a88"))
+            cell.configure(fg_color=self.theme.accent)
 
         n = len(self._lib_selected)
         if n == 0:
