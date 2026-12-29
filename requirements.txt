@@ -19,6 +19,7 @@ scipy==1.15.3               # cKDTree tile matching
 scikit-image==0.25.2
 scikit-learn==1.7.2
 imagehash==4.3.1            # near-duplicate tile filtering
+opencv-python-headless==4.12.0.88  # tile-group outlines (headless: no GUI libs needed)
 
 # --- Typography engine ---
 fonttools==4.63.0           # glyph cmap inspection (no .notdef tofu boxes)
