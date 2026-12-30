@@ -1,0 +1,242 @@
+"""
+src/photo_packs.py
+------------------
+Ready-made photo packs: downloads the COCO photos on a list and cuts the crops.
+
+The lists (``assets/packs/``) are chosen by ``src/tools/build_photo_packs.py``.
+They hold photo numbers, licences and links, not photos: each picture comes
+from COCO's public server. Packs are nested, and files already on disk are
+skipped, so an interrupted or bigger download only fetches what is missing.
+"""
+import csv
+import gzip
+import io
+import logging
+import shutil
+import threading
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+from typing import Callable, Optional
+
+import requests
+from PIL import Image
+
+from src.library_dirs import LIBRARY_DIRS, PACK_DIR
+from src.net import new_session
+
+logger = logging.getLogger(__name__)
+
+LIST_DIR = Path(__file__).resolve().parent.parent / "assets" / "packs"
+PACK_SIZES = (5000, 20000)
+# The same bucket as http://images.cocodataset.org, whose HTTPS name has no
+# valid certificate.
+SERVER = "https://s3.amazonaws.com/images.cocodataset.org"
+PREFIXES = {"unlabeled2017": "coco_", "train2017": "coco_train_"}
+NON_COMMERCIAL = "-NC"
+PHOTO_KB = 150                  # average photo, for size estimates
+WORKERS = 6
+ATTEMPTS = 3
+GIVE_UP_AFTER = 30              # failures in a row, with nothing in between
+LICENCE_FILE = "LICENCES.csv"
+
+
+def crop_box(crop: str, width: int, height: int) -> tuple:
+    """Pixel box of a `crop` cell ("left top side") in a photo of any size.
+
+    Left and top are fractions of the width and height, side of the shorter one.
+    """
+    left, top, side = map(float, crop.split())
+    side = max(1, round(side * min(width, height)))
+    left = min(round(left * width), width - side)
+    top = min(round(top * height), height - side)
+    return left, top, left + side, top + side
+
+
+def photo_name(row: dict) -> str:
+    """File name of a list row; crops of one photo differ by their position."""
+    stem = f"{PREFIXES[row['split']]}{int(row['id']):012d}"
+    if row["crop"]:
+        left, top, _ = row["crop"].split()
+        stem += f"_crop_{round(float(left) * 1e4):04d}_{round(float(top) * 1e4):04d}"
+    return stem + ".jpg"
+
+
+def pack_rows(size: int, free_only: bool = False) -> list:
+    """The list rows of a pack: whole photos and crops."""
+    if size not in PACK_SIZES:
+        raise ValueError(f"Unknown pack size {size}. Choose from: {PACK_SIZES}")
+    path = LIST_DIR / f"photos_{'free' if free_only else 'all'}.csv.gz"
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
+        return [r for r in csv.DictReader(fh) if int(r["pack"]) <= size]
+
+
+class PackDownloader:
+    """Downloads one pack into the tile library.
+
+    Args:
+        size:      A value of PACK_SIZES.
+        free_only: Use the list without non-commercial licences.
+        dest:      Target directory.
+        library:   Directories searched for photos the user already has.
+    """
+
+    def __init__(self, size: int, free_only: bool = False, dest: Path = PACK_DIR,
+                 library=LIBRARY_DIRS):
+        self.size, self.free_only = size, free_only
+        self.dest, self.library = Path(dest), [Path(d) for d in library]
+        self.session = new_session()
+        self.on_progress: Optional[Callable[[int, int], None]] = None
+        self.on_message: Callable[[str], None] = print
+        self._stop = threading.Event()
+
+    def stop(self):
+        self._stop.set()
+
+    @property
+    def stopped(self) -> bool:
+        return self._stop.is_set()
+
+    # --- plan -----------------------------------------------------------------
+
+    def jobs(self) -> list:
+        """``[(split, id, [missing rows])]``: one entry per photo to download.
+
+        A crop is always cut from COCO's original: a copy the user already has
+        may have been shrunk.
+        """
+        here = {p.name for p in self.dest.glob("*.jpg")}
+        have = set(here)
+        for folder in self.library:
+            if folder.is_dir():
+                have.update(p.name for p in folder.glob("coco_*.jpg"))
+        wanted: dict = {}
+        for row in pack_rows(self.size, self.free_only):
+            if photo_name(row) not in (here if row["crop"] else have):
+                wanted.setdefault((row["split"], row["id"]), []).append(row)
+        return [(split, number, rows) for (split, number), rows in wanted.items()]
+
+    # --- download -------------------------------------------------------------
+
+    def run(self) -> int:
+        """Fetch what is missing. Returns the number of new files."""
+        jobs = self.jobs()
+        if not jobs:
+            self.on_message("Photo pack: everything is already on disk.")
+            return 0
+        self.dest.mkdir(parents=True, exist_ok=True)
+        for left in self.dest.glob("*.part"):       # from an interrupted run
+            left.unlink(missing_ok=True)
+        need = len(jobs) * PHOTO_KB * 1024
+        free = shutil.disk_usage(self.dest).free
+        if free < need * 1.2:
+            raise OSError(f"not enough disk space: about {need / 1e9:.1f} GB needed, "
+                          f"{free / 1e9:.1f} GB free")
+        self.on_message(f"Photo pack: downloading {len(jobs)} photos "
+                        f"(about {need / 1e9:.1f} GB)...")
+        saved, failed, in_a_row, done = 0, Counter(), 0, 0
+        with ThreadPoolExecutor(WORKERS) as pool:
+            futures = [pool.submit(self._fetch, *job) for job in jobs]
+            for future in as_completed(futures):
+                if future.cancelled():
+                    continue
+                count, problem = future.result()
+                done += 1
+                saved += count
+                if problem:
+                    failed[problem] += 1
+                    in_a_row += 1
+                elif count:
+                    in_a_row = 0
+                if in_a_row >= GIVE_UP_AFTER and not self.stopped:
+                    self.on_message("Photo pack: too many failures in a row, giving up.")
+                    self.stop()
+                if self.stopped:
+                    for waiting in futures:
+                        waiting.cancel()
+                if self.on_progress:
+                    self.on_progress(done, len(jobs))
+        self._write_licences()
+        if failed:
+            self.on_message("Not downloaded: " + ", ".join(
+                f"{n} ({reason})" for reason, n in failed.most_common())
+                + ". Start the same pack again to retry.")
+        return saved
+
+    def _fetch(self, split: str, number: str, rows: list) -> tuple:
+        """``(files saved, problem)`` for one photo and the crops cut from it."""
+        url = f"{SERVER}/{split}/{int(number):012d}.jpg"
+        problem = ""
+        for attempt in range(ATTEMPTS):
+            if self.stopped:
+                return 0, ""
+            try:
+                reply = self.session.get(url, timeout=30)
+                if reply.ok:
+                    return self._save(reply.content, rows), ""
+                problem = f"HTTP {reply.status_code}"
+                if reply.status_code in (403, 404):
+                    break
+            except requests.exceptions.SSLError:
+                return 0, "certificate not trusted"
+            except requests.RequestException as exc:
+                problem = type(exc).__name__
+            except OSError as exc:          # damaged picture or a full disk
+                problem = type(exc).__name__
+            self._stop.wait(2 * (attempt + 1))
+        return 0, problem
+
+    def _save(self, content: bytes, rows: list) -> int:
+        with Image.open(io.BytesIO(content)) as img:
+            img.load()                      # a truncated file fails here
+            for row in rows:
+                target = self.dest / photo_name(row)
+                partial = target.with_name(target.name + ".part")
+                if row["crop"]:
+                    img.convert("RGB").crop(crop_box(row["crop"], *img.size)).save(
+                        partial, "JPEG", quality=92)
+                else:
+                    partial.write_bytes(content)
+                partial.replace(target)
+        return len(rows)
+
+    # --- licences -------------------------------------------------------------
+
+    def _write_licences(self):
+        """Licence and author's page of every downloaded file, next to them."""
+        rows = {photo_name(r): r for free in (False, True)
+                for r in pack_rows(max(PACK_SIZES), free)}
+        names = sorted(p.name for p in self.dest.glob("*.jpg") if p.name in rows)
+        with open(self.dest.parent / LICENCE_FILE, "w", newline="",
+                  encoding="utf-8") as fh:
+            out = csv.writer(fh)
+            out.writerow(["file", "licence", "page"])
+            out.writerows([n, rows[n]["licence"], rows[n]["page"]] for n in names)
+        limited = sum(NON_COMMERCIAL in rows[n]["licence"] for n in names)
+        if self.free_only and limited:
+            self.on_message(f"Note: {limited} files from an earlier pack still have "
+                            f"non-commercial licences (see {self.dest.parent / LICENCE_FILE}).")
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Download a ready-made photo pack")
+    parser.add_argument("size", type=int, choices=PACK_SIZES)
+    parser.add_argument("--free-only", action="store_true",
+                        help="only licences that also allow commercial use")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO)
+    pack, last = PackDownloader(args.size, args.free_only), [0.0]
+
+    def progress(done, total):
+        if time.time() - last[0] > 5 or done == total:
+            last[0] = time.time()
+            print(f"  {done}/{total}")
+
+    pack.on_progress = progress
+    print(f"Saved {pack.run()} files in {pack.dest}. Next: python -m src.indexer_smart")
+
+
+if __name__ == "__main__":
+    main()

@@ -40,6 +40,7 @@ SCHEMA_VERSION = "5x5_edge_aspects"
 # shapes gather around these; anything longer uses the nearest one.
 ASPECTS = (1 / 3, 1 / 2, 2 ** -0.5, 1.0, 2 ** 0.5, 2.0, 3.0)
 SQUARE = ASPECTS.index(1.0)
+EXCLUDED_FILE = "excluded.txt"     # names to skip, written by the Tile Library tab
 VALID_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 BATCH = 2048                      # images per LAB conversion and progress step
 WORKERS = min(8, os.cpu_count() or 1)
@@ -88,6 +89,15 @@ def grid_features(grids: np.ndarray) -> np.ndarray:
     return np.concatenate([lab.reshape(len(lab), 75).astype(np.float32), edges], axis=1)
 
 
+def excluded_names(folder) -> set:
+    """File names the user marked as bad tiles in this folder."""
+    try:
+        text = (Path(folder) / EXCLUDED_FILE).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return set()
+    return {line.strip() for line in text.splitlines() if line.strip()}
+
+
 class SmartIndexer:
     """Scans a tile library and builds a CIELAB feature index for SmartEngine.
 
@@ -120,12 +130,16 @@ class SmartIndexer:
             # Count from the same recursive walk that collects paths, so the
             # printed count matches what is actually indexed (the old top-level
             # glob omitted subfolders and .bmp, and scanned each dir twice).
-            before = len(image_paths)
+            before, skipped = len(image_paths), 0
             for root, _dirs, files in os.walk(lib_dir):
+                bad = excluded_names(root)
                 for file in files:
-                    if os.path.splitext(file)[1].lower() in VALID_EXTENSIONS:
+                    if file in bad:
+                        skipped += 1
+                    elif os.path.splitext(file)[1].lower() in VALID_EXTENSIONS:
                         image_paths.append(os.path.join(root, file))
-            print(f"  {lib_dir}: {len(image_paths) - before} images")
+            print(f"  {lib_dir}: {len(image_paths) - before} images"
+                  + (f" ({skipped} excluded)" if skipped else ""))
 
         if not image_paths:
             print("No images found! Place tile images in one of the LIBRARY_DIRS.")

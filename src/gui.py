@@ -21,7 +21,7 @@ load_dotenv()
 import numpy as np
 import customtkinter as ctk
 import tkinter
-from tkinter import filedialog
+from tkinter import filedialog, messagebox
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -39,7 +39,11 @@ from .glyph_preview import glyph_sheet
 from .grout_preview import (layout_thumbnail, palette_names, palette_swatch,
                             scheme_image, view_zoom)
 from .shape_groups import layout_titles, resolve_layout
+from .i18n import (current_language, languages, retranslate,
+                   to_english, tr)
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
+from .library_dirs import PACK_DIR
+from .photo_packs import LICENCE_FILE, PACK_SIZES, PHOTO_KB, PackDownloader
 from .font_groups import GROUP_LABELS
 from .theme_apply import ThemeApplier, set_role
 from .themes import THEMES, get_theme, thumbnail
@@ -197,8 +201,9 @@ class App(ctk.CTk):
         self.prefs = load_prefs()
         self.theme = get_theme(self.prefs["theme"])
         self._appearance_win = None
+        self._said = {}              # label -> (English text, values) last shown
         self.output_dir = None
-        self._active_dl: PoliteDownloader | None = None
+        self._active_dl: PoliteDownloader | PackDownloader | None = None
         self._lib_images: list = []   # keeps CTkImage refs alive
         self._lib_loading = False
         self._lib_selected: set[Path] = set()
@@ -226,6 +231,7 @@ class App(ctk.CTk):
         self._init_sidebar()
         self._init_tabs()
         self._init_theme()
+        self._set_texts(self.prefs["language"])
 
         # Mirror all stdout/stderr (engine prints + tqdm bars) into the
         # sidebar console so the GUI shows exactly what the terminal shows.
@@ -242,6 +248,30 @@ class App(ctk.CTk):
         sys.stdout = self._stdout_orig
         sys.stderr = self._stderr_orig
         self.destroy()
+
+    # --- LANGUAGE ---
+    # Widgets are created with English texts and translated afterwards; what the
+    # program reads back from them goes through to_english().
+
+    def _set_texts(self, code):
+        retranslate(self, code)
+        for label, (text, values) in list(self._said.items()):
+            if label.winfo_exists():
+                label.configure(text=tr(text, **values))
+        if self._appearance_win is not None and self._appearance_win.winfo_exists():
+            self._appearance_win.title(tr("Appearance & Language"))
+
+    def _say(self, label, text, **values):
+        """Show a changing text, and remember it for a change of language."""
+        self._said[label] = (text, values)
+        label.configure(text=tr(text, **values))
+
+    def _on_language(self, name):
+        code = {v: k for k, v in languages().items()}[name]
+        self.prefs["language"] = code
+        save_prefs(self.prefs)
+        self._set_texts(code)
+        self._mark_theme()
 
     # --- APPEARANCE ---
 
@@ -276,30 +306,38 @@ class App(ctk.CTk):
         self._mark_theme()
 
     def _open_appearance(self):
-        """Theme picker: one click on a miniature restyles the running program."""
+        """Theme and language picker; both change the running program at once."""
         if self._appearance_win is not None and self._appearance_win.winfo_exists():
             self._appearance_win.focus()
             return
         win = self._appearance_win = ctk.CTkToplevel(self)
-        win.title("Appearance")
+        win.title(tr("Appearance & Language"))
         set_window_icon(win)
         win.resizable(False, False)
         win.transient(self)
-        ctk.CTkLabel(win, text="Background theme",
+        ctk.CTkLabel(win, text=tr("Background theme"),
                      font=ctk.CTkFont(size=16, weight="bold")).grid(
             row=0, column=0, columnspan=3, pady=(16, 6))
         self._theme_cards = {}
         for i, (name, theme) in enumerate(THEMES.items()):
             img = thumbnail(name)
             card = ctk.CTkButton(
-                win, text=theme.label, compound="top",
+                win, text=tr(theme.label), compound="top",
                 image=ctk.CTkImage(light_image=img, dark_image=img, size=img.size),
                 fg_color="transparent", border_width=3,
                 command=lambda n=name: self._set_theme(n))
             card.grid(row=1 + i // 3, column=i % 3, padx=8, pady=8)
             self._theme_cards[name] = card
-        ctk.CTkButton(win, text="Close", width=100, command=win.destroy).grid(
-            row=3, column=0, columnspan=3, pady=(4, 16))
+        ctk.CTkLabel(win, text=tr("Language"),
+                     font=ctk.CTkFont(size=16, weight="bold")).grid(
+            row=3, column=0, columnspan=3, pady=(10, 4))
+        names = languages()
+        self.menu_language = ctk.CTkOptionMenu(
+            win, values=list(names.values()), command=self._on_language)
+        self.menu_language.set(names[current_language()])
+        self.menu_language.grid(row=4, column=0, columnspan=3, pady=(0, 10))
+        ctk.CTkButton(win, text=tr("Close"), width=100, command=win.destroy).grid(
+            row=5, column=0, columnspan=3, pady=(4, 16))
         self._mark_theme()
 
     def _mark_theme(self):
@@ -367,23 +405,28 @@ class App(ctk.CTk):
         self.lbl_library_status = ctk.CTkLabel(self.sidebar, text="EMPTY", text_color="red")
         self.lbl_library_status.grid(row=4, column=0, pady=(0, 4))
 
+        # Ready-made photo packs (src/photo_packs.py).
+        pack_box = ctk.CTkFrame(self.sidebar, fg_color="transparent")
+        pack_box.grid(row=5, column=0, padx=15, pady=(2, 6))
+        self._pack_btns = []
+        for size in PACK_SIZES:
+            btn = ctk.CTkButton(
+                pack_box, width=220, text="",
+                command=lambda n=size: self.download_pack(n))
+            self._say(btn, "Photo Pack: {count} (~{gb} GB)",
+                      count=size, gb=size * PHOTO_KB / 1e6)
+            btn.pack(pady=2)
+            self._pack_btns.append(btn)
+        self.check_free_packs = ctk.CTkCheckBox(
+            pack_box, text="Free licences only", font=self.FONT_SMALL,
+            checkbox_width=18, checkbox_height=18)
+        self.check_free_packs.pack(pady=(4, 0))
+
         self.btn_dl_starter = ctk.CTkButton(
-            self.sidebar, text="Download Starter (500 · ~25 MB)",
+            self.sidebar, text="Museum & Open Art (500 · ~25 MB)",
             width=220, command=self.download_starter,
         )
-        self.btn_dl_starter.grid(row=5, column=0, padx=15, pady=2)
-
-        self.btn_dl_public = ctk.CTkButton(
-            self.sidebar, text="Download Gallery (5K · ~250 MB)",
-            width=220, command=self.download_public,
-        )
-        self.btn_dl_public.grid(row=6, column=0, padx=15, pady=2)
-
-        self.btn_dl_extended = ctk.CTkButton(
-            self.sidebar, text="Download Extended (30K · ~2.5 GB)",
-            width=220, command=self.download_extended,
-        )
-        self.btn_dl_extended.grid(row=7, column=0, padx=15, pady=2)
+        self.btn_dl_starter.grid(row=6, column=0, padx=15, pady=2)
 
         self.btn_import = ctk.CTkButton(
             self.sidebar, text="Import Your Photos...",
@@ -418,7 +461,7 @@ class App(ctk.CTk):
         self.sidebar.grid_rowconfigure(14, weight=1)
 
         self.btn_appearance = ctk.CTkButton(
-            self.sidebar, text="Appearance...", width=220,
+            self.sidebar, text="Appearance & Language...", width=220,
             command=self._open_appearance)
         self.btn_appearance.grid(row=15, column=0, padx=15, pady=(0, 16))
 
@@ -516,12 +559,14 @@ class App(ctk.CTk):
             ).pack(side="left", anchor="w")
 
         if warn:
-            ctk.CTkLabel(
-                content, text="⚠  " + warn,
+            label = ctk.CTkLabel(
+                content, text="",
                 font=ctk.CTkFont(size=12),
                 text_color=("#8a5a00", "#e0b060"),
                 justify="left", anchor="w", wraplength=820,
-            ).pack(anchor="w", pady=(8, 0))
+            )
+            self._say(label, warn, n=_LIB_PAGE_SIZE)
+            label.pack(anchor="w", pady=(8, 0))
 
         return outer
 
@@ -540,9 +585,9 @@ class App(ctk.CTk):
         ctk.CTkLabel(frame, text="REGIONAL COLOR MOSAIC", font=ctk.CTkFont(size=18, weight="bold")).pack(pady=10)
 
         self._make_quickstart_frame(frame, [
-            "Download tiles  —  sidebar → Download Starter  (or Import Your Photos)",
-            "Build index  —  sidebar → Update / Create Index",
-            "Load index  —  sidebar → Load Smart Index",
+            "Get photos  —  sidebar → Photo Pack",
+            "Your own photos: Import, then Update / Create Index",
+            "Next time  —  sidebar → Load Smart Index",
             "Select input image  (button below)",
             "Set output folder & project name  (sidebar)",
             "Configure settings and click  RENDER",
@@ -936,7 +981,7 @@ class App(ctk.CTk):
 
     def _update_grout_controls(self, _choice=None):
         """Enable only the grout menus that affect the current render."""
-        grout = self.combo_borders.get().startswith("Grout: ")
+        grout = to_english(self.combo_borders.get()).startswith("Grout: ")
         state = "normal" if grout else "disabled"
         self.combo_grout_style.configure(state=state)
         self.combo_grout_color.configure(state=state)
@@ -961,8 +1006,8 @@ class App(ctk.CTk):
     def _update_layout_bar(self):
         """Show the layout miniatures when they have an effect on screen."""
         shape = self.combo_shape.get()
-        grout = self.combo_borders.get().startswith("Grout: ")
-        outlined = grout and self.seg_grout_level.get() != _GROUT_LEVELS[0]
+        grout = to_english(self.combo_borders.get()).startswith("Grout: ")
+        outlined = grout and to_english(self.seg_grout_level.get()) != _GROUT_LEVELS[0]
         if shape not in shape_names() or not (outlined
                                               or self.prefs["colour_groups"]):
             self.layout_bar.pack_forget()
@@ -995,7 +1040,7 @@ class App(ctk.CTk):
         blank = Image.new("RGBA", (140, 105), (0, 0, 0, 0))
         for i, (n, title) in enumerate(layout_titles(shape).items()):
             btn = set_role(ctk.CTkButton(
-                self.layout_bar, text=title, compound="top",
+                self.layout_bar, text=tr(title), compound="top",
                 image=ctk.CTkImage(light_image=blank, size=blank.size), width=156, height=136,
                 border_width=3, corner_radius=6, font=self.FONT_SMALL,
                 command=lambda n=n: self._set_layout(shape, n)), "keep")
@@ -1028,10 +1073,10 @@ class App(ctk.CTk):
         grout), the smallest structure the grout outlines, and the stroke
         style/colour. Gap and grout are mutually exclusive by construction.
         """
-        level = _GROUT_LEVELS.index(self.seg_grout_level.get()) + 1
-        style = self.combo_grout_style.get().removeprefix("Style: ")
-        color = self.combo_grout_color.get().removeprefix("Color: ")
-        val = self.combo_borders.get()
+        level = _GROUT_LEVELS.index(to_english(self.seg_grout_level.get())) + 1
+        style = to_english(self.combo_grout_style.get()).removeprefix("Style: ")
+        color = to_english(self.combo_grout_color.get()).removeprefix("Color: ")
+        val = to_english(self.combo_borders.get())
         if val == "Gap (uniform)":
             return True, None, level, style, color
         if val.startswith("Grout: "):
@@ -1053,7 +1098,7 @@ class App(ctk.CTk):
             self._show_scheme_bar(False)
             self._show_placeholder(self.lbl_preview_p,
                                    "Select a Tile Shape\nto enable preview")
-            self.lbl_preview_status_p.configure(text="")
+            self._say(self.lbl_preview_status_p, "")
             self.btn_preview_p.configure(state="disabled")
             return
         if not self._rendering_p:
@@ -1094,7 +1139,7 @@ class App(ctk.CTk):
         palette, groups = self.prefs["palette"], self.prefs["colour_groups"]
         # Fractal seams (koch_snowflake) take seconds to stroke.
         if not self._rendering_p:
-            self.lbl_preview_status_p.configure(text="Drawing borders...")
+            self._say(self.lbl_preview_status_p, "Drawing borders...")
 
         def _job():
             if base is None:
@@ -1113,8 +1158,8 @@ class App(ctk.CTk):
             on_done=lambda img: self.after(
                 0, lambda: self._show_border_preview(img, shape, base is None)),
             on_error=lambda msg: self.after(
-                0, lambda: self.lbl_preview_status_p.configure(
-                    text=f"Preview error: {msg}")),
+                0, lambda: self._say(
+                    self.lbl_preview_status_p, "Preview error: {msg}", msg=msg)),
         )
 
     def _show_border_preview(self, pil_img, shape, is_scheme):
@@ -1122,20 +1167,24 @@ class App(ctk.CTk):
         self._show_scheme_bar(is_scheme)
         self._show_smart_preview(pil_img)
         if self._rendering_p:
-            text = "Rendering preview..."
+            self._say(self.lbl_preview_status_p, "Rendering preview...")
         elif is_scheme:
-            text = f"Shape scheme: {shape}  —  click Generate Preview to render"
+            self._say(self.lbl_preview_status_p,
+                      "Shape scheme: {shape}  —  click Generate Preview to render",
+                      shape=shape)
         else:
-            text = f"Preview  {pil_img.size[0]}×{pil_img.size[1]} px"
-        self.lbl_preview_status_p.configure(text=text)
+            self._say_size(self.lbl_preview_status_p, pil_img)
+
+    def _say_size(self, label, pil_img):
+        w, h = map(str, pil_img.size)
+        self._say(label, "Preview  {w}×{h} px", w=w, h=h)
 
     def _trigger_smart_preview(self):
         if self.smart_engine is None or not getattr(self, "path_p", None):
-            self.lbl_preview_status_p.configure(
-                text="Load index and select an image first")
+            self._say(self.lbl_preview_status_p, "Load index and select an image first")
             return
         if not self.combo_shape.get():
-            self.lbl_preview_status_p.configure(text="Select a Tile Shape first")
+            self._say(self.lbl_preview_status_p, "Select a Tile Shape first")
             return
         # allow_mirror / edge_aware affect matching but render_preview reads them
         # from engine.settings (not kwargs). Sync from the checkboxes here, on the
@@ -1152,9 +1201,9 @@ class App(ctk.CTk):
         # Matched without grout: the borders are laid on top afterwards, with
         # whatever the menus say by then, and can be restyled without a re-render.
         key = self._preview_key()
-        short_edge = self._ZOOM_SHORT_EDGE.get(self.seg_zoom_p.get(), 900)
+        short_edge = self._ZOOM_SHORT_EDGE.get(to_english(self.seg_zoom_p.get()), 900)
         self.btn_preview_p.configure(state="disabled")
-        self.lbl_preview_status_p.configure(text="Rendering preview...")
+        self._say(self.lbl_preview_status_p, "Rendering preview...")
         self._rendering_p = True
         self._preview_smart.request(
             self.smart_engine,
@@ -1176,7 +1225,7 @@ class App(ctk.CTk):
     def _on_smart_preview_error(self, msg):
         self._rendering_p = False
         self.btn_preview_p.configure(state="normal")
-        self.lbl_preview_status_p.configure(text=f"Preview error: {msg}")
+        self._say(self.lbl_preview_status_p, "Preview error: {msg}", msg=msg)
 
     def _fit_preview(self, label, pil_img, which, avail):
         """Scale pil_img to fill the available label area and show it.
@@ -1200,7 +1249,7 @@ class App(ctk.CTk):
     def _show_placeholder(self, label, text):
         """Shrink the empty preview to the neon tile and its text, so the
         background shows."""
-        label.configure(image=self._neon_img or "", text=text)
+        label.configure(image=self._neon_img or "", text=tr(text))
         label.grid_configure(sticky="")
 
     def _avail_for(self, label):
@@ -1257,15 +1306,15 @@ class App(ctk.CTk):
             self._preview_pil_t = None
             self._preview_last_fit_t = None
             self._show_placeholder(self.lbl_preview_t, self._TYPO_PLACEHOLDER)
-            self.lbl_preview_status_t.configure(text="")
+            self._say(self.lbl_preview_status_t, "")
             return
-        library, mode = self.typo_engine.library, self.combo_mode.get()
+        library, mode = self.typo_engine.library, to_english(self.combo_mode.get())
         self._preview_glyphs.request_job(
             lambda: glyph_sheet(library, groups, mode),
             on_done=lambda img: self.after(0, lambda: self._show_glyph_sheet(img)),
             on_error=lambda msg: self.after(
-                0, lambda: self.lbl_preview_status_t.configure(
-                    text=f"Glyph preview: {msg}")),
+                0, lambda: self._say(
+                    self.lbl_preview_status_t, "Glyph preview: {msg}", msg=msg)),
         )
 
     def _on_typo_mode_changed(self, _choice=None):
@@ -1278,35 +1327,31 @@ class App(ctk.CTk):
             return                            # everything was unticked meanwhile
         self._show_typo_preview(pil_img)
         self._showing_glyphs_t = True
-        self.lbl_preview_status_t.configure(
-            text="Random glyphs  —  click Generate Preview to render")
+        self._say(self.lbl_preview_status_t, "Random glyphs  —  click Generate Preview to render")
 
     def _trigger_typo_preview(self):
         if not getattr(self, "path_t", None):
-            self.lbl_preview_status_t.configure(
-                text="Load typo index and select an image first")
+            self._say(self.lbl_preview_status_t, "Load typo index and select an image first")
             return
         # Match run_typo: the preview must reflect the selected Font Groups,
         # not the all-groups self.typo_engine used only as a load sanity check.
         selected_groups = self._selected_font_groups()
         if not selected_groups:
-            self.lbl_preview_status_t.configure(
-                text="Select at least one Font Group")
+            self._say(self.lbl_preview_status_t, "Select at least one Font Group")
             return
         engine = self._typo_engine_for_groups(selected_groups)
         if not engine.library:
-            self.lbl_preview_status_t.configure(
-                text="No glyphs after filter — select more groups")
+            self._say(self.lbl_preview_status_t, "No glyphs after filter — select more groups")
             return
         params = {
-            "mode": self.combo_mode.get(),
+            "mode": to_english(self.combo_mode.get()),
             "scale": float(self.seg_scale_t.get() or "1.0"),
             "variation": int(self.seg_variation.get()),
         }
-        short_edge = self._ZOOM_SHORT_EDGE.get(self.seg_zoom_t.get(), 900)
+        short_edge = self._ZOOM_SHORT_EDGE.get(to_english(self.seg_zoom_t.get()), 900)
         self._preview_glyphs.cancel()
         self.btn_preview_t.configure(state="disabled")
-        self.lbl_preview_status_t.configure(text="Rendering preview...")
+        self._say(self.lbl_preview_status_t, "Rendering preview...")
         self._preview_typo.request(
             engine,
             self.path_t,
@@ -1319,15 +1364,14 @@ class App(ctk.CTk):
 
     def _on_typo_preview_error(self, msg):
         self.btn_preview_t.configure(state="normal")
-        self.lbl_preview_status_t.configure(text=f"Preview error: {msg}")
+        self._say(self.lbl_preview_status_t, "Preview error: {msg}", msg=msg)
 
     def _show_typo_preview(self, pil_img):
         self._showing_glyphs_t = False
         self._preview_pil_t = pil_img
         self._preview_last_fit_t = None
         self._fit_preview(self.lbl_preview_t, pil_img, "t", self._avail_for(self.lbl_preview_t))
-        self.lbl_preview_status_t.configure(
-            text=f"Preview  {pil_img.size[0]}×{pil_img.size[1]} px")
+        self._say_size(self.lbl_preview_status_t, pil_img)
         self.btn_preview_t.configure(state="normal")
 
     def _on_preview_resize_t(self, event):
@@ -1342,7 +1386,7 @@ class App(ctk.CTk):
     # --- TILE LIBRARY ---
 
     def _check_library_status(self):
-        all_dirs = list(LIBRARY_DIRS) + [DEFAULT_OUTPUT_DIR]
+        all_dirs = LIBRARY_DIRS
         total = sum(
             len(list(d.glob("*.jpg"))) + len(list(d.glob("*.png")))
             for d in all_dirs if d.exists()
@@ -1350,33 +1394,47 @@ class App(ctk.CTk):
         if total == 0:
             text, color = "EMPTY", "#ff4444"
         elif total < STARTER_TARGET:
-            text, color = f"{total} images", "#ff9900"
+            text, color = "{n} images", "#ff9900"
         elif total < 5000:
-            text, color = f"{total} images", "#ffdd00"
+            text, color = "{n} images", "#ffdd00"
         else:
-            text, color = f"{total} images", "#33cc55"
-        self.lbl_library_status.configure(text=text, text_color=color)
+            text, color = "{n} images", "#33cc55"
+        self._say(self.lbl_library_status, text, n=total)
+        self.lbl_library_status.configure(text_color=color)
 
-    def _run_download(self, plan: str):
+    def _run_download(self, work):
+        """Run *work* in the background with the progress bar and Stop button.
+
+        One download at a time: the buttons are off until it ends.
+        """
+        buttons = (*self._pack_btns, self.btn_dl_starter)
+
+        def _begin():
+            for btn in buttons:
+                btn.configure(state="disabled")
+            self.progress_dl.grid()
+            self.progress_dl.configure(mode="indeterminate")
+            self.progress_dl.start()
+            self.btn_stop_dl.grid()
+
+        def _end():
+            self._active_dl = None
+            self.progress_dl.stop()
+            self.progress_dl.grid_remove()
+            self.btn_stop_dl.grid_remove()
+            for btn in buttons:
+                btn.configure(state="normal")
+            self._check_library_status()
+
         def _work():
-            self.after(0, self.progress_dl.grid)
-            self.after(0, lambda: self.progress_dl.configure(mode="indeterminate"))
-            self.after(0, self.progress_dl.start)
-            self.after(0, self.btn_stop_dl.grid)
             try:
-                dl = PoliteDownloader()
-                dl.on_progress = self.log
-                self._active_dl = dl
-                saved = dl.download(plan)
-                self.log(f"Download complete: {saved} images saved.")
+                work()
             except Exception as exc:
-                self.log(f"Download error: {exc}")
+                self.log("Download error: {exc}", exc=exc)
             finally:
-                self._active_dl = None
-                self.after(0, self.progress_dl.stop)
-                self.after(0, self.progress_dl.grid_remove)
-                self.after(0, self.btn_stop_dl.grid_remove)
-                self.after(0, self._check_library_status)
+                self.after(0, _end)
+
+        _begin()
         threading.Thread(target=_work, daemon=True).start()
 
     def _stop_download(self):
@@ -1385,29 +1443,60 @@ class App(ctk.CTk):
             self.log("Stop requested — finishing current image and saving state...")
 
     def download_starter(self):
-        self._run_download("starter")
+        def _work():
+            dl = PoliteDownloader()
+            dl.on_progress = self.log
+            self._active_dl = dl
+            self.log("Download complete: {n} images saved.",
+                     n=dl.download("starter"))
+        self._run_download(_work)
 
-    def download_public(self):
-        if not os.environ.get("OPENVERSE_CLIENT_ID"):
-            self.log("⚠ OPENVERSE_CLIENT_ID not set!")
-            self.log("Gallery requires an Openverse API key.")
-            self.log("Register: see .env.example for instructions.")
-            self.log("Starter (500 images) works without a key.")
+    def download_pack(self, size):
+        """Fetch a ready-made pack, then index it, so a mosaic can follow."""
+        free_only = bool(self.check_free_packs.get())
+        licences = (
+            "Every photo has a licence that also allows commercial use, as long "
+            "as its author is credited."
+            if free_only else
+            "About 60% of the photos have NON-COMMERCIAL licences: a mosaic made "
+            "with them must not be sold or used in advertising. For such work "
+            "cancel and tick \"Free licences only\".")
+        if not messagebox.askokcancel(tr("Download photo pack"), tr(
+                "{count} photos from the public COCO dataset, up to about {gb} GB. "
+                "Photos you already have are skipped, and the index is built at "
+                "the end.\n\n{licences}\n\nThe licence and author's page of each "
+                "photo are saved in {file}.",
+                count=size, gb=size * PHOTO_KB / 1e6, licences=tr(licences),
+                file=PACK_DIR.parent / LICENCE_FILE)):
             return
-        self._run_download("public")
 
-    def download_extended(self):
-        if not os.environ.get("OPENVERSE_CLIENT_ID"):
-            self.log("⚠ OPENVERSE_CLIENT_ID not set!")
-            self.log("Extended requires an Openverse API key.")
-            self.log("Register: see .env.example for instructions.")
-            self.log("Starter (500 images) works without a key.")
-            return
-        self._run_download("extended")
+        def _progress(done, total):
+            if done % 20 == 0 or done == total:
+                self.after(0, lambda: self.progress_dl.set(done / total))
+
+        def _determinate():
+            self.progress_dl.stop()
+            self.progress_dl.configure(mode="determinate")
+            self.progress_dl.set(0)
+
+        def _work():
+            pack = PackDownloader(size, free_only)
+            pack.on_message = self.log
+            pack.on_progress = _progress
+            self._active_dl = pack
+            self.after(0, _determinate)
+            saved = pack.run()
+            self.log("Photo pack: {saved} new files.", saved=saved)
+            if pack.stopped:
+                self.log("Click the same pack to continue, or 'Update / Create "
+                         "Index' to use the photos you have.")
+            elif saved or not _SMART_INDEX.is_file():
+                self.after(0, self.run_smart_indexer)
+        self._run_download(_work)
 
     def import_photos(self):
         paths = filedialog.askopenfilenames(
-            filetypes=[("Images", "*.jpg *.jpeg *.png *.webp *.bmp"), ("All", "*.*")]
+            filetypes=[(tr("Images"), "*.jpg *.jpeg *.png *.webp *.bmp"), (tr("All files"), "*.*")]
         )
         if not paths:
             return
@@ -1420,13 +1509,13 @@ class App(ctk.CTk):
             if not target.exists():
                 shutil.copy2(src, target)
                 copied += 1
-        self.log(f"Imported {copied} photos to {dest}")
+        self.log("Imported {copied} photos to {dest}", copied=copied, dest=dest)
         self._check_library_status()
 
-    def log(self, msg):
+    def log(self, msg, **values):
         # stdout is mirrored into the sidebar console by _TextboxStream, so a
         # plain print reaches both the terminal and the GUI exactly once.
-        print(msg)
+        print(tr(msg, **values))
 
     # --- ENGINE AND INDEX MANAGEMENT ---
 
@@ -1440,7 +1529,7 @@ class App(ctk.CTk):
                 self.smart_engine = SmartEngine()
                 self.log("Engine Reloaded with new data.")
             except Exception as e:
-                self.log(f"Indexer Error: {e}")
+                self.log("Indexer Error: {e}", e=e)
         threading.Thread(target=_run, daemon=True).start()
 
     def load_index(self):
@@ -1450,15 +1539,18 @@ class App(ctk.CTk):
                 self.smart_engine = SmartEngine()
                 self.log("Smart Engine Ready!")
             except Exception as e:
-                self.log(f"Error: {e}")
+                self.log("Error: {e}", e=e)
         threading.Thread(target=_load, daemon=True).start()
 
     def load_typo_index(self):
-        def _set_status(text, color):
+        def _show(text, color, values):
+            self._say(self.lbl_typo_status, text, **values)
+            self.lbl_typo_status.configure(text_color=color)
+
+        def _set_status(text, color, **values):
             # Tkinter is not thread-safe: marshal the widget update onto the
             # main loop instead of configuring from this worker thread.
-            self.after(0, lambda: self.lbl_typo_status.configure(
-                text=text, text_color=color))
+            self.after(0, lambda: _show(text, color, values))
 
         def _load():
             self.log("Loading Font Index from disk...")
@@ -1466,13 +1558,13 @@ class App(ctk.CTk):
                 self.typo_engine = TypoEngine()
                 if self.typo_engine.library:
                     count = len(self.typo_engine.library)
-                    self.log(f"SUCCESS: Loaded {count} symbols.")
-                    _set_status(f"Status: Ready ({count} sym)", "#33cc55")
+                    self.log("SUCCESS: Loaded {count} symbols.", count=count)
+                    _set_status("Status: Ready ({n} sym)", "#33cc55", n=count)
                 else:
                     self.log("ERROR: Index empty.")
                     _set_status("Status: Missing", "#ff4444")
             except Exception as e:
-                self.log(f"Error loading typo index: {e}")
+                self.log("Error loading typo index: {e}", e=e)
                 _set_status("Status: Error", "#ff4444")
         threading.Thread(target=_load, daemon=True).start()
 
@@ -1486,7 +1578,7 @@ class App(ctk.CTk):
     def select_output_dir(self):
         self.output_dir = filedialog.askdirectory()
         if self.output_dir:
-            self.log(f"Output: {self.output_dir}")
+            self.log("Output: {out_dir}", out_dir=self.output_dir)
 
     # Mirroring and edge-aware matching are mutually exclusive: ticking one
     # unticks the other. Neither is ever disabled, so switching takes one click.
@@ -1508,14 +1600,12 @@ class App(ctk.CTk):
             if self.combo_shape.get():
                 self.btn_preview_p.configure(state="normal")
                 self._refresh_border_preview()
-            self.lbl_preview_status_p.configure(
-                text="Image selected — click Generate Preview")
+            self._say(self.lbl_preview_status_p, "Image selected — click Generate Preview")
 
     def select_input_t(self):
         self.path_t = filedialog.askopenfilename()
         if self.path_t:
-            self.lbl_preview_status_t.configure(
-                text="Image selected — click Generate Preview")
+            self._say(self.lbl_preview_status_t, "Image selected — click Generate Preview")
 
     def _get_auto_filename(self, prefix, ext):
         if not self.output_dir:
@@ -1550,8 +1640,8 @@ class App(ctk.CTk):
         input_path = self.path_p
 
         if res in ("8K", "16K"):
-            self.log(f"NOTE: {res} rendering requires ~2-4 GB free RAM. "
-                     f"Close other applications for best performance.")
+            self.log("NOTE: {res} rendering requires ~2-4 GB free RAM. "
+                     "Close other applications for best performance.", res=res)
 
         self.btn_run_p.configure(state="disabled")
         self.progress_render_p.set(0)
@@ -1594,11 +1684,11 @@ class App(ctk.CTk):
                         blend_strength=blend_strength,
                         tint_strength=tint_strength,
                     )
-                    self.log(f"Render settings saved: {path.name}")
+                    self.log("Render settings saved: {name}", name=path.name)
             except RenderCancelled:
                 self.log("Render cancelled - no output file written.")
             except Exception as e:
-                self.log(f"Error: {e}")
+                self.log("Error: {e}", e=e)
                 import traceback
                 traceback.print_exc()
             finally:
@@ -1619,13 +1709,13 @@ class App(ctk.CTk):
 
     def export_dzi(self):
         in_path = filedialog.askopenfilename(
-            title="Select mosaic image to export as Deep Zoom",
+            title=tr("Select mosaic image to export as Deep Zoom"),
             initialdir=getattr(self, "output_dir", None) or None,
-            filetypes=[("Images", "*.jpg *.jpeg *.png"), ("All files", "*.*")],
+            filetypes=[(tr("Images"), "*.jpg *.jpeg *.png"), (tr("All files"), "*.*")],
         )
         if not in_path:
             return
-        out_dir = filedialog.askdirectory(title="Select output folder for the DZI pyramid")
+        out_dir = filedialog.askdirectory(title=tr("Select output folder for the DZI pyramid"))
         if not out_dir:
             return
 
@@ -1634,7 +1724,8 @@ class App(ctk.CTk):
         self.btn_dzi_p.configure(state="disabled")
         self.progress_dzi_p.set(0)
         self.progress_dzi_p.grid()
-        self.log(f"Exporting Deep Zoom: {in_path.name} -> {out_dir}  (skip-if-exists)")
+        self.log("Exporting Deep Zoom: {name} -> {out_dir}  (skip-if-exists)",
+                 name=in_path.name, out_dir=out_dir)
 
         def _progress(done, total):
             frac = done / total if total else 0
@@ -1644,9 +1735,9 @@ class App(ctk.CTk):
             try:
                 from .tools.make_dzi import make_dzi
                 make_dzi(in_path, out_dir, skip_existing=True, progress_cb=_progress)
-                self.log(f"DONE! Deep Zoom exported to {out_dir}")
+                self.log("DONE! Deep Zoom exported to {out_dir}", out_dir=out_dir)
             except Exception as e:
-                self.log(f"Error: {e}")
+                self.log("Error: {e}", e=e)
                 import traceback
                 traceback.print_exc()
             finally:
@@ -1663,7 +1754,7 @@ class App(ctk.CTk):
             return
 
         res = self.seg_res_t.get()
-        mode = self.combo_mode.get()
+        mode = to_english(self.combo_mode.get())
         scale = float(self.seg_scale_t.get() or "1.0")
         selected_groups = self._selected_font_groups()
         if not selected_groups:
@@ -1693,8 +1784,9 @@ class App(ctk.CTk):
         cancel_event = self.cancel_event_t
 
         def _run():
-            self.log(f"Starting Multi-Font Render...")
-            self.log(f"Groups: {', '.join(selected_groups)}")
+            self.log("Starting Multi-Font Render...")
+            self.log("Groups: {names}", names=", ".join(
+                tr(GROUP_LABELS[g]) for g in selected_groups))
             try:
                 active_engine.process(
                     self.path_t, out, res, mode,
@@ -1706,7 +1798,7 @@ class App(ctk.CTk):
             except RenderCancelled:
                 self.log("Render cancelled - no output file written.")
             except Exception as e:
-                self.log(f"Error: {e}")
+                self.log("Error: {e}", e=e)
                 import traceback
                 traceback.print_exc()
             finally:
@@ -1754,8 +1846,7 @@ class App(ctk.CTk):
                 "LAB Coverage Map  shows whether your tiles cover the full colour "
                 "range (gaps = poorer matches).",
             ],
-            warn="Tiles load in pages of "
-                 f"{_LIB_PAGE_SIZE} — click  Load More  to continue scanning. "
+            warn="⚠  Tiles load in pages of {n} — click  Load More  to continue scanning. "
                  "With huge libraries use the filters to narrow the search.",
         ).grid(row=0, column=0, sticky="ew", padx=10, pady=(10, 0))
 
@@ -1869,7 +1960,7 @@ class App(ctk.CTk):
         ).grid(row=0, column=0, columnspan=_GRID_COLS, pady=80)
 
     def _lib_collect_paths(self) -> list[Path]:
-        all_dirs = list(LIBRARY_DIRS) + [DEFAULT_OUTPUT_DIR]
+        all_dirs = LIBRARY_DIRS
         paths: list[Path] = []
         for d in all_dirs:
             if d.exists():
@@ -1881,7 +1972,7 @@ class App(ctk.CTk):
         if filter_text:
             paths = [p for p in paths if filter_text in p.name.lower()]
 
-        sort_mode = self.combo_lib_sort.get()
+        sort_mode = to_english(self.combo_lib_sort.get())
         if sort_mode == "Name A-Z":
             paths.sort(key=lambda p: p.name.lower())
         elif sort_mode == "Name Z-A":
@@ -1921,13 +2012,13 @@ class App(ctk.CTk):
     def _lib_passes_filter(self, stats: dict) -> bool:
         L, tex = stats["L"], stats["texture"]
 
-        light_mode = self.seg_lib_light.get()
+        light_mode = to_english(self.seg_lib_light.get())
         if light_mode != "All":
             lo, hi = _L_RANGES[light_mode]
             if not (lo <= L < hi):
                 return False
 
-        texture_mode = self.seg_lib_texture.get()
+        texture_mode = to_english(self.seg_lib_texture.get())
         if texture_mode == "Flat" and tex >= _TEX_THRESHOLD:
             return False
         if texture_mode == "Textured" and tex < _TEX_THRESHOLD:
@@ -1943,7 +2034,7 @@ class App(ctk.CTk):
         self._lib_cell_frames.clear()
         self.btn_export_bad.configure(state="disabled")
         self.btn_lib_more.configure(state="disabled")
-        self.after(0, lambda: self.lbl_lib_status.configure(text="Scanning..."))
+        self.after(0, lambda: self._say(self.lbl_lib_status, "Scanning..."))
         threading.Thread(target=self._lib_load_grid,
                          kwargs={"fresh": True}, daemon=True).start()
 
@@ -1952,7 +2043,7 @@ class App(ctk.CTk):
             return
         self._lib_loading = True
         self.btn_lib_more.configure(state="disabled")
-        self.after(0, lambda: self.lbl_lib_status.configure(text="Loading more..."))
+        self.after(0, lambda: self._say(self.lbl_lib_status, "Loading more..."))
         threading.Thread(target=self._lib_load_grid,
                          kwargs={"fresh": False}, daemon=True).start()
 
@@ -1977,12 +2068,10 @@ class App(ctk.CTk):
                 self.after(0, self._check_library_status)
 
                 if not self._lib_paths:
-                    self.after(0, lambda: self.lbl_lib_count.configure(
-                        text="0 tiles"))
+                    self.after(0, lambda: self._say(self.lbl_lib_count, "0 tiles"))
                     self.after(0, lambda: self._lib_show_placeholder(
                         "No tiles found. Download tiles using the sidebar."))
-                    self.after(0, lambda: self.lbl_lib_status.configure(
-                        text="Ready — 0 tiles"))
+                    self.after(0, lambda: self._say(self.lbl_lib_status, "Ready — 0 tiles"))
                     return
 
                 self.after(0, lambda: [w.destroy()
@@ -2053,8 +2142,9 @@ class App(ctk.CTk):
 
                 if scanned % 25 == 0:
                     done = self._lib_scan_pos
-                    self.after(0, lambda n=done: self.lbl_lib_status.configure(
-                        text=f"Scanning {n}/{total}..."))
+                    self.after(0, lambda n=done: self._say(
+                        self.lbl_lib_status, "Scanning {n}/{total}...",
+                        n=n, total=total))
 
             remaining = total - self._lib_scan_pos
 
@@ -2063,17 +2153,18 @@ class App(ctk.CTk):
                     "No tiles match the current filters."))
 
             n_shown = self._lib_shown
-            self.after(0, lambda: self.lbl_lib_count.configure(
-                text=f"{n_shown} / {total} tiles"))
+            self.after(0, lambda: self._say(
+                self.lbl_lib_count, "{n} / {total} tiles", n=n_shown, total=total))
 
             if remaining > 0:
                 self.after(0, lambda: self.btn_lib_more.configure(
                     state="normal"))
-                status = (f"Ready — {n_shown} tiles shown, "
-                          f"{remaining} files not scanned yet (Load More)")
+                status = ("Ready — {n} tiles shown, "
+                          "{left} files not scanned yet (Load More)")
             else:
-                status = f"Ready — {n_shown} tiles shown of {total} scanned"
-            self.after(0, lambda s=status: self.lbl_lib_status.configure(text=s))
+                status = "Ready — {n} tiles shown of {total} scanned"
+            self.after(0, lambda: self._say(self.lbl_lib_status, status, n=n_shown,
+                                            left=remaining, total=total))
 
         finally:
             self._lib_loading = False
@@ -2091,12 +2182,11 @@ class App(ctk.CTk):
         n = len(self._lib_selected)
         if n == 0:
             self.btn_export_bad.configure(state="disabled")
-            self.lbl_lib_status.configure(text="Ready")
+            self._say(self.lbl_lib_status, "Ready")
         else:
             self.btn_export_bad.configure(state="normal")
-            word = "tile" if n == 1 else "tiles"
-            self.lbl_lib_status.configure(
-                text=f"{n} {word} selected — click Export Bad Tiles to save")
+            self._say(self.lbl_lib_status,
+                      "{n} selected — click Export Bad Tiles to save", n=n)
 
     def _lib_export_bad_tiles(self):
         if not self._lib_selected:
@@ -2117,18 +2207,18 @@ class App(ctk.CTk):
             newly_added += len(new_names - existing)
 
         total = len(self._lib_selected)
-        self.lbl_lib_status.configure(
-            text=f"Exported {newly_added} new tile(s) ({total} selected) to excluded.txt")
+        self._say(self.lbl_lib_status,
+                  "Exported {new} new tile(s) ({total} selected) to excluded.txt",
+                  new=newly_added, total=total)
 
     # ---- LAB Coverage Map ----
 
     def _lib_show_lab_map(self):
         if not _SMART_INDEX.exists():
-            self.lbl_lib_status.configure(
-                text="LAB Map: smart_index.pkl not found — run Update / Create Index first")
+            self._say(self.lbl_lib_status, "LAB Map: smart_index.pkl not found — run Update / Create Index first")
             return
 
-        self.lbl_lib_status.configure(text="Building LAB map...")
+        self._say(self.lbl_lib_status, "Building LAB map...")
         threading.Thread(target=self._lib_build_lab_map, daemon=True).start()
 
     def _lib_build_lab_map(self):
@@ -2154,12 +2244,13 @@ class App(ctk.CTk):
                 N, mean_L, mean_a, mean_b, proj, var1, var2))
 
         except Exception as exc:
-            msg = f"LAB Map error: {exc}"
-            self.after(0, lambda: self.lbl_lib_status.configure(text=msg))
+            msg = str(exc)
+            self.after(0, lambda: self._say(self.lbl_lib_status,
+                                            "LAB Map error: {msg}", msg=msg))
 
     def _lib_open_map_window(self, N, mean_L, mean_a, mean_b, proj, var1, var2):
         win = ctk.CTkToplevel(self)
-        win.title(f"LAB Coverage Map — {N} tiles indexed")
+        win.title(tr("LAB Coverage Map — {n} tiles indexed", n=N))
         win.geometry("960x500")
         set_window_icon(win)
         win.grab_set()
@@ -2182,14 +2273,14 @@ class App(ctk.CTk):
         )
         ax1.axhline(0, color="#334", lw=0.6, zorder=0)
         ax1.axvline(0, color="#334", lw=0.6, zorder=0)
-        ax1.set_xlabel("a*  (green ←→ red)", color=label_col, fontsize=10)
-        ax1.set_ylabel("b*  (blue ←→ yellow)", color=label_col, fontsize=10)
-        ax1.set_title("Colour Gamut Coverage (a–b)", color=title_col, fontsize=11, pad=8)
+        ax1.set_xlabel(tr("a*  (green ←→ red)"), color=label_col, fontsize=10)
+        ax1.set_ylabel(tr("b*  (blue ←→ yellow)"), color=label_col, fontsize=10)
+        ax1.set_title(tr("Colour Gamut Coverage (a–b)"), color=title_col, fontsize=11, pad=8)
         ax1.tick_params(colors=tick_col, labelsize=8)
         for spine in ax1.spines.values():
             spine.set_edgecolor("#334466")
         cb1 = fig.colorbar(hb, ax=ax1, pad=0.02)
-        cb1.set_label("mean L*", color=label_col, fontsize=9)
+        cb1.set_label(tr("mean L*"), color=label_col, fontsize=9)
         cb1.ax.yaxis.set_tick_params(color=tick_col, labelcolor=tick_col)
 
         # --- Plot 2: PCA scatter coloured by L* ---
@@ -2202,7 +2293,7 @@ class App(ctk.CTk):
         )
         ax2.set_xlabel(f"PC1  ({var1:.0%} var)", color=label_col, fontsize=10)
         ax2.set_ylabel(f"PC2  ({var2:.0%} var)", color=label_col, fontsize=10)
-        ax2.set_title("PCA Diversity  (colour = L*)", color=title_col, fontsize=11, pad=8)
+        ax2.set_title(tr("PCA Diversity  (colour = L*)"), color=title_col, fontsize=11, pad=8)
         ax2.tick_params(colors=tick_col, labelsize=8)
         for spine in ax2.spines.values():
             spine.set_edgecolor("#334466")
@@ -2216,8 +2307,9 @@ class App(ctk.CTk):
         canvas.draw()
         canvas.get_tk_widget().pack(fill="both", expand=True, padx=6, pady=6)
 
-        self.lbl_lib_status.configure(
-            text=f"LAB Map — {N} tiles, PC1+PC2 = {var1+var2:.0%} variance")
+        self._say(self.lbl_lib_status,
+                  "LAB Map — {n} tiles, PC1+PC2 = {var} variance",
+                  n=N, var=f"{var1 + var2:.0%}")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ from PIL import Image
 torch = pytest.importorskip("torch")
 
 import src.tools.build_photo_packs as bp
+from src.photo_packs import crop_box
 
 
 def _points(n, seed):
@@ -86,7 +87,7 @@ def test_crop_cell_marks_the_same_place_at_every_photo_size(tmp_path):
     assert red and len(cells) == len(features)
     for size in ((320, 240), (640, 480)):
         for cell in red:
-            left, top, right, bottom = bp.crop_box(cell, *size)
+            left, top, right, bottom = crop_box(cell, *size)
             assert right - left == bottom - top == size[1] // 2
             part = np.asarray(img.resize(size, Image.NEAREST).crop((left, top, right, bottom)))
             assert (part == (220, 20, 20)).all()

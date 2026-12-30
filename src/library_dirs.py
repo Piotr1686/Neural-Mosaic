@@ -11,11 +11,14 @@ in heavy deps (skimage, torch).
 """
 from pathlib import Path
 
+PACK_DIR = Path("data/library_packs/tiles")   # ready-made packs (photo_packs.py)
+
 LIBRARY_DIRS = [
     Path("data/library_starter/tiles"),
     Path("data/library_public/tiles"),
     Path("data/library_public_2/tiles"),
     Path("data/library_extended/tiles"),
+    PACK_DIR,
     Path("data/library_private/tiles"),
     Path("data/tiles"),  # legacy downloader.py / get_* target (config.DATA_DIR)
 ]

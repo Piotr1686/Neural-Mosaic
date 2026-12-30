@@ -127,7 +127,7 @@ def _add_smart_args(p: argparse.ArgumentParser) -> None:
     )
     sg.add_argument(
         "--blend", type=float, default=0.0, metavar="FLOAT",
-        help="Blend original image over mosaic, 0.0-0.3  (default: 0.0)",
+        help="Blend original image over mosaic, 0.0-0.4  (default: 0.0)",
     )
     sg.add_argument(
         "--tint", type=float, default=0.0, metavar="FLOAT",
@@ -258,8 +258,8 @@ def _validate_engine_args(args: argparse.Namespace, parser: argparse.ArgumentPar
         )
     args.index = index_path
 
-    if not (0.0 <= args.blend <= 0.3):
-        parser.error("--blend must be in range [0.0, 0.3]")
+    if not (0.0 <= args.blend <= 0.4):
+        parser.error("--blend must be in range [0.0, 0.4]")
     if not (0.0 <= args.tint <= 0.4):
         parser.error("--tint must be in range [0.0, 0.4]")
     if args.engine == "smart" and args.grout_layout is not None:

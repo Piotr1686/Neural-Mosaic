@@ -16,7 +16,7 @@ index-fonts:
 	python -m src.indexer_typo
 
 download:
-	python -m src.fast_downloader
+	python -m src.photo_packs 5000
 
 optimize:
 	python -m src.optimizer
@@ -31,4 +31,4 @@ format:
 	black src/ && ruff check --fix src/
 
 clean:
-	rm -rf __pycache__ data/*.pkl .pytest_cache
+	rm -rf __pycache__ .pytest_cache

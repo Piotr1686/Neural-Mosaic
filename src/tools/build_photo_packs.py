@@ -22,8 +22,10 @@ and COCO's annotation archives in DATA_DIR. Uses CUDA when available.
 Usage:  python -m src.tools.build_photo_packs DATA_DIR [INDEX.pkl]
 Output: DATA_DIR/pack_all.csv   every licence that allows derivatives
         DATA_DIR/pack_free.csv  only licences that also allow commercial use
+        assets/packs/*.csv.gz   the same, up to the biggest pack the program offers
 """
 import csv
+import gzip
 import json
 import os
 import re
@@ -41,6 +43,7 @@ from PIL import Image
 from skimage.color import rgb2lab
 
 from src.engine_smart import SmartEngine
+from src.photo_packs import LIST_DIR, PACK_SIZES
 
 SIZES = (5000, 20000, 40000)
 # COCO licence id -> short name. 3 and 6 are NoDerivs: a mosaic crops and tints.
@@ -178,17 +181,6 @@ def pick(centres, X):
     return chosen
 
 
-def crop_box(crop, width, height) -> tuple:
-    """Pixel box of a `crop` cell ("left top side") in a photo of any size.
-
-    Left and top are fractions of the width and height, side of the shorter one.
-    """
-    left, top, side = map(float, crop.split())
-    side = max(1, round(side * min(width, height)))
-    left, top = min(round(left * width), width - side), min(round(top * height), height - side)
-    return left, top, left + side, top + side
-
-
 def crop_candidates(path):
     """Colourful half-size squares of a photo: ``(crop cells, features)``."""
     with Image.open(path) as im:
@@ -236,6 +228,18 @@ def pick_crops(D, X, sizes, C, owner):
     return chosen
 
 
+def ship(source: Path, target: Path, largest: int = max(PACK_SIZES)) -> int:
+    """Copy the rows of the packs the program offers. Returns their number."""
+    with open(source, encoding="utf-8", newline="") as fh:
+        head, *rows = csv.reader(fh)
+    rows = [r for r in rows if int(r[0]) <= largest]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # No time stamp inside: the same list gives the same file.
+    with open(target, "wb") as raw, gzip.GzipFile("", "wb", mtime=0, fileobj=raw) as gz:
+        gz.write("".join(",".join(r) + "\n" for r in [head, *rows]).encode("utf-8"))
+    return len(rows)
+
+
 def main():
     data_dir, t0 = Path(sys.argv[1]), time.time()
     records = coco_records(data_dir)
@@ -280,6 +284,7 @@ def main():
                 r = rows[pool[chosen[owner[c]][0]]]
                 out.writerow([size, r["split"], r["id"], LICENCES[r["licence"]], r["page"],
                               cells[c]])
+        ship(data_dir / f"pack_{name}.csv", LIST_DIR / f"photos_{name}.csv.gz")
         print(f"pack_{name}: {len(chosen)} photos of a pool of {len(pool)}, "
               f"{len(crops)} crops of {len(cells)} candidates "
               f"at {time.time() - t0:.0f}s")

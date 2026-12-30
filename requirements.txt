@@ -15,7 +15,7 @@ matplotlib==3.10.9          # LAB Coverage Map plot embedded in the GUI
 # --- Imaging / mosaic core ---
 pillow==11.1.0
 numpy==2.0.1
-scipy==1.15.3               # cKDTree tile matching
+scipy==1.15.3               # cKDTree neighbour search, Voronoi tilings
 scikit-image==0.25.2
 scikit-learn==1.7.2
 imagehash==4.3.1            # near-duplicate tile filtering
