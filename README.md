@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon/logo.png" width="140" alt="Neural-Mosaic logo: a spectre tile built of small coloured spectres" />
+</p>
+
 # Neural-Mosaic
 
 **English** · [Polski](README.pl.md)

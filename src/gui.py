@@ -29,6 +29,7 @@ from PIL import Image
 from sklearn.decomposition import PCA
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from .app_icon import LOGO_FILE, NEON_FILE, load_art, set_app_id, set_window_icon
 from .engine_smart import SmartEngine, shape_names
 from .engine_typo import TypoEngine
 from .render_control import RenderCancelled
@@ -181,6 +182,10 @@ class App(ctk.CTk):
 
         self.title("Neural-Mosaic 5.7 (Solid Geometry)")
         self.geometry("1250x900")
+        set_window_icon(self)
+        neon = load_art(NEON_FILE)      # shown while a preview is empty
+        self._neon_img = neon and ctk.CTkImage(
+            light_image=neon, dark_image=neon, size=(200, 200))
 
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -277,6 +282,7 @@ class App(ctk.CTk):
             return
         win = self._appearance_win = ctk.CTkToplevel(self)
         win.title("Appearance")
+        set_window_icon(win)
         win.resizable(False, False)
         win.transient(self)
         ctk.CTkLabel(win, text="Background theme",
@@ -341,7 +347,11 @@ class App(ctk.CTk):
         self.sidebar = ctk.CTkFrame(self, width=250, corner_radius=0)
         self.sidebar.grid(row=0, column=0, sticky="nsew")
 
-        self.logo = ctk.CTkLabel(self.sidebar, text="NEURAL\nMOSAIC", font=ctk.CTkFont(size=22, weight="bold"))
+        art = load_art(LOGO_FILE)
+        self.logo = ctk.CTkLabel(
+            self.sidebar, text="NEURAL\nMOSAIC", compound="top",
+            image=art and ctk.CTkImage(light_image=art, dark_image=art, size=(96, 96)),
+            font=ctk.CTkFont(size=22, weight="bold"))
         self.logo.grid(row=0, column=0, padx=20, pady=(20, 10))
 
         # --- INDEXING SECTION ---
@@ -713,6 +723,7 @@ class App(ctk.CTk):
         self.lbl_preview_p = ctk.CTkLabel(
             prev_frame,
             text="Select image and load index\nto enable preview",
+            image=self._neon_img, compound="top",
             text_color="#a8adb5",
             font=ctk.CTkFont(size=14),
         )
@@ -883,6 +894,7 @@ class App(ctk.CTk):
         self.lbl_preview_t = ctk.CTkLabel(
             prev_frame,
             text=self._TYPO_PLACEHOLDER,
+            image=self._neon_img, compound="top",
             text_color="#a8adb5",
             font=ctk.CTkFont(size=14),
         )
@@ -1185,10 +1197,10 @@ class App(ctk.CTk):
             self._preview_img_ref_t = ctk_img
         label.configure(image=ctk_img, text="")
 
-    @staticmethod
-    def _show_placeholder(label, text):
-        """Shrink the empty preview to its text, so the background shows."""
-        label.configure(image="", text=text)
+    def _show_placeholder(self, label, text):
+        """Shrink the empty preview to the neon tile and its text, so the
+        background shows."""
+        label.configure(image=self._neon_img or "", text=text)
         label.grid_configure(sticky="")
 
     def _avail_for(self, label):
@@ -2149,6 +2161,7 @@ class App(ctk.CTk):
         win = ctk.CTkToplevel(self)
         win.title(f"LAB Coverage Map — {N} tiles indexed")
         win.geometry("960x500")
+        set_window_icon(win)
         win.grab_set()
 
         bg = "#1a1a2e"
@@ -2208,5 +2221,6 @@ class App(ctk.CTk):
 
 
 if __name__ == "__main__":
+    set_app_id()
     app = App()
     app.mainloop()

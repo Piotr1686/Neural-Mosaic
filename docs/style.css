@@ -56,6 +56,14 @@ a:hover { text-decoration: underline; }
   font-size: 0.95rem;
 }
 
+.topbar .brand img {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
 .topbar nav {
   margin-left: auto;
   display: flex;

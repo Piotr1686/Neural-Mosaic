@@ -17,6 +17,7 @@
 
 ## Co zrobiono
 
+- ✓ (sesja 2, 2026-12-30) Ikona programu i znak spectre: okno, panel boczny, strona, README; neon w pustym podglądzie (S6c w `PLAN_POPRAWKI.md`). Pełny zestaw testów: 938 przeszło.
 - ✓ Próba dodatku „kolory”: 855 miniatur CC0/PDM z Openverse. Całe zdjęcia prawie nic nie dają (papuga 9,29 → 9,11), wycinki ze zdjęć pakietu dużo (→ 7,85).
 - ✓ Indeks liczony ze środkowego wycinka, przebudowany i podmieniony; biblioteka publiczna, papuga 7,59 → 7,32, krajobraz 7,46 → 7,24 (`52cf902`).
 - ✓ Wycinki w listach pakietów, 1 na 10 zdjęć, kolumna `crop` (`52cf902`); pakiet 20 tys. z wycinkami: papuga 7,66, krajobraz 7,54.

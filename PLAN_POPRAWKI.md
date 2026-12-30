@@ -127,6 +127,15 @@ od nowa. Wszystkie trzy w jednym commicie = jedna regeneracja goldenów.
 - Zaktualizować README, jeśli podaje promień anty-powtórzeń (sekcja o regułach powtórzeń).
 - **P4, P5** (odpryski na brzegu, podobne sunflower_*): bez decyzji usera nie ruszać.
 
+## S6c - ikona okna: kafel spectre (`src/app_icon.py`, `src/gui.py`)
+**Zrobione 2026-12-30** (zlecone przez usera, wybór: nr 2 "mosaic").
+- Pliki w użyciu rysuje `python -m src.tools.gen_app_icon` (`assets/icon/`, `docs/favicon.ico`,
+  `docs/img/logo.png`); `--proposals` odtwarza 5 propozycji w `assets/proposals/`.
+- `app.ico` ma osobne rysunki dla 16-20 i 24-40 px: zmniejszona duża ikona zlewa się w gradient.
+- customtkinter po 200 ms wstawia w podoknach własną ikonę, więc `set_window_icon` ustawia
+  naszą ponownie po 300 ms. Nowe `CTkToplevel` = dopisać wywołanie.
+- Znak jest też w panelu bocznym, na stronie i w README; neon w pustym podglądzie.
+
 ## S7 - galeria i teksty
 - User wybiera 6-8 mozaik i renderuje je ponownie PO S2. `docs/tiles` = 218 MB, limit Pages 1 GB.
 - Potwierdzić zgodę osób widocznych na zdjęciach. Nazwy plików bywają niezgodne z kształtem.

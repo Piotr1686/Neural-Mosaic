@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon/logo.png" width="140" alt="Logo Neural-Mosaic: kafel spectre złożony z małych kolorowych spectre" />
+</p>
+
 # Neural-Mosaic
 
 [English](README.md) · **Polski**
