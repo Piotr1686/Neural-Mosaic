@@ -892,7 +892,7 @@ class App(ctk.CTk):
 
         ctk.CTkLabel(frame, text="Style Mode").pack(pady=(10, 0))
         self.combo_mode = ctk.CTkComboBox(
-            frame,
+            frame, width=180,
             values=["black_on_white", "white_on_black"],
             command=self._on_typo_mode_changed,
         )
