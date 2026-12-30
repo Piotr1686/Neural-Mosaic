@@ -149,10 +149,10 @@ def main():
         img.save(OUT / name, quality=quality, optimize=True, progressive=True)
         print("OK", name, img.size)
 
-    spectre = args.mosaics / "spectre_16K.jpg"
+    spectre = args.mosaics / "spectre_kaligrafia_16K.jpg"
     if "hero" in parts:
         img = Image.open(spectre)
-        save(loupe(img, 1600, 900, (.46, .53), 620, 480, (.80, .67)), "hero.jpg")
+        save(loupe(img, 1600, 900, (.215, .815), 500, 480, (.80, .67)), "hero.jpg")
         full = _fit(img, 640, 360)
         save(full, "spectre_far.jpg")
         for name, px, x, y in (("spectre_near.jpg", 3800, .40, .42),
