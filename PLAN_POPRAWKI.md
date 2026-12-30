@@ -15,7 +15,7 @@ Sprinty po kolei, bo S2 unieważnia goldeny, a S4 i S7 zależą od S2/S3.
 | S5 | Grupy w penrose: 3 | Opus | [x] |
 | S6 | Audyt 49 kształtów + raport: 13 | Opus | [x] |
 | S6b | P1-P3 z audytu | Opus | [x] |
-| S7 | Galeria: 12, opis k-d tree, teksty postów | Sonnet | [ ] |
+| S7 | Galeria: 12, opis k-d tree, teksty postów | Sonnet | [x] README i strona (2026-12-30); zostały posty i `docs/tiles` |
 
 ## S0 - goldeny
 `tests/test_golden_shapes.py` nie obejmuje: `brick_wall`, `hexagon`, `rectangle_3x1`,
@@ -160,12 +160,11 @@ Zaakceptowane przez usera 2026-12-30. Po S7, przed postami i backlinkami.
   mozaikę i odinstalować program.
 
 ## Czeka na usera
-- Wybór mozaik do galerii - do S7.
 - **Przypomnieć po S7:** Google Search Console (tag HTML). Backlinki i posty dopiero po S8.
 
-## README jako wizytówka (propozycja 2026-12-30, czeka na wybór usera)
+## README jako wizytówka (zaakceptowane i wdrożone 2026-12-30, punkty 1-6)
 
-Niezgodności z kodem usunięte. Do decyzji:
+Wersje EN, PL, DE, ES mają ten sam układ i obrazy bez napisów; zmiany wprowadzać we wszystkich czterech.
 1. Góra strony: jedno zdanie prostym językiem, jedno duże zdjęcie „z daleka / z bliska”, trzy przyciski (galeria, pobierz, szybki start), 4 znaczki zamiast 8.
 2. Sekcja „Co możesz z tym zrobić” zaraz pod zdjęciem (prezent, plakat z liter, grafika na stronę), bez żargonu.
 3. „Jak to działa w 30 sekund”: trzy obrazki.

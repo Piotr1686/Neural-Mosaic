@@ -24,21 +24,23 @@
 
 **Symbol Mosaic** → [typo](memory/typo.md)
 - Łacinka odfiltrowana z grup egzotycznych (wyjątek: `Yarndings*`). Fonty są na dysku, nic nie pobierać; po zmianie `python -m src.indexer_typo`.
+- [2026-12-30] `norm_density` = jak JASNY jest znak (0 = pełny blok). Do tej daty oba tryby dawały negatyw; pilnuje `test_dark_stays_dark`.
 
 **Kształty** → [ksztalty](memory/ksztalty.md), [ksztalty-testy](memory/ksztalty-testy.md)
 - Kształt zasługuje na miejsce, jeśli różni się w MOZAICE, nie na diagramie.
 - Przed zmianą geometrii: `grep` nazwy w `engine_smart.py`, bo mogą istnieć osobne kopie ścieżki. Golden bez zmian może znaczyć, że zmieniono nieużywany kod.
-- Po zmianie rejestru: `python -m src.tools.regen_goldens --check`, liczniki w README EN/PL i `docs/index.html`.
+- Po zmianie rejestru: `python -m src.tools.regen_goldens --check`, liczniki w 4 README, `assets/readme/shapes.png` i `docs/index.html`.
 - Stałe ze schematu wyprowadzać z warunku, nie przepisywać: schemat ≠ silnik.
 
-**Strona** → [seo](memory/seo.md)
+**Strona i README** → [seo](memory/seo.md)
+- [2026-12-30] README w 4 językach (EN, PL, DE, ES): ten sam układ, obrazy bez napisów z `src/tools/make_readme_images.py`, tylko ze zdjęć publicznych i bez EXIF; szczegóły w `docs/GUIDE*.md` i `docs/ENGINEERING*.md`.
 - [2026-12-30] Spectre jest znakiem programu (user): jedna sekcja „Why the spectre?” w README, bez przesady. Nasz kafel ma proste krawędzie: aperiodyczny bez odbić, więc nie pisać „strictly chiral”, „never repeats” ani „from scratch” (port kodu Kaplana).
 - `docs/` jest publiczne (GitHub Pages): nie trzymać tam notatek. `docs/robots.txt` jest ignorowany.
 
 ## Aktywne TODO (długoterminowe)
 - [2026-12-30] **Pakiety zdjęć WDROŻONE**: 5 i 20 tys. z COCO (`src/photo_packs.py`, listy w `assets/packs/`, cel `data/library_packs/`), domyślnie z licencjami niekomercyjnymi i ostrzeżeniem, przełącznik „tylko wolne”; każde pobieranie przez `new_session()` z `src/net.py`; dobór k-means, nie farthest-point → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - [2026-12-30] **Języki GUI**: angielskie teksty w kodzie są kluczami, tłumaczenia w `assets/lang/<kod>.json` (`src/i18n.py`). Zmienny tekst wyświetlać przez `self._say(etykieta, tekst, pole=...)`, wartości z menu czytać przez `to_english(...)`; kompletność pilnuje `tests/test_i18n.py`. Nie używać `CTkTabview.set()` tuż po zmianie nazw: po 100 ms chowa inne zakładki.
-- [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S7, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Zostało S7 i S8 (instalator dla Windows 11, po pakietach zdjęć). Po S7 przypomnieć userowi o Google Search Console; backlinki po S8 (`PLAN_SEO.md`).
+- [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S7, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Zostały posty z S7 i S8 (instalator dla Windows 11, po pakietach zdjęć). Po S7 przypomnieć userowi o Google Search Console; backlinki po S8 (`PLAN_SEO.md`).
 - Odłożone „na później, w razie czego”: gładkie zdjęcia nieba i ponowna kalibracja `freq_tolerance_de` → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - Niezatwierdzone: ② kształt widoczny tylko przy 100%, ③ ziarno różne między kształtami, ④ `sierpinski` z komórką 16× mediany → [ksztalty-analiza-8k](memory/ksztalty-analiza-8k.md)
 - `feature/semantic-clip`: branch jest, implementacji brak → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
@@ -68,5 +70,5 @@ Przeczytaj plik, zanim zmienisz coś z jego obszaru.
 ## Słownik projektu
 - **kite** — pojedynczy latawiec (1/6 spłaszczonego heksagonu): [środek, środek_kraw(k-1), wierzchołek(k), środek_kraw(k)]
 - **kites** (tryb) — deltoidalne kafelkowanie per-tile: 6 latawców/heksagon, każdy osobnym sektorem (zastąpiło stary `kite`/hat)
-- **density** — średnia jasność glifu typograficznego (0=biały, 1=czarny)
+- **density** — średnia jasność glifu typograficznego (0=pełny blok, 1=kropka; małe = ciemne)
 - **freq_penalty** — kara za ponowne użycie tego samego kafelka (domyślnie 30.0)

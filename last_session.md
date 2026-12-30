@@ -8,10 +8,13 @@
 
 ## ▸ NASTĘPNY KROK (zacznij tutaj)
 
-**Nowy układ README** (propozycja w `PLAN_POPRAWKI.md`, sekcja „README jako wizytówka”): user wybiera zmiany, potem S7 (galeria z jednego zdjęcia) i S8 (instalator).
+**S8: instalator dla Windows 11** (`PLAN_POPRAWKI.md`, sekcja S8). Potem w README ×4 przycisk „Pobierz dla Windows” obok trzech obecnych. Przypomnieć userowi o Google Search Console (S7 zamknięte poza `docs/tiles`).
 
 ## Co zrobiono
 
+- ✓ (sesja 2) README od nowa w 4 językach (EN, PL, DE, ES), galeria z jednego zdjęcia (papuga), plansza 49 kształtów, nowe nagranie GUI; szczegóły przeniesione do `docs/GUIDE*.md` i `docs/ENGINEERING*.md`. Obrazy: `src/tools/make_readme_images.py`, mozaiki w `output/galeria/` (poza gitem).
+- ✓ (sesja 2) Program po niemiecku i hiszpańsku. Tłumaczeń nie czytał nikt, dla kogo to język ojczysty.
+- ✓ (sesja 2) Symbol Mosaic wychodził jako NEGATYW w obu trybach: naprawione, test `test_dark_stays_dark`. Pełny zestaw testów: 970 przeszło.
 - ✓ (sesja 2) Pakiety zdjęć 5 i 20 tys. w GUI i CLI (`src/photo_packs.py`), indeks po pobraniu; indekser naprawdę pomija `excluded.txt`.
 - ✓ (sesja 2) Program po polsku (`src/i18n.py`, `assets/lang/pl.json`), wybór w „Wygląd i język”, przełączanie bez restartu.
 - ✓ (sesja 2) README EN/PL, ARCHITECTURE, `.env.example`, LICENSES zgodne z kodem; CLI `--blend` do 0.4 jak w GUI; `make clean` nie kasuje już indeksów.
@@ -30,15 +33,16 @@ Pomiary i pułapki: `memory/biblioteka-zdjec.md`.
 
 ## Co zostało
 
-- [2026-12-30] **Inne języki programu**: propozycja niemiecki i hiszpański przed S8; decyzja usera. Nowy język = jeden plik `assets/lang/<kod>.json`.
-- [2026-12-30] GitHub: opis repo wspomina „cKDTree matching” (nieprawda), ostatnie wydanie to v5.0.0; poprawić przy S8.
+- [2026-12-30] `docs/tiles` (galeria na żywo) nadal pokazuje starsze mozaiki, część z ludźmi; podmiana to decyzja usera (rozmiar repo, zgody).
+- [2026-12-30] `assets/examples/` (ok. 34 MB) nie jest już używane przez README; wzory znaków są tam negatywami. Usunięcie: decyzja usera.
+- [2026-12-30] GitHub: ostatnie wydanie to v5.0.0; nowe przy S8.
 - [2026-12-30] LoremFlickr odpowiada 401 (także bez problemu z certyfikatem), więc ta część `src/downloader.py` nie działa; naprawić albo usunąć źródło.
 - [2026-12-30] Niewidoczny rząd kafli nad kadrem w siatce `rectangle_3x1` (`_do_render`, brak sprawdzenia `safe[3]<=safe[1]`); sprawdzić inne siatki i wpływ na goldeny.
 - [2026-12-30] Fiolet i róż nadal słabe także z wycinkami; do rozważenia wycinki z Openverse (1041 gotowych, `output/braki_kolorow/wycinki_A/`): papuga 7,85 → 7,64.
 - [2026-12-29] Do rozważenia: wybór jednej z 3 pozycji wycinka (środek i krańce) wg koloru i motywu.
 - [2026-12-29] `src/downloader.py`: do 60 zapytań naraz; LoremFlickr ma różne licencje CC i według opisu serwisu nanosi napisy na zdjęcia.
 - [2026-12-29] Prywatny adres usunięty z plików, ale zostaje w historii gita; wyczyszczenie = przepisanie historii i wymuszony push (decyzja usera).
-- [2026-12-28] **S7**, Sonnet (`/model sonnet`): galeria (user wybiera 6-8 mozaik i renderuje na nowym silniku), opis k-d tree, teksty postów; odświeżyć `typo_matrix_groups.jpg` i `typo_glyph_detail.jpg` (powstały z łacinką), nieaktualne `assets/examples/*.jpg` i `docs/tiles/`. Gotowe, gdy: galeria pokazuje 6-8 mozaik wybranych przez usera z nowego silnika, a wymienione pliki są odświeżone.
+- [2026-12-30] S7: zostały teksty postów (`PLAN_SEO.md`) i `docs/tiles/`.
 - [2026-12-28] Po S7 przypomnieć: tag Google Search Console; backlinki dopiero po S8 (`PLAN_SEO.md`).
 - [2026-12-30] **S8: instalator dla Windows 11** w GitHub Releases, po pakietach zdjęć i S7, przed postami. Szczegóły w `PLAN_POPRAWKI.md`.
 - [2026-12-29] P4 (odpryski na brzegu kadru w voronoi/pebbles/phyllotaxis/sunflower): niesprawdzone.

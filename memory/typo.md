@@ -23,3 +23,5 @@
 - 105+ plików .ttf, w tym IBM Plex Mono (14 wariantów), JetBrains Mono (variable), Inconsolata (variable)
 - Wszystkie na dysku — nie pobieraj nic
 - Indeks fontów trzeba przebudować po zmianach: `python -m src.indexer_typo`
+
+[2026-12-30] **Negatyw naprawiony** (`_do_render`): `density` z indeksera to średnia jasność czarnego znaku na bieli, więc 0 = pełny blok, 1 = kropka. Silnik traktował ją jak ilość tuszu i w obu trybach odwracał obraz. Teraz `black_on_white`: jasność^1.1, `white_on_black`: 1 - jasność^0.8. Indeksu nie trzeba przebudowywać.
