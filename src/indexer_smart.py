@@ -10,21 +10,66 @@ the four border strips of the 5×5 grid (top row, right column, bottom row,
 left column), each scaled by EDGE_WEIGHT to give them meaningful influence
 during edge-aware matching.
 
+The grid is laid over the CENTRE SQUARE of the image, not the whole frame:
+the engine pastes a centre crop (SmartEngine._smart_crop), so the edges of a
+wide photo never reach a square tile and must not take part in matching.
+
 The resulting feature matrix and file paths are persisted to a pickle file
 so SmartEngine can load them instantly at runtime.
 """
 import os
 import pickle
-import numpy as np
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import numpy as np
+import skimage.color
 from PIL import Image
 from tqdm import tqdm
-import skimage.color
 
 from src.library_dirs import LIBRARY_DIRS  # single source of truth (re-exported)
 
 # Must match EDGE_WEIGHT in engine_smart.py.
 EDGE_WEIGHT = 2.0
+
+SCHEMA_VERSION = "5x5_edge_crop"
+VALID_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+BATCH = 2048                      # images per LAB conversion and progress step
+WORKERS = min(8, os.cpu_count() or 1)
+
+
+def square_box(width: int, height: int) -> tuple:
+    """Centre square of an image: what SmartEngine._smart_crop keeps for a square tile."""
+    side = min(width, height)
+    left, top = (width - side) // 2, (height - side) // 2
+    return left, top, left + side, top + side
+
+
+def colour_grid(path) -> np.ndarray:
+    """Mean RGB of the 5×5 fields of the image's centre square, as uint8 (5, 5, 3)."""
+    with Image.open(path) as img:
+        img = img.convert("RGB")
+        return np.asarray(img.resize((5, 5), Image.Resampling.BOX,
+                                     box=square_box(*img.size)))
+
+
+def grid_features(grids: np.ndarray) -> np.ndarray:
+    """(N, 5, 5, 3) uint8 RGB grids -> (N, 79) float32 features.
+
+    Scaling must match SmartEngine._compute_sector_feature exactly.
+    """
+    lab = skimage.color.rgb2lab(np.asarray(grids) / 255.0)
+    light = lab[..., 0] / 100.0                     # L: 0..100  → 0..1
+    # Mean L of the 4 border strips, scaled so they contribute ~15% of the
+    # Euclidean distance.
+    edges = np.stack([light[:, 0, :].mean(axis=1),       # top row
+                      light[:, :, 4].mean(axis=1),       # right column
+                      light[:, 4, :].mean(axis=1),       # bottom row
+                      light[:, :, 0].mean(axis=1)],      # left column
+                     axis=1).astype(np.float32) * EDGE_WEIGHT
+    lab[..., 0] = light
+    lab[..., 1:] = (lab[..., 1:] + 128) / 255.0     # a, b: -128..127 → 0..1
+    return np.concatenate([lab.reshape(len(lab), 75).astype(np.float32), edges], axis=1)
 
 
 class SmartIndexer:
@@ -48,7 +93,6 @@ class SmartIndexer:
         """Scan the library, extract features, and write the index to disk."""
         print("--- SMART INDEXER ---")
 
-        valid_extensions = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
         image_paths = []
 
         if self.library_path:
@@ -63,7 +107,7 @@ class SmartIndexer:
             before = len(image_paths)
             for root, _dirs, files in os.walk(lib_dir):
                 for file in files:
-                    if os.path.splitext(file)[1].lower() in valid_extensions:
+                    if os.path.splitext(file)[1].lower() in VALID_EXTENSIONS:
                         image_paths.append(os.path.join(root, file))
             print(f"  {lib_dir}: {len(image_paths) - before} images")
 
@@ -73,52 +117,41 @@ class SmartIndexer:
 
         print(f"Found {len(image_paths)} images. Extracting features...")
 
+        def load(path):
+            try:
+                return colour_grid(path)
+            except Exception as e:
+                print(f"Error processing {path}: {e}")
+                return None
+
         features = []
         valid_paths = []
 
-        for path in tqdm(image_paths):
-            try:
-                with Image.open(path) as img:
-                    img = img.convert("RGB")
-
-                    # Downscale to 5×5 pixels: 25 pixels × 3 channels = 75 numbers.
-                    matrix = img.resize((5, 5), Image.Resampling.BOX)
-                    arr = np.array(matrix) / 255.0
-
-                    # Convert RGB → CIELAB for perceptually uniform colour matching.
-                    lab_5x5 = skimage.color.rgb2lab(arr)  # shape (5, 5, 3)
-                    lab = lab_5x5.flatten()
-
-                    # Normalise to [0, 1] — must match engine_smart.py exactly.
-                    lab[0::3] /= 100.0                     # L: 0..100  → 0..1
-                    lab[1::3] = (lab[1::3] + 128) / 255.0  # a: -128..127 → 0..1
-                    lab[2::3] = (lab[2::3] + 128) / 255.0  # b: -128..127 → 0..1
-
-                    # Edge features: mean L of the 4 border strips in the 5×5 grid,
-                    # scaled by EDGE_WEIGHT so they contribute ~15% of Euclidean distance.
-                    edge_feats = np.array([
-                        lab_5x5[0, :, 0].mean() / 100.0,   # top row
-                        lab_5x5[:, 4, 0].mean() / 100.0,   # right column
-                        lab_5x5[4, :, 0].mean() / 100.0,   # bottom row
-                        lab_5x5[:, 0, 0].mean() / 100.0,   # left column
-                    ], dtype=np.float32) * EDGE_WEIGHT
-
-                    vec = np.concatenate([lab.astype(np.float32), edge_feats])
-                    features.append(vec)
-                    valid_paths.append(path)
-
-            except Exception as e:
-                print(f"Error processing {path}: {e}")
+        # Decoding releases the GIL, so threads help; map() keeps the order.
+        with ThreadPoolExecutor(WORKERS) as pool, tqdm(total=len(image_paths)) as bar:
+            for start in range(0, len(image_paths), BATCH):
+                batch = image_paths[start:start + BATCH]
+                loaded = [(p, g) for p, g in zip(batch, pool.map(load, batch))
+                          if g is not None]
+                if loaded:
+                    valid_paths.extend(p for p, _ in loaded)
+                    features.append(grid_features(np.stack([g for _, g in loaded])))
+                bar.update(len(batch))
 
         if features:
             data = {
                 "paths": valid_paths,
-                "features": np.array(features),
-                "schema_version": "5x5_edge",
+                "features": np.concatenate(features),
+                "schema_version": SCHEMA_VERSION,
                 "feature_dim": 79,
             }
-            with open(self.index_path, "wb") as f:
+            # Swap in only a complete file: an interrupted write must not cost
+            # the user the index that worked.
+            target = Path(self.index_path)
+            partial = target.with_name(target.name + ".part")
+            with open(partial, "wb") as f:
                 pickle.dump(data, f)
+            partial.replace(target)
 
             print(f"Successfully indexed {len(valid_paths)} images.")
             print(f"Index saved to: {self.index_path}")

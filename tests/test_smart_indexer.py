@@ -11,77 +11,61 @@ skimage = pytest.importorskip("skimage.color", reason="scikit-image not installe
 
 
 # ---------------------------------------------------------------------------
-# Helper: reproduces SmartIndexer's per-image feature extraction
+# Unit tests — the grid comes from the part of the photo that gets pasted
 # ---------------------------------------------------------------------------
 
-def _compute_lab_feature(img: Image.Image) -> np.ndarray:
-    """Mirror of the extraction logic in SmartIndexer.run()."""
-    import skimage.color as sc
-    matrix = img.resize((3, 3), Image.Resampling.BOX)
-    arr = np.array(matrix) / 255.0
-    lab = sc.rgb2lab(arr).flatten()
-    lab[0::3] /= 100.0
-    lab[1::3] = (lab[1::3] + 128) / 255.0
-    lab[2::3] = (lab[2::3] + 128) / 255.0
-    return lab.astype(np.float32)
+def _features(img: Image.Image, tmp_path: Path) -> np.ndarray:
+    from src.indexer_smart import colour_grid, grid_features
+
+    path = tmp_path / "tile.png"
+    img.save(path)
+    return grid_features(colour_grid(path)[None])[0]
 
 
-# ---------------------------------------------------------------------------
-# Unit tests — LAB feature extraction
-# ---------------------------------------------------------------------------
+def _photo(width, height, seed=0):
+    rng = np.random.default_rng(seed)
+    small = rng.integers(0, 255, (6, 9, 3), np.uint8)
+    return Image.fromarray(small).resize((width, height), Image.Resampling.BICUBIC)
 
-class TestLabFeatureExtraction:
-    def test_shape_is_27(self):
-        img = Image.new("RGB", (100, 100), (128, 64, 200))
-        feat = _compute_lab_feature(img)
-        assert feat.shape == (27,), "3×3 grid × 3 LAB channels must equal 27"
 
-    def test_dtype_is_float32(self):
-        img = Image.new("RGB", (100, 100), (0, 128, 255))
-        feat = _compute_lab_feature(img)
-        assert feat.dtype == np.float32
+@pytest.fixture
+def engine():
+    from src.engine_smart import SmartEngine
 
-    def test_values_in_0_1_range(self):
-        for color in [(255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 0, 0), (255, 255, 255)]:
-            img = Image.new("RGB", (100, 100), color)
-            feat = _compute_lab_feature(img)
-            assert feat.min() >= 0.0, f"Feature below 0 for color {color}"
-            assert feat.max() <= 1.0, f"Feature above 1 for color {color}"
+    return SmartEngine.__new__(SmartEngine)
 
-    def test_white_has_max_luminance(self):
-        img = Image.new("RGB", (100, 100), (255, 255, 255))
-        feat = _compute_lab_feature(img)
-        l_channels = feat[0::3]
-        assert np.allclose(l_channels, 1.0, atol=0.01), "White image L channel should be ~1.0"
 
-    def test_black_has_min_luminance(self):
-        img = Image.new("RGB", (100, 100), (0, 0, 0))
-        feat = _compute_lab_feature(img)
-        l_channels = feat[0::3]
-        assert np.allclose(l_channels, 0.0, atol=0.01), "Black image L channel should be ~0.0"
+@pytest.mark.parametrize("size", [(60, 60), (90, 60), (61, 100), (250, 187)])
+def test_features_equal_the_engine_features_of_the_centre_square(size, tmp_path, engine):
+    from src.indexer_smart import square_box
 
-    def test_uniform_image_produces_uniform_features(self):
-        """Solid-color image must have identical values for all 9 grid cells."""
-        img = Image.new("RGB", (100, 100), (100, 150, 200))
-        feat = _compute_lab_feature(img)
-        # Reshape to (9, 3) — each row is one grid cell's LAB
-        cells = feat.reshape(9, 3)
-        assert np.allclose(cells[0], cells, atol=1e-4), "All grid cells must be identical for solid color"
+    img = _photo(*size)
+    expected = engine._compute_sector_feature(img.crop(square_box(*size)), edge_aware=True)
+    assert np.array_equal(_features(img, tmp_path), expected)
 
-    def test_different_colors_produce_different_features(self):
-        red = _compute_lab_feature(Image.new("RGB", (100, 100), (255, 0, 0)))
-        blue = _compute_lab_feature(Image.new("RGB", (100, 100), (0, 0, 255)))
-        assert not np.allclose(red, blue), "Red and blue must produce different features"
 
-    def test_similar_colors_produce_similar_features(self):
-        dark_red = _compute_lab_feature(Image.new("RGB", (100, 100), (200, 0, 0)))
-        light_red = _compute_lab_feature(Image.new("RGB", (100, 100), (255, 50, 50)))
-        blue = _compute_lab_feature(Image.new("RGB", (100, 100), (0, 0, 255)))
-        dist_similar = np.linalg.norm(dark_red - light_red)
-        dist_different = np.linalg.norm(dark_red - blue)
-        assert dist_similar < dist_different, (
-            "Similar red shades must be closer together than red vs blue"
-        )
+@pytest.mark.parametrize("size", [(60, 60), (90, 60), (61, 100), (250, 187)])
+def test_centre_square_is_what_the_engine_pastes(size, engine):
+    from src.indexer_smart import square_box
+
+    img, side = _photo(*size), min(size)
+    pasted = engine._smart_crop(img, side, side)
+    assert np.array_equal(np.asarray(pasted), np.asarray(img.crop(square_box(*size))))
+
+
+def test_parts_that_never_reach_the_tile_do_not_count(tmp_path):
+    plain = Image.new("RGB", (100, 100), (200, 30, 30))
+    framed = Image.new("RGB", (180, 100), (20, 200, 60))
+    framed.paste(plain, (40, 0))
+    assert np.array_equal(_features(framed, tmp_path), _features(plain, tmp_path))
+
+
+def test_feature_layout_and_range(tmp_path):
+    white = _features(Image.new("RGB", (50, 50), (255, 255, 255)), tmp_path)
+    black = _features(Image.new("RGB", (50, 50), (0, 0, 0)), tmp_path)
+    assert white.shape == (79,) and white.dtype == np.float32
+    assert np.allclose(white[0:75:3], 1, atol=.01) and np.allclose(white[75:], 2, atol=.02)
+    assert np.allclose(black[0:75:3], 0, atol=.01) and np.allclose(black[75:], 0, atol=.02)
 
 
 # ---------------------------------------------------------------------------
@@ -121,6 +105,7 @@ class TestSmartIndexerRun:
 
             assert "paths" in data
             assert "features" in data
+            assert data["schema_version"] == "5x5_edge_crop"
 
     def test_index_shape_matches_image_count(self):
         from src.indexer_smart import SmartIndexer
@@ -155,3 +140,20 @@ class TestSmartIndexerRun:
             SmartIndexer(library_path=str(lib_dir), index_path=str(index_path)).run()
 
             assert not index_path.exists()
+
+    def test_unreadable_file_is_skipped_and_order_kept(self, tmp_path):
+        from src.indexer_smart import SmartIndexer
+
+        lib_dir = tmp_path / "tiles"
+        lib_dir.mkdir()
+        for i, level in enumerate((0, 120, 255)):
+            Image.new("RGB", (40, 30), (level,) * 3).save(lib_dir / f"{i}.png")
+        (lib_dir / "1b.png").write_bytes(b"not a picture")
+        index_path = tmp_path / "index.pkl"
+        SmartIndexer(library_path=str(lib_dir), index_path=str(index_path)).run()
+        with open(index_path, "rb") as f:
+            data = pickle.load(f)
+        light = {Path(p).stem: float(v[0]) for p, v in zip(data["paths"], data["features"])}
+        assert sorted(light) == ["0", "1", "2"]
+        assert light["0"] < light["1"] < light["2"]
+        assert not list(tmp_path.glob("*.part"))

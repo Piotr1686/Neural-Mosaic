@@ -311,7 +311,7 @@ Twórz literackie lub edukacyjne plakaty silnikiem Symbol Mosaic: portret autora
 
 ### Silnik Smart — dopasowanie kolorów
 
-Każdy kafelek to **79-wymiarowy wektor cech**: siatka 5×5 komórek opisanych średnimi wartościami LAB (L\*, a\*, b\*) (75 wymiarów) plus cztery cechy luminancji krawędzi. Ujmuje to dominujący kolor, przestrzenny gradient barw i lokalną strukturę krawędzi. Podczas renderu `cKDTree` znajduje najbliższe kafelki dla każdego sektora celu w milisekundach, nawet przy 400 000+ zaindeksowanych kafelkach. Indeks jest **zawsze** budowany w 79 wymiarach; flaga `--edge-aware` przełącza jedynie to, czy cztery cechy krawędzi są *używane* podczas dopasowania (wzajemnie wykluczająca się z odbiciem) — nie zmienia sposobu budowy indeksu.
+Każdy kafelek to **79-wymiarowy wektor cech**: siatka 5×5 komórek nałożona na środkowy kwadrat zdjęcia (tę część, którą pokazuje kwadratowy kafelek), opisanych średnimi wartościami LAB (L\*, a\*, b\*) (75 wymiarów) plus cztery cechy luminancji krawędzi. Ujmuje to dominujący kolor, przestrzenny gradient barw i lokalną strukturę krawędzi. Podczas renderu `cKDTree` znajduje najbliższe kafelki dla każdego sektora celu w milisekundach, nawet przy 400 000+ zaindeksowanych kafelkach. Indeks jest **zawsze** budowany w 79 wymiarach; flaga `--edge-aware` przełącza jedynie to, czy cztery cechy krawędzi są *używane* podczas dopasowania (wzajemnie wykluczająca się z odbiciem) — nie zmienia sposobu budowy indeksu.
 
 ### Silnik Typo — dopasowanie jasności
 

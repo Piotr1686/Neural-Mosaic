@@ -62,3 +62,37 @@ def test_records_keep_the_two_splits_apart(tmp_path):
 def test_no_derivatives_licences_are_never_offered():
     assert not {3, 6} & set(bp.LICENCES)
     assert set(bp.FREE) <= set(bp.LICENCES)
+
+
+def test_crops_are_nested_limited_per_photo_and_from_photos_of_the_pack():
+    sizes = [100] * 100 + [300] * 200
+    owner = np.repeat(np.arange(300), 4)
+    D = _points(3000, 5)
+    chosen = bp.pick_crops(D, _points(300, 6), sizes, _points(1200, 7), owner)
+    rows = [i for i, _ in chosen]
+    assert len(rows) == len(set(rows)) == 30
+    assert [size for _, size in chosen] == [100] * 10 + [300] * 20
+    assert all(sizes[owner[i]] <= size for i, size in chosen)
+    assert np.bincount(owner[rows]).max() <= bp.CROPS_PER_PHOTO
+
+
+def test_crop_cell_marks_the_same_place_at_every_photo_size(tmp_path):
+    img = Image.new("RGB", (320, 240), (128, 128, 128))
+    img.paste((220, 20, 20), (160, 120, 320, 240))
+    path = tmp_path / "a.png"
+    img.save(path)
+    cells, features = bp.crop_candidates(path)
+    red = [c for c, f in zip(cells, features) if np.ptp(f.reshape(25, 3), axis=0).max() < 1e-3]
+    assert red and len(cells) == len(features)
+    for size in ((320, 240), (640, 480)):
+        for cell in red:
+            left, top, right, bottom = bp.crop_box(cell, *size)
+            assert right - left == bottom - top == size[1] // 2
+            part = np.asarray(img.resize(size, Image.NEAREST).crop((left, top, right, bottom)))
+            assert (part == (220, 20, 20)).all()
+
+
+def test_grey_photo_offers_no_crops(tmp_path):
+    Image.new("RGB", (100, 80), (90, 90, 90)).save(tmp_path / "g.png")
+    cells, features = bp.crop_candidates(tmp_path / "g.png")
+    assert cells == [] and features.shape == (0, 75)

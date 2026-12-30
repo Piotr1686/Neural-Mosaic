@@ -311,7 +311,7 @@ Compose literary or educational posters with the Symbol Mosaic engine: an author
 
 ### Smart Engine — colour matching
 
-Every tile is a **79-dimensional feature vector**: a 5×5 grid of cells described by their mean LAB (L\*, a\*, b\*) values (75 dims) plus four edge-luminance features. This captures the dominant colour, the spatial colour gradient and local edge structure. At render time a `cKDTree` finds the nearest tiles for each sector of the target in milliseconds, even with 400,000+ tiles indexed. The index is **always** built at 79 dimensions; the `--edge-aware` flag only switches whether the four edge features are *used* during matching (mutually exclusive with mirroring) — it does not change how the index is built.
+Every tile is a **79-dimensional feature vector**: a 5×5 grid of cells, laid over the centre square of the photo (the part a square tile shows), described by their mean LAB (L\*, a\*, b\*) values (75 dims) plus four edge-luminance features. This captures the dominant colour, the spatial colour gradient and local edge structure. At render time a `cKDTree` finds the nearest tiles for each sector of the target in milliseconds, even with 400,000+ tiles indexed. The index is **always** built at 79 dimensions; the `--edge-aware` flag only switches whether the four edge features are *used* during matching (mutually exclusive with mirroring) — it does not change how the index is built.
 
 ### Typo Engine — brightness matching
 

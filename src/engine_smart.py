@@ -8,11 +8,13 @@ grid ("kites") and the chiral aperiodic "spectre" monotile (src/spectre_tiling.p
 Each sector of the target image is matched to the best-fitting tile from
 the pre-built CIELAB feature index with spatial anti-repetition enforcement.
 
-Index schema "5x5_edge" (79-dim) enables edge-aware matching: 4 extra
+Index schema "5x5_edge_crop" (79-dim) enables edge-aware matching: 4 extra
 features (mean L of each border strip) are appended to the standard 75-dim
 LAB vector and scaled by EDGE_WEIGHT so boundary lightness contributes ~15%
 of the total Euclidean distance. With edge_aware=False the engine silently
 slices the first 75 dimensions, so old and new indexes are both accepted.
+The older "5x5" and "5x5_edge" describe the whole photo instead of the centre
+square that gets pasted; they still render, only with a poorer colour match.
 """
 import numpy as np
 import pickle
@@ -3146,8 +3148,11 @@ class SmartEngine:
                 return
 
             schema = data.get("schema_version", "unknown")
-            if schema not in ("5x5", "5x5_edge"):
-                print(f"WARNING: Index schema '{schema}', expected '5x5' or '5x5_edge'.")
+            if schema in ("5x5", "5x5_edge"):
+                print("NOTE: This index was built by an older version. Rebuild it for "
+                      "a better colour match: GUI → 'Update / Create Index'")
+            elif schema != "5x5_edge_crop":
+                print(f"WARNING: Index schema '{schema}', expected '5x5_edge_crop'.")
 
             self.settings = {
                 "allow_mirror": True,

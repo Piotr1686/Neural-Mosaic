@@ -9,12 +9,17 @@ over patches of real photos gives the colour patterns mosaics ask for, then
 each pattern takes the nearest unused photo. The packs are nested, so moving
 to a bigger one only adds photos.
 
+Each pack also gets CROPS of its own photos (one per ten photos). In a whole
+photo a strong colour rarely fills the frame, so saturated places of the target
+have nothing to match; a crop of the same photo does, with nothing extra to
+download. A crop row repeats the photo's number and fills the `crop` column.
+
 Left out: photos whose licence forbids derivatives, and near-duplicates.
 
 Needs the author's own library index (COCO photos already in library_public)
 and COCO's annotation archives in DATA_DIR. Uses CUDA when available.
 
-Usage:  python -m src.tools.build_photo_packs DATA_DIR
+Usage:  python -m src.tools.build_photo_packs DATA_DIR [INDEX.pkl]
 Output: DATA_DIR/pack_all.csv   every licence that allows derivatives
         DATA_DIR/pack_free.csv  only licences that also allow commercial use
 """
@@ -53,6 +58,10 @@ DEMAND_PHOTOS = 2500
 DEMAND_PATCHES = 500_000
 SAME_COLOURS = 0.20          # feature distance under which two photos are compared
 SAME_PICTURE = 0.97          # correlation of 32 px greyscale thumbnails
+CROP_SHARE = 10              # one crop per this many photos of the pack
+CROPS_PER_PHOTO = 2
+CROP_CHROMA = 25             # mean LAB chroma below which a crop is no help
+CROP_DEMAND = 60_000         # patches the crops are chosen for: the worst served
 
 
 def coco_records(data_dir: Path) -> dict:
@@ -169,10 +178,68 @@ def pick(centres, X):
     return chosen
 
 
+def crop_box(crop, width, height) -> tuple:
+    """Pixel box of a `crop` cell ("left top side") in a photo of any size.
+
+    Left and top are fractions of the width and height, side of the shorter one.
+    """
+    left, top, side = map(float, crop.split())
+    side = max(1, round(side * min(width, height)))
+    left, top = min(round(left * width), width - side), min(round(top * height), height - side)
+    return left, top, left + side, top + side
+
+
+def crop_candidates(path):
+    """Colourful half-size squares of a photo: ``(crop cells, features)``."""
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        k = 40 / min(im.size)
+        w, h = max(40, round(im.width * k)), max(40, round(im.height * k))
+        rgb = np.asarray(im.resize((w, h), Image.BOX), np.float32) / 255
+    at = [(x, y) for y in range(0, h - 19, 10) for x in range(0, w - 19, 10)]
+    lab = rgb2lab(np.stack([rgb[y:y + 20, x:x + 20].reshape(5, 4, 5, 4, 3).mean((1, 3))
+                            for x, y in at])).astype(np.float32)
+    mean = lab.mean((1, 2))
+    good = np.hypot(mean[:, 1], mean[:, 2]) >= CROP_CHROMA
+    lab[..., 0] /= 100
+    lab[..., 1:] = (lab[..., 1:] + 128) / 255
+    cells = [f"{x / w:.4f} {y / h:.4f} 0.5" for (x, y), g in zip(at, good) if g]
+    return cells, lab[good].reshape(-1, 75)
+
+
+def pick_crops(D, X, sizes, C, owner):
+    """Nested choice of crops: ``[(row of C, pack size)]``.
+
+    X, sizes: features and pack size of the chosen photos; C: features of the
+    candidate crops; owner: for each crop, its photo's row in X.
+    """
+    sizes, owner = np.asarray(sizes), np.asarray(owner)
+    chosen, per_photo = [], {}
+    for size in sorted(set(sizes.tolist())):
+        want = int((sizes <= size).sum()) // CROP_SHARE - len(chosen)
+        taken = [i for i, _ in chosen]
+        free = np.setdiff1d(np.flatnonzero(sizes[owner] <= size), taken)
+        if want <= 0 or not len(free):
+            continue
+        have = torch.cat([X[torch.from_numpy(np.flatnonzero(sizes <= size)).to(X.device)],
+                          C[torch.tensor(taken, dtype=torch.long, device=X.device)]])
+        pool = C[torch.from_numpy(free).to(C.device)]
+        gain = nearest(D, have)[0][:, 0] - nearest(D, pool)[0][:, 0]
+        worst = D[gain.argsort(descending=True)[:CROP_DEMAND]]
+        # Twice the patterns needed, because the limit per photo drops some.
+        for row, _ in pick([kmeans(worst, min(2 * want, len(pool), len(worst)))], pool):
+            photo = int(owner[free[row]])
+            if want and per_photo.get(photo, 0) < CROPS_PER_PHOTO:
+                per_photo[photo] = per_photo.get(photo, 0) + 1
+                chosen.append((int(free[row]), size))
+                want -= 1
+    return chosen
+
+
 def main():
     data_dir, t0 = Path(sys.argv[1]), time.time()
     records = coco_records(data_dir)
-    engine = SmartEngine()
+    engine = SmartEngine(*sys.argv[2:3])
     device = "cuda" if torch.cuda.is_available() else "cpu"
     rng = np.random.default_rng(5)
     rows = [records.get(record_key(p)) for p in engine.paths]
@@ -193,13 +260,28 @@ def main():
     for name, ok in (("all", np.ones(len(allowed), bool)), ("free", np.isin(licence, FREE))):
         chosen = pick(centres, X[torch.from_numpy(ok).to(device)])
         pool = allowed[ok]
+        photos = [engine.paths[pool[i]] for i, _ in chosen]
+        with ThreadPoolExecutor(8) as threads:
+            found = list(threads.map(crop_candidates, photos))
+        cells = [c for cs, _ in found for c in cs]
+        owner = np.repeat(np.arange(len(found)), [len(cs) for cs, _ in found])
+        rows_x = torch.tensor([i for i, _ in chosen], device=device)
+        crops = pick_crops(D, X[torch.from_numpy(ok).to(device)][rows_x],
+                           [size for _, size in chosen],
+                           torch.from_numpy(np.concatenate([f for _, f in found])).to(device),
+                           owner)
         with open(data_dir / f"pack_{name}.csv", "w", newline="", encoding="utf-8") as fh:
             out = csv.writer(fh)
-            out.writerow(["pack", "split", "id", "licence", "page"])
+            out.writerow(["pack", "split", "id", "licence", "page", "crop"])
             for i, size in chosen:
                 r = rows[pool[i]]
-                out.writerow([size, r["split"], r["id"], LICENCES[r["licence"]], r["page"]])
-        print(f"pack_{name}: {len(chosen)} of a pool of {len(pool)} "
+                out.writerow([size, r["split"], r["id"], LICENCES[r["licence"]], r["page"], ""])
+            for c, size in crops:
+                r = rows[pool[chosen[owner[c]][0]]]
+                out.writerow([size, r["split"], r["id"], LICENCES[r["licence"]], r["page"],
+                              cells[c]])
+        print(f"pack_{name}: {len(chosen)} photos of a pool of {len(pool)}, "
+              f"{len(crops)} crops of {len(cells)} candidates "
               f"at {time.time() - t0:.0f}s")
 
 

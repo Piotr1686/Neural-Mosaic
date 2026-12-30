@@ -16,9 +16,9 @@ import shutil
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 from tqdm import tqdm
-import skimage.color
+
+from src.indexer_smart import colour_grid, grid_features
 
 logger = logging.getLogger(__name__)
 
@@ -31,15 +31,7 @@ VALID_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 def extract_lab_feature(path: Path) -> "np.ndarray | None":
     """5×5 CIELAB grid → 75-dim float32 vector (identical to indexer_smart schema)."""
     try:
-        with Image.open(path) as img:
-            img = img.convert("RGB")
-            matrix = img.resize((5, 5), Image.Resampling.BOX)
-            arr = np.array(matrix) / 255.0
-            lab = skimage.color.rgb2lab(arr).flatten()
-            lab[0::3] /= 100.0
-            lab[1::3] = (lab[1::3] + 128) / 255.0
-            lab[2::3] = (lab[2::3] + 128) / 255.0
-            return lab.astype(np.float32)
+        return grid_features(colour_grid(path)[None])[0, :75]
     except Exception as exc:
         logger.warning("Skipped %s: %s", path.name, exc)
         return None
