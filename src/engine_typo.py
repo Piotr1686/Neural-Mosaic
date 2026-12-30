@@ -197,12 +197,13 @@ class TypoEngine:
                 pos_x = c * cell_w
                 brightness = gray_data[r, c]
 
+                # norm_density is how LIGHT a glyph looks in black on white:
+                # 0 = solid block, 1 = a dot. White ink reverses that.
                 if mode == "white_on_black":
-                    val = np.power(brightness, 0.8)
-                    target_density = lib_min + (val * lib_range)
+                    val = 1.0 - np.power(brightness, 0.8)
                 else:
-                    val = 1.0 - np.power(brightness, 1.1)
-                    target_density = lib_min + (val * lib_range)
+                    val = np.power(brightness, 1.1)
+                target_density = lib_min + (val * lib_range)
 
                 idx = bisect.bisect_left(self.densities, target_density)
                 idx = min(idx, len(self.library) - 1)

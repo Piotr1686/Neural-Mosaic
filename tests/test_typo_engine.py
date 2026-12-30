@@ -181,3 +181,23 @@ class TestMissingIndex:
         with patch("os.path.exists", return_value=False):
             engine = TypoEngine(index_path="nonexistent.pkl")
         assert engine.densities == []
+
+
+# ---------------------------------------------------------------------------
+# Rendering
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("mode", ["black_on_white", "white_on_black"])
+def test_dark_stays_dark(mode):
+    """The mosaic is a positive in both modes: both once came out inverted."""
+    import numpy as np
+    from PIL import Image
+
+    raw = [{"char": c, "norm_density": d, "density": 0, "font": _LATIN_FONT}
+           for c, d in (("W", 0.0), ("o", 0.5), (".", 1.0))]
+    engine = _load_engine(raw)
+    photo = Image.new("L", (400, 200), 0)
+    photo.paste(255, (200, 0, 400, 200))
+    out = engine._do_render(photo.convert("RGB"), 560, 280, 14, 22, mode, 1)
+    grey = np.asarray(out.convert("L"), dtype=float)
+    assert grey[:, :250].mean() + 10 < grey[:, 310:].mean()
