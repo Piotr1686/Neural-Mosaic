@@ -10,3 +10,5 @@
 - **PUŁAPKA:** `docs/robots.txt` leży pod `/Neural-Mosaic/robots.txt`, a roboty czytają wyłącznie `piotr1686.github.io/robots.txt` ⇒ **jest ignorowany**. Nic na tym nie tracimy (domyślnie i tak wszystko dozwolone), ale nie liczyć na dyrektywy z tego pliku.
 - Przy okazji domknięty backlog: tabela kształtów w README EN+PL (9 pozycji przy rejestrze 50) → sekcja „Tile shapes"/„Kształty kafelków", 5 rodzin, 12+15+6+6+11=50.
 - Zostało dla usera: weryfikacja Google Search Console plikiem HTML (dla `github.io` metoda DNS niemożliwa), zgłoszenie sitemapy, backlinki (gotowe teksty Show HN / r/generative / r/Python / dev.to w `PLAN_SEO.md` — **nic nie opublikowane**).
+
+[2026-12-31] **Główny obraz README i strony** (wybór usera, wersja 4a): `spectre` 16K, fuga medium `calligraphy`, domieszka 0,15, lupa na krawędzi dzioba: punkt (.215, .815), 500 px mozaiki. README: `src/tools/make_readme_images.py`. `docs/img/` (hero, og-cover, ex-*) robione ręcznie tą samą funkcją `loupe`, więc przy zmianie odświeżyć osobno.

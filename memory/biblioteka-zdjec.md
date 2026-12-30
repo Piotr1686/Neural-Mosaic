@@ -59,3 +59,5 @@
 - Cel: zamiana 3×3 LAB features w SmartEngine na CLIP embeddings (semantyczne dopasowanie)
 - Status: branch UTWORZONY, ale implementacja CLIP jeszcze nie zaczęta
 - Decyzja architektoniczna do podjęcia: rozszerzyć SmartEngine czy nowy SemanticEngine?
+
+[2026-12-31] **Gdy zdjęcia z listy znikną** (decyzje usera): 2 zastępców na zdjęcie z COCO, kopia 5000 zdjęć na wolnych licencjach w wydaniu na GitHubie (S8), potem druga lista z Open Images (S9). Dziś 403/404 = zdjęcie pominięte, 30 błędów z rzędu = koniec. Flickr nie jest potrzebny do pobierania: pliki idą z serwera COCO. Przycisk „Sztuka z muzeów” usunięty z GUI: 500 zdjęć to za mało na dobrą mozaikę, a większość była z Openverse, nie z muzeów.

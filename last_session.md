@@ -1,36 +1,26 @@
 # last_session.md
 
-**Sesja:** 2026-12-30 12:31
+**Sesja:** 2026-12-31 00:25
 **Status:** ✓ Zakończona poprawnie
-**Punkt odniesienia (git):** b1a1b73 @ main (wypchnięte)
+**Punkt odniesienia (git):** f54b81b @ main (wypchnięte)
 
 ---
 
 ## ▸ NASTĘPNY KROK (zacznij tutaj)
 
-**S8: instalator dla Windows 11** (`PLAN_POPRAWKI.md`, sekcja S8). Potem w README ×4 przycisk „Pobierz dla Windows” obok trzech obecnych. Przypomnieć userowi o Google Search Console (S7 zamknięte poza `docs/tiles`).
+**S8, część 1: zastępcy brakujących zdjęć.** W `src/tools/build_photo_packs.py` dobrać do każdego zdjęcia z listy 2 zastępców (najbliższe w 5x5 LAB, spoza listy, ta sama pula licencji; dla wycinka zastępczy wycinek), a w `src/photo_packs.py` (`_fetch`) sięgać po nich przy 403/404. Najpierw to, bo listy będą częścią instalatora. Opis: `PLAN_POPRAWKI.md`, sekcja S8.
 
 ## Co zrobiono
 
-- ✓ (sesja 2) README od nowa w 4 językach (EN, PL, DE, ES), galeria z jednego zdjęcia (papuga), plansza 49 kształtów, nowe nagranie GUI; szczegóły przeniesione do `docs/GUIDE*.md` i `docs/ENGINEERING*.md`. Obrazy: `src/tools/make_readme_images.py`, mozaiki w `output/galeria/` (poza gitem).
-- ✓ (sesja 2) Przycisk „Sztuka z muzeów” usunięty z GUI na życzenie usera (500 zdjęć to za mało); pobieranie zostało w CLI: `python -m src.downloader_v2 starter`.
-- ✓ (sesja 2) Program po niemiecku i hiszpańsku. Tłumaczeń nie czytał nikt, dla kogo to język ojczysty.
-- ✓ (sesja 2) Symbol Mosaic wychodził jako NEGATYW w obu trybach: naprawione, test `test_dark_stays_dark`. Pełny zestaw testów: 970 przeszło.
-- ✓ (sesja 2) Pakiety zdjęć 5 i 20 tys. w GUI i CLI (`src/photo_packs.py`), indeks po pobraniu; indekser naprawdę pomija `excluded.txt`.
-- ✓ (sesja 2) Program po polsku (`src/i18n.py`, `assets/lang/pl.json`), wybór w „Wygląd i język”, przełączanie bez restartu.
-- ✓ (sesja 2) README EN/PL, ARCHITECTURE, `.env.example`, LICENSES zgodne z kodem; CLI `--blend` do 0.4 jak w GUI; `make clean` nie kasuje już indeksów.
-- ✓ (sesja 2) Pomiary w README odświeżone; pełny zestaw testów: 962 przeszły.
-- ✓ (sesja 2, 2026-12-30) Ikona programu i znak spectre: okno, panel boczny, strona, README; neon w pustym podglądzie (S6c w `PLAN_POPRAWKI.md`). Pełny zestaw testów: 938 przeszło.
-- ✓ (sesja 2) README EN/PL: sekcja „Why the spectre?”, podziękowanie dla Craiga Kaplana, sprostowane opisy spectre także w artykule EN/PL.
-- ✓ (sesja 2) Nowy indeks zmierzony i podmieniony: wydłużone kafle dE niższe o 9-23%, szczyt RAM w 16K ok. 4 GB; pomiary w `memory/biblioteka-zdjec.md`.
-- ✓ (sesja 2) Pobieranie przy AVG: `src/net.py` (certyfikaty Windows + lista `requests`, weryfikacja włączona); sprawdzone na żywo na wszystkich źródłach. Testy: 943 przeszły.
-- ✓ Próba dodatku „kolory”: 855 miniatur CC0/PDM z Openverse. Całe zdjęcia prawie nic nie dają (papuga 9,29 → 9,11), wycinki ze zdjęć pakietu dużo (→ 7,85).
-- ✓ Indeks liczony ze środkowego wycinka, przebudowany i podmieniony; biblioteka publiczna, papuga 7,59 → 7,32, krajobraz 7,46 → 7,24 (`52cf902`).
-- ✓ Wycinki w listach pakietów, 1 na 10 zdjęć, kolumna `crop` (`52cf902`); pakiet 20 tys. z wycinkami: papuga 7,66, krajobraz 7,54.
-- ✓ Osobne cechy dla 7 proporcji kafla: indekser, silnik, testy, README (`b1a1b73`). 
-- Testy: pełny przebieg 933, nie przeszły 2 warianty nowego testu; po poprawce testu przechodzą (36 testów z 3 zmienionych plików), pełnego zestawu nie powtarzano.
-
-Pomiary i pułapki: `memory/biblioteka-zdjec.md`.
+- ✓ README od nowa w 4 językach (EN, PL, DE, ES), ten sam układ; szczegóły w `docs/GUIDE*.md` i `docs/ENGINEERING*.md`; nowe nagranie GUI (`903b7ba`).
+- ✓ Główny obraz: papuga `spectre` 16K, fuga medium `calligraphy`, lupa na krawędzi dzioba (wybór usera: wersja 4a), także strona i podgląd linku (`0c2de2c`).
+- ✓ Program po polsku, niemiecku i hiszpańsku, zmiana bez restartu (`05f8e3f`, `6ee7b35`).
+- ✓ Pakiety zdjęć 5 i 20 tys. w GUI i CLI, indeks po pobraniu (`05f8e3f`).
+- ✓ Symbol Mosaic wychodził jako negatyw w obu trybach: naprawione (`33739ab`).
+- ✓ Przycisk „Sztuka z muzeów” usunięty z GUI na życzenie usera; zostało `python -m src.downloader_v2 starter` (`ba8253d`).
+- ✓ Pobieranie przy AVG (`src/net.py`, `f000917`); ikona i znak spectre (`4f18c37`, `f1fa72d`); pomiary nowego indeksu (`261bda3`); dokumentacja zgodna z kodem (`0541b72`); opis repo na GitHubie bez „cKDTree”.
+- ✓ Plan: zastępcy zdjęć, kopia pakietu na GitHubie, Open Images (`f54b81b`).
+- Testy: pełny zestaw 970 przeszło (po `ba8253d`, dalej tylko notatki).
 
 ## Co zostało
 
@@ -44,8 +34,11 @@ Pomiary i pułapki: `memory/biblioteka-zdjec.md`.
 - [2026-12-29] `src/downloader.py`: do 60 zapytań naraz; LoremFlickr ma różne licencje CC i według opisu serwisu nanosi napisy na zdjęcia.
 - [2026-12-29] Prywatny adres usunięty z plików, ale zostaje w historii gita; wyczyszczenie = przepisanie historii i wymuszony push (decyzja usera).
 - [2026-12-30] S7: zostały teksty postów (`PLAN_SEO.md`) i `docs/tiles/`.
-- [2026-12-28] Po S7 przypomnieć: tag Google Search Console; backlinki dopiero po S8 (`PLAN_SEO.md`).
-- [2026-12-30] **S8: instalator dla Windows 11** w GitHub Releases, po pakietach zdjęć i S7, przed postami. Szczegóły w `PLAN_POPRAWKI.md`.
+- [2026-12-28] Tag Google Search Console: userowi przypomniano 2026-12-31, niezrobione; backlinki dopiero po S8 (`PLAN_SEO.md`).
+- [2026-12-30] **S8: instalator dla Windows 11** w GitHub Releases, przed postami. Kolejność: zastępcy zdjęć → dane poza folderem programu → instalator i kopia 5000 zdjęć → wydanie i przycisk „Pobierz dla Windows” w 4 README. Potrzebny Windows 11 bez Pythona (inny komputer lub maszyna wirtualna; user ma to przemyśleć). Szczegóły i „Gotowe, gdy” w `PLAN_POPRAWKI.md`.
+- [2026-12-31] **S9: druga lista zdjęć z Open Images**, po S8. Szczegóły w `PLAN_POPRAWKI.md`.
+- [2026-12-31] Pełny pakiet zdjęć nigdy nie pobrany (tylko próba 700 zdjęć); „ok. 5 minut” w 4 README to szacunek. Sprawdzić przy S8.
+- [2026-12-31] Niemiecki i hiszpański (program i README): przydałoby się sprawdzenie przez osobę, dla której to język ojczysty.
 - [2026-12-29] P4 (odpryski na brzegu kadru w voronoi/pebbles/phyllotaxis/sunflower): niesprawdzone.
 - [2026-12-29] `zigzag`, `stitch`, `kintsugi` na łukach nadal upraszczają się do linii.
 - [2026-12-29] (przeniesione) Ponowna kalibracja `freq_tolerance_de`. PLAN_FRACTAL F1a. Hero panorama nieopublikowana.
@@ -53,23 +46,24 @@ Pomiary i pułapki: `memory/biblioteka-zdjec.md`.
 
 ## Wcześniej wykonane
 
+- Osobne cechy dla 7 proporcji kafla (`b1a1b73`).
+- Indeks ze środkowego wycinka i wycinki w listach pakietów (`52cf902`).
 - Listy zdjęć COCO z licencjami (`a3663a0`).
 - Grupy i supergrupy dla 49 kształtów (`b399ff8`, `b730d37`, `f8c106f`).
-- Palety schematu i motywy okna (`8a80474`); schemat oddala się z rozmiarem kafla (`9f3fe97`).
+- Palety schematu i motywy okna (`8a80474`, `9f3fe97`).
 - S6b: szwy bez czerni, promień powtórzeń 3,5 (`203644a`).
 - Style ramek, `calligraphy` (`349b556`).
 - Symbol Mosaic: podgląd znaków, bez łacinki w grupach egzotycznych (`bb63dac`).
 - Downloader: jeden uczciwy identyfikator (`49ebd69`).
 - S6: audyt 49 kształtów (`c94028e`).
-- S5: poziomy fugi w `penrose` (`7ffba53`).
-- S4: podgląd ramek na żywo (`d6551e5`).
 
 ## Aktywne pliki
 
-- `src/indexer_smart.py`, `src/engine_smart.py` (`_feature_banks`), `src/tools/build_photo_packs.py`, `tests/test_feature_banks.py`
-- Poza gitem: `data/smart_index_5x5_edge.bak.pkl` (kopia najstarszego indeksu), `output/pakiety_zdjec/` (listy, nowy indeks, `krok2.py`, `ram16k.py`, `zestawy.py`, `proporcje.py`), `output/braki_kolorow/`
+- `src/tools/build_photo_packs.py`, `src/photo_packs.py`, `assets/packs/*.csv.gz`, `tests/test_pack_download.py`, `tests/test_photo_packs.py`
+- Poza gitem: `output/pakiety_zdjec/` (listy, dane COCO), `output/braki_kolorow/`, `output/galeria/` (892 MB: mozaiki do README, `render.py`, `typo.py`, `demo.py` nagrywa GUI, `index_pub.pkl` = indeks bez zdjęć prywatnych)
 
 ## Otwarte pytania
 
 - **P5:** czy zostawić wszystkie `sunflower_*` i `phyllotaxis` (bez ramek bardzo podobne)? Decyzja usera.
 - User ma obejrzeć w GUI: układy grup, motywy, podgląd znaków, `calligraphy`, `sinusoid`.
+- Podmiana mozaik w `docs/tiles` i usunięcie `assets/examples/`: decyzje usera (wyżej w „Co zostało”).
