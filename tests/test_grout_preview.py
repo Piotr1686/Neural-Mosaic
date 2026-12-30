@@ -68,6 +68,24 @@ def test_overlay_equals_a_render_with_grout(engine, shape, level):
     assert not np.array_equal(_px(over), _px(base)), "overlay changed nothing"
 
 
+@pytest.mark.parametrize("shape,portrait", [("square", False), ("kites", True)])
+def test_preview_and_export_keep_the_requested_edges(engine, tmp_path, shape, portrait):
+    # 1920 / 352 * 352 is just below 1920 in floating point.
+    pixels = np.zeros((165, 352, 3), dtype=np.uint8)
+    pixels[:, 176:] = 255
+    if portrait:
+        pixels = pixels.transpose(1, 0, 2)
+    source, output = tmp_path / "contrast.png", tmp_path / "mosaic.png"
+    Image.fromarray(pixels).save(source)
+    options = dict(shape_mode=shape, tile_scale=2.0, grout_preset="medium")
+    preview = engine.render_preview(source, short_edge=900, **options)
+    engine.create_mosaic(source, output, "2K", **options)
+    expected = (900, 1920) if portrait else (1920, 900)
+    with Image.open(output) as final:
+        assert preview.size == final.size == expected
+        np.testing.assert_array_equal(_px(preview), _px(final))
+
+
 def test_serial_renderer_skips_jobs_superseded_while_waiting():
     renderer = PreviewRenderer(serial=True)
     renderer.DEBOUNCE_S = 0.01
