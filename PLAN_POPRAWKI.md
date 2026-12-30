@@ -153,11 +153,37 @@ Zaakceptowane przez usera 2026-12-30. Po S7, przed postami i backlinkami.
   (skrót, `assets/icon/app.ico`, odinstalowanie) i wersja przenośna ZIP. Bez zdjęć;
   dołączyć licencje fontów. Rozmiar niezmierzony.
 - **Budowanie:** GitHub Actions po tagu wersji, z sumą kontrolną SHA-256. Pierwsze wydanie: beta.
+- **Zapasowa kopia pakietu zdjęć** (zaakceptowane przez usera 2026-12-31): 5000 zdjęć tylko na wolnych
+  licencjach (`photos_free`, ok. 0,75 GB) jako plik ZIP w wydaniu na GitHubie, z `LICENCES.csv`
+  (licencja i strona autora) i sumą SHA-256. Program sięga po nią sam, gdy serwer COCO nie odpowiada
+  (dziś `GIVE_UP_AFTER` = 30 błędów z rzędu i koniec, bez drugiego źródła). Sprawdzić: przerwane
+  pobieranie, komunikat dla kogoś, kto wybrał 20 tys. lub zwykłe licencje. Zdjęcie usunąć z kopii na
+  prośbę autora.
+- **Zastępcy brakujących zdjęć** (zaakceptowane przez usera 2026-12-31): przy budowaniu listy
+  (`build_photo_packs.py`, wtedy znane są cechy) każde zdjęcie dostaje 2 zastępców najbliższych w 5x5 LAB,
+  spoza listy, bez powtórzeń, z tej samej puli licencji; wycinek dostaje zastępczy wycinek. Program sięga
+  po nich przy każdym braku (403/404), bez progu; ich licencje i autorzy też do `LICENCES.csv`.
+  Nie pomaga, gdy nie działa cały serwer: od tego jest zapasowa kopia.
 - **README EN/PL:** pobieranie na górze, informacja o ostrzeżeniu SmartScreen (brak podpisu).
 - **Test na czystym Windows 11** bez Pythona: maszyna wirtualna lub inny komputer
   (Windows 11 Home nie ma Windows Sandbox).
 - **Gotowe, gdy:** na czystym systemie da się zainstalować program, pobrać pakiet, zrobić
   mozaikę i odinstalować program.
+
+## S9 - druga lista zdjęć: Open Images (po S8)
+Zaakceptowane przez usera 2026-12-31. Nie jest warunkiem wydania instalatora.
+- **Po co:** źródło zapasowe, gdy nie działa COCO. Kolejność w programie: COCO → zastępcy z COCO →
+  Open Images (też z zastępcami) → kopia 5000 zdjęć z GitHuba (S8).
+- **Źródło (sprawdzone 2026-12-31 na jednym zdjęciu, bez logowania):**
+  `https://open-images-dataset.s3.amazonaws.com/<podzbiór>/<ImageID>.jpg`; spis z autorem, licencją
+  i stroną: `https://storage.googleapis.com/openimages/2018_04/<podzbiór>/<podzbiór>-images-with-rotation.csv`
+  (sprawdzony tylko `validation`). Obejrzane wpisy: CC BY 2.0; sprawdzić licencję w całej puli.
+- Kolumna `Rotation`: część zdjęć może wymagać obrotu.
+- COCO i Open Images leżą u Amazona (osobne zasoby): awarii całego Amazona to nie obejmuje.
+- **Budowa:** próbka ok. 50 tys. zdjęć (szacunkowo 4-5 GB), cechy 5x5 LAB, dobór jak w `build_photo_packs.py`.
+- **Przy okazji zmierzyć** fiolet, róż i turkus; jeśli lepsze, dołożyć te zdjęcia do zwykłych pakietów.
+- **Gotowe, gdy:** przy zablokowanym adresie COCO program sam pobiera pakiet z Open Images,
+  a `LICENCES.csv` ma autorów i licencje.
 
 ## Czeka na usera
 - **Przypomnieć po S7:** Google Search Console (tag HTML). Backlinki i posty dopiero po S8.
