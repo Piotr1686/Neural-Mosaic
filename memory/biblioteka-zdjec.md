@@ -43,7 +43,7 @@
   - ⚠ Dwa procesy dopisujące (`>>`) do jednego pliku w Windows nadpisują sobie wyniki: osobny plik na proces.
 - ⚠ Siatka `rectangle_3x1` tworzy rząd kafli w całości nad kadrem (y = -33 przy wysokości 33): niewidoczne, próbkują czerń, zużywają kilka zdjęć. W `_do_render` sprawdzane jest tylko `safe[2]<=safe[0]`, bez `safe[3]<=safe[1]`. Naprawa może zmienić goldeny.
 - **Pierwszy pomiar kształtów wydłużonych:** `rectangle_3x1`, pakiet 20 tys. bez wycinków, papuga / krajobraz: stary indeks 8,76 / 8,62; kwadrat 8,69 / 8,43; cechy z wycinka 3:1 7,75 / 7,67. Skrypt: `output/pakiety_zdjec/krok2.py` (zmienna `ASPEKT`).
-- ⚠ [2026-12-30] **AVG podmienia certyfikaty HTTPS**, więc `requests` w env mosaic zgłasza SSLError (Openverse, GitHub, PyPI, Wikimedia); curl działa. Nie wyłączać weryfikacji: adapter z `ssl.create_default_context()` (magazyn Windows), wzór w `ov.py`. `downloader_v2` tego nie ma. Openverse bez konta: 10 wyszukiwań dziennie, z kontem z `.env`: 10 000.
+- ⚠ [2026-12-30] **AVG podmienia certyfikaty HTTPS**, więc `requests` w env mosaic zgłasza SSLError (Openverse, GitHub, PyPI, Wikimedia); curl działa. Nie wyłączać weryfikacji: adapter z `ssl.create_default_context()` (magazyn Windows), **NAPRAWIONE 2026-12-30:** `new_session()` w `src/net.py`, używać do każdego pobierania przez `requests`; `aiohttp` sam korzysta z magazynu Windows. Openverse bez konta: 10 wyszukiwań dziennie, z kontem z `.env`: 10 000.
 - Próba 500 zdjęć, 6 połączeń: 500/500 bez błędu, 23 s, 72 MB (śr. 144 KB). Szacunek: 5 tys. ok. 4 min i 0,7 GB; 20 tys. ok. 15 min i 2,9 GB; 40 tys. ok. 31 min i 5,8 GB.
 
 <!-- dawna sekcja: Aktywne TODO (długoterminowe) -->

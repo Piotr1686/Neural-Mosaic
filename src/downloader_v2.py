@@ -14,13 +14,17 @@ import random
 import logging
 import threading
 import shutil
+from collections import Counter
 from pathlib import Path
 from io import BytesIO
 from typing import Callable, Optional
+from urllib.parse import urlsplit
 
 import requests
 from PIL import Image, ImageFilter
 import numpy as np
+
+from .net import new_session
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +72,8 @@ class PoliteDownloader:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
-        self.session = requests.Session()
+        self.session = new_session()
+        self._reported_hosts: set = set()   # hosts whose failure was logged
         self._openverse_token: Optional[str] = None
 
         self._request_count = 0
@@ -132,9 +137,16 @@ class PoliteDownloader:
         try:
             ids = list(self._fetch_openverse_ids(10))
             saved = 0
+            rejected = Counter()
             for url, img_id in ids:
-                if self._download_and_save(url, img_id):
+                result = self._download_and_save(url, img_id)
+                if result is True:      # a rejection is a non-empty string
                     saved += 1
+                else:
+                    rejected[result] += 1
+            if rejected:
+                self._log("Rejected: " + ", ".join(
+                    f"{reason}={n}" for reason, n in rejected.items()))
             return saved
         finally:
             self.output_dir = orig_dir
@@ -391,7 +403,7 @@ class PoliteDownloader:
         if not client_id or not client_secret:
             return None
         try:
-            resp = requests.post(
+            resp = self.session.post(
                 "https://api.openverse.org/v1/auth_tokens/token/",
                 data={"grant_type": "client_credentials",
                       "client_id": client_id,
@@ -495,18 +507,29 @@ class PoliteDownloader:
         merged_headers = {"User-Agent": USER_AGENT}
         if headers:
             merged_headers.update(headers)
+        reason = ""
         for attempt in range(4):
             try:
                 resp = self.session.get(url, params=params, headers=merged_headers,
                                         timeout=20)
                 if resp.status_code in (429, 500, 502, 503, 504):
                     wait = int(resp.headers.get("Retry-After", 10 * (2 ** attempt)))
+                    reason = f"HTTP {resp.status_code}"
                     time.sleep(wait)
                     continue
                 return resp
+            except requests.exceptions.SSLError as exc:
+                logger.debug("GET %s failed: %s", url, exc)
+                reason = "certificate not trusted"      # retrying cannot help
+                break
             except Exception as exc:
+                reason = type(exc).__name__
                 logger.debug("GET %s failed (attempt %d): %s", url, attempt, exc)
                 time.sleep(5 * (attempt + 1))
+        host = urlsplit(url).hostname
+        if host not in self._reported_hosts:
+            self._reported_hosts.add(host)
+            self._log(f"Cannot download from {host}: {reason}")
         return None
 
     def _fetch_bytes(self, url: str) -> Optional[bytes]:

@@ -9,11 +9,12 @@ interrupted download can be resumed without starting over.
 """
 import os
 import shutil
-import requests
 import tarfile
 import zipfile
 from pathlib import Path
 from tqdm import tqdm
+
+from src.net import new_session
 
 # --- CONFIGURATION ---
 TARGET_DIR = Path("data/tiles")
@@ -70,9 +71,11 @@ def download_file_resume(url, filename):
     if os.path.exists(filename):
         existing_size = os.path.getsize(filename)
 
+    session = new_session()
+
     # 2. Ask the server for the total file size via a HEAD request.
     try:
-        head_resp = requests.head(url)
+        head_resp = session.head(url)
         total_size = int(head_resp.headers.get('content-length', 0))
     except Exception:
         total_size = 0  # Proceed anyway if the server doesn't report size.
@@ -92,7 +95,7 @@ def download_file_resume(url, filename):
         mode = 'wb'  # Fresh download.
 
     # 4. Stream the response and write in 1 MB chunks.
-    response = requests.get(url, headers=headers, stream=True)
+    response = session.get(url, headers=headers, stream=True)
 
     # If we asked for a Range but the server ignored it (replied 200 with the
     # whole body instead of 206), appending would corrupt the file. Restart.

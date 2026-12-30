@@ -9,10 +9,11 @@ directory with a short identifying prefix per dataset.
 """
 import os
 import shutil
-import requests
 import tarfile
 from pathlib import Path
 from tqdm import tqdm
+
+from src.net import new_session
 
 TARGET_DIR = Path("data/tiles")
 TEMP_DIR   = Path("temp_special")
@@ -50,8 +51,9 @@ def download_file_resume(url, filename):
     if os.path.exists(filename):
         existing_size = os.path.getsize(filename)
 
+    session = new_session()
     try:
-        head = requests.head(url)
+        head = session.head(url)
         total_size = int(head.headers.get('content-length', 0))
     except Exception:
         total_size = 0
@@ -70,7 +72,7 @@ def download_file_resume(url, filename):
     else:
         print(f"   [DOWNLOADING] {filename}...")
 
-    resp = requests.get(url, headers=headers, stream=True)
+    resp = session.get(url, headers=headers, stream=True)
 
     # If we asked for a Range but the server ignored it (replied 200 with the
     # whole body instead of 206), appending would corrupt the file. Restart.

@@ -8,14 +8,15 @@
 
 ## ▸ NASTĘPNY KROK (zacznij tutaj)
 
-**Naprawić pobieranie zdjęć przy włączonym AVG** (`src/downloader_v2.py`, szczegóły niżej w „Co zostało”), a potem przycisk pakietów zdjęć w GUI. Oba są warunkiem S8 (instalator).
-- Przed przyciskiem: user potwierdza propozycję pakietów 5 i 20 tys. z przełącznikiem „tylko wolne”.
+**Przycisk pakietów zdjęć w GUI** (szczegóły w „Co zostało”), warunek S8 (instalator). Pobierać przez `new_session()` z `src/net.py`.
+- Najpierw user potwierdza propozycję: pakiety 5 i 20 tys., przełącznik „tylko wolne licencje”.
 
 ## Co zrobiono
 
 - ✓ (sesja 2, 2026-12-30) Ikona programu i znak spectre: okno, panel boczny, strona, README; neon w pustym podglądzie (S6c w `PLAN_POPRAWKI.md`). Pełny zestaw testów: 938 przeszło.
 - ✓ (sesja 2) README EN/PL: sekcja „Why the spectre?”, podziękowanie dla Craiga Kaplana, sprostowane opisy spectre także w artykule EN/PL.
 - ✓ (sesja 2) Nowy indeks zmierzony i podmieniony: wydłużone kafle dE niższe o 9-23%, szczyt RAM w 16K ok. 4 GB; pomiary w `memory/biblioteka-zdjec.md`.
+- ✓ (sesja 2) Pobieranie przy AVG: `src/net.py` (certyfikaty Windows + lista `requests`, weryfikacja włączona); sprawdzone na żywo na wszystkich źródłach. Testy: 943 przeszły.
 - ✓ Próba dodatku „kolory”: 855 miniatur CC0/PDM z Openverse. Całe zdjęcia prawie nic nie dają (papuga 9,29 → 9,11), wycinki ze zdjęć pakietu dużo (→ 7,85).
 - ✓ Indeks liczony ze środkowego wycinka, przebudowany i podmieniony; biblioteka publiczna, papuga 7,59 → 7,32, krajobraz 7,46 → 7,24 (`52cf902`).
 - ✓ Wycinki w listach pakietów, 1 na 10 zdjęć, kolumna `crop` (`52cf902`); pakiet 20 tys. z wycinkami: papuga 7,66, krajobraz 7,54.
@@ -27,7 +28,7 @@ Pomiary i pułapki: `memory/biblioteka-zdjec.md`.
 ## Co zostało
 
 - [2026-12-29] **Pakiety zdjęć**: przycisk w GUI (pobieranie z listy, wycinki z kolumny `crop` przez `crop_box()`, automatyczny indeks) i nowy Starter zamiast wyboru metodą FPS. Propozycja: pakiety 5 i 20 tys. bez 40 tys., domyślnie wszystkie dozwolone licencje z informacją o niekomercyjnych i przełącznikiem „tylko wolne”; user jeszcze tego wprost nie zatwierdził. Gotowe, gdy: GUI pobiera wybrany pakiet i po nim da się od razu zrobić mozaikę.
-- [2026-12-30] **AVG podmienia certyfikaty HTTPS**, więc `requests` w Pythonie zgłasza SSLError; `src/downloader_v2.py` prawdopodobnie nie pobiera na komputerze usera. Użyć magazynu certyfikatów Windows (wzór: `output/braki_kolorow/ov.py`), bez wyłączania weryfikacji. Zrobić przed przyciskiem pakietów. Gotowe, gdy: `python -m src.downloader_v2 test` pobiera zdjęcia przy włączonym AVG.
+- [2026-12-30] LoremFlickr odpowiada 401 (także bez problemu z certyfikatem), więc ta część `src/downloader.py` nie działa; naprawić albo usunąć źródło.
 - [2026-12-30] Niewidoczny rząd kafli nad kadrem w siatce `rectangle_3x1` (`_do_render`, brak sprawdzenia `safe[3]<=safe[1]`); sprawdzić inne siatki i wpływ na goldeny.
 - [2026-12-30] Fiolet i róż nadal słabe także z wycinkami; do rozważenia wycinki z Openverse (1041 gotowych, `output/braki_kolorow/wycinki_A/`): papuga 7,85 → 7,64.
 - [2026-12-29] Do rozważenia: wybór jednej z 3 pozycji wycinka (środek i krańce) wg koloru i motywu.

@@ -36,7 +36,7 @@
 - `docs/` jest publiczne (GitHub Pages): nie trzymać tam notatek. `docs/robots.txt` jest ignorowany.
 
 ## Aktywne TODO (długoterminowe)
-- **Pakiety zdjęć** (listy COCO 5/20/40 tys. gotowe; propozycja: zostawić 5 i 20): dodatek „kolory” zmierzony: wycinki ze zdjęć pakietu dają dużo, Openverse mało; potem przycisk w GUI (uwaga na AVG i SSLError); dobór k-means, nie farthest-point → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
+- **Pakiety zdjęć** (listy COCO 5/20/40 tys. gotowe; propozycja: zostawić 5 i 20): dodatek „kolory” zmierzony: wycinki ze zdjęć pakietu dają dużo, Openverse mało; potem przycisk w GUI (pobierać przez `new_session()` z `src/net.py`, inaczej SSLError przy AVG); dobór k-means, nie farthest-point → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S7, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Zostało S7 i S8 (instalator dla Windows 11, po pakietach zdjęć). Po S7 przypomnieć userowi o Google Search Console; backlinki po S8 (`PLAN_SEO.md`).
 - Odłożone „na później, w razie czego”: gładkie zdjęcia nieba i ponowna kalibracja `freq_tolerance_de` → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - Niezatwierdzone: ② kształt widoczny tylko przy 100%, ③ ziarno różne między kształtami, ④ `sierpinski` z komórką 16× mediany → [ksztalty-analiza-8k](memory/ksztalty-analiza-8k.md)
