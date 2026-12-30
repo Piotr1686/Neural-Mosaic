@@ -6,7 +6,7 @@
 
 [English](README.md) · **Polski**
 
-> Zamień dowolne zdjęcie w mozaikę o wysokiej rozdzielczości — złożoną z tysięcy prawdziwych obrazów lub glifów typograficznych. Aplikacja desktopowa, render do 16K, z ręcznym podglądem na żądanie.
+> Zamień dowolne zdjęcie w mozaikę o wysokiej rozdzielczości — złożoną z tysięcy prawdziwych obrazów lub glifów typograficznych. Aplikacja desktopowa, render do 16K, po polsku i po angielsku.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue?style=flat-square&logo=python&logoColor=white&color=3776AB)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
@@ -68,20 +68,20 @@
 
 ## Galeria
 
-### Smart Photo Mosaic — jeden portret, wiele geometrii kafelków
+### Smart Photo Mosaic — wiele geometrii kafelków
 
 <p align="center">
   <img src="assets/examples/source_portrait.jpg" width="30%" alt="Źródło" />
   <img src="assets/examples/mosaic_portrait_square.jpg" width="30%" alt="Kafelki kwadratowe" />
   <img src="assets/examples/mosaic_portrait_triangle.jpg" width="30%" alt="Kafelkowanie trójkątne" />
 </p>
-<p align="center"><em>Po lewej: obraz źródłowy · Środek: kafelki kwadratowe · Po prawej: kafelkowanie trójkątne</em></p>
+<p align="center"><em>Po lewej: zdjęcie źródłowe · Środek i prawa: inne zdjęcia w kafelkach kwadratowych i trójkątnych</em></p>
 
 <p align="center">
   <img src="assets/examples/mosaic_portrait_hexagon.jpg" width="44%" alt="Kafelkowanie heksagonalne" />
   <img src="assets/examples/mosaic_portrait_kite.jpg" width="44%" alt="Kafelkowanie kite" />
 </p>
-<p align="center"><em>Po lewej: heksagon (plaster miodu) · Po prawej: kite — nieprostokątna geometria rombu na siatce heksagonalnej</em></p>
+<p align="center"><em>Po lewej: <code>hexagon</code>, papuga z góry · Po prawej: <code>kites</code>, sześć latawców w każdym heksagonie</em></p>
 
 <details>
 <summary>🔍 Detal kafelka — kliknij, aby rozwinąć</summary>
@@ -179,6 +179,8 @@ pip install -r requirements.txt
 python -m src.gui
 ```
 
+Potem w programie: kliknij **Pakiet zdjęć: 5 000**, poczekaj na indeks, wybierz zdjęcie i utwórz mozaikę. Program działa **po polsku i po angielsku** (*Wygląd i język…*); opisy poniżej podają angielskie nazwy przycisków.
+
 > **Uwaga o GPU:** silniki mozaiki działają w całości na **CPU** — GPU nie jest wymagane. PyTorch jest używany tylko przez opcjonalny, obecnie uśpiony moduł głębi; zainstaluj odpowiednią [wersję PyTorch](https://pytorch.org/get-started/locally/) tylko jeśli planujesz z nim eksperymentować.
 >
 > **Fonty do Symbol Mosaic są dołączone** w `assets/fonts/` — nic nie trzeba pobierać. Aby dodać własne, wrzuć pliki `.ttf` / `.otf` i ponownie zeskanuj z GUI.
@@ -191,7 +193,7 @@ Neural-Mosaic to samodzielne narzędzie desktopowe z dwoma niezależnymi silnika
 
 ### Smart Photo Mosaic
 
-Odtwarza obraz docelowy, kafelkując go zdjęciami z Twojej biblioteki. Dopasowanie odbywa się w **przestrzeni barw CIE-LAB** przy użyciu siatki regionalnej 5×5 na kafelek (75 wymiarów), co zachowuje zarówno ogólny odcień, jak i lokalne przejścia kolorów. Indeks `cKDTree` przeszukuje setki tysięcy kandydatów w milisekundach.
+Odtwarza obraz docelowy, kafelkując go zdjęciami z Twojej biblioteki. Dopasowanie odbywa się w **przestrzeni barw CIE-LAB** przy użyciu siatki regionalnej 5×5 na kafelek (75 wymiarów), co zachowuje zarówno ogólny odcień, jak i lokalne przejścia kolorów. Każdy sektor jest porównywany z każdym kafelkiem biblioteki, w jednym dużym mnożeniu macierzy na CPU, więc najlepsze dopasowanie nigdy nie umyka.
 
 | Kontrolka | Opcje |
 |---|---|
@@ -201,7 +203,7 @@ Odtwarza obraz docelowy, kafelkując go zdjęciami z Twojej biblioteki. Dopasowa
 | Zezwól na odbicia (Mirroring) | W locie odbija kafelki w poziomie, podwajając efektywną bibliotekę bez dodatkowego miejsca na dysku |
 | Ramki kafelków (Tile Borders) | Brak · równa przerwa · linie fugi (`thin` / `medium` / `thick`) w 12 stylach i kilku kolorach |
 | Poziom obrysu | Każdy kafelek · Grupy · Supergrupy — zobacz [Grupy kafelków](#grupy-kafelków) |
-| Color Blend | 0%–30% — miesza oryginalne zdjęcie na mozaikę, łagodząc przejścia |
+| Color Blend | 0%–40% — miesza oryginalne zdjęcie na mozaikę, łagodząc przejścia |
 | Tile Tint | 0%–40% — przesuwa każdy kafelek ku średniej barwie docelowego sektora dla większej wierności koloru |
 
 Kształt **`kites`** dzieli każdy spłaszczony heksagon na 6 latawców i renderuje każdy latawiec jako osobne zdjęcie (siatka deltoidalna trójheksagonalna). Kształt **`spectre`** kafelkuje obraz aperiodycznym monokafelkiem z 2023 roku, zawsze o tej samej skrętności — zobacz [Najciekawsze rozwiązania techniczne](#najciekawsze-rozwiązania-techniczne).
@@ -224,9 +226,9 @@ Fuga nie musi obrysowywać każdego kafelka. W **każdym z 49 kształtów** kafe
 
 - **Układy.** Każdy kształt ma trzy sposoby grupowania kafelków; `square`, `triangle`, `hexagon`, `kites`, `poincare` i `penrose` zachowują też układ klasyczny. GUI pokazuje je jako klikalne miniatury i pamięta wybór osobno dla każdego kształtu.
 - **Podgląd.** Schemat kształtu oddala się wraz z rozmiarem kafelka, dzięki czemu widać całe supergrupy. **Colour groups** koloruje grupy zamiast pojedynczych kafelków, a do wyboru jest pięć palet.
-- **Tło.** *Appearance…* daje pięć motywów okna ze wzorem z kafelków spectre.
+- **Tło.** *Wygląd i język…* (*Appearance & Language…*) daje pięć motywów okna ze wzorem z kafelków spectre.
 
-**System antypowtórzeniowy.** Ograniczenie sąsiedztwa zniechęca do tego, by jakikolwiek kafelek z tego samego źródłowego obrazu stykał się sam ze sobą, w połączeniu z karą częstotliwościową rosnącą wraz z ponownym użyciem kafelka. Razem powstrzymują pojedyncze zdjęcie przed zdominowaniem kompozycji (szczegóły w [Jak to działa](#jak-to-działa)).
+**System antypowtórzeniowy.** To samo zdjęcie nie pojawia się dwa razy w promieniu kilku kafelków, a kara rosnąca z każdym użyciem faworyzuje zdjęcia jeszcze nieużyte. Razem pilnują, by pojedyncze zdjęcia nie zdominowały kompozycji (szczegóły w [Jak to działa](#jak-to-działa)).
 
 ### Symbol Mosaic (Typo)
 
@@ -234,7 +236,7 @@ Odtwarza obraz docelowy przy użyciu glifów typograficznych zamiast zdjęć. Ka
 
 | Kontrolka | Opcje |
 |---|---|
-| Rozdzielczość wyjściowa | 2K · 4K · 8K · **16K** |
+| Rozdzielczość wyjściowa | 4K · 8K · **16K** (CLI przyjmuje też 2K) |
 | Mnożnik rozmiaru symbolu | 0.5 · 0.75 · 1.0 · 1.75 · 2.0 |
 | Tryb stylu | `black_on_white` · `white_on_black` |
 | Grupy fontów | CJK · Starożytne · Symbole · Latin · Dekoracyjne · Odręczne · Inne |
@@ -263,18 +265,18 @@ Zakładka **Tile Library** pozwala przejrzeć, filtrować i kuratorsko zarządza
 | Filtry | **Jasność** (Dark / Mid / Bright), **Tekstura** (Flat / Textured), fragment **nazwy pliku** |
 | Sortowanie | Nazwa A–Z / Z–A, Najnowsze, Najstarsze |
 | Mapa pokrycia LAB | Wyskakujące okno matplotlib: pokrycie gamy a\*–b\* (hex-bin) + wykres różnorodności PCA dla całego indeksu |
-| Wybór kafelków | Kliknij kafelek, aby go zaznaczyć (fioletowe podświetlenie); kliknij ponownie, aby odznaczyć |
+| Wybór kafelków | Kliknij kafelek, aby go zaznaczyć (podświetlenie w kolorze motywu); kliknij ponownie, aby odznaczyć |
 | Eksport złych kafelków | Zapisuje wybrane nazwy plików do `data/library_*/excluded.txt` — idempotentnie, bezpiecznie uruchamiać ponownie |
 
 `excluded.txt` jest odczytywany przy przyszłych przebudowach indeksu, aby pominąć znane złe kafelki bez usuwania oryginałów.
 
 ### Ręczny podgląd
 
-Zarówno zakładka **Smart Photo Mosaic**, jak i **Symbol Mosaic** mają panel podglądu po prawej. Podgląd jest **na żądanie**: skonfiguruj opcje, a następnie kliknij **Generate Preview**. Nie ma żadnych automatycznych wyzwalaczy — nic nie renderuje się, dopóki o to nie poprosisz.
+Zarówno zakładka **Smart Photo Mosaic**, jak i **Symbol Mosaic** mają panel podglądu po prawej. Zdjęcie jest renderowane tylko **na żądanie**, po kliknięciu **Generate Preview**; zmiana opcji nigdy sama nie uruchamia renderu. Od razu pojawia się tylko to, co nie wymaga dopasowywania: wybór kształtu rysuje schemat kafelkowania z bieżącymi ramkami, a zaznaczenie grupy fontów pokazuje losowe znaki z niej.
 
-- Rozdzielczość podglądu: 512 px na krótszym boku (szybko; pełnorozdzielczościowy render nie jest tym objęty)
-- Szybkie powtarzane kliknięcia są debounce'owane (300 ms), więc renderuje się tylko ostatnie żądanie
-- Przycisk staje się aktywny po wczytaniu zarówno obrazu wejściowego, jak i indeksu
+- Trzy rozmiary podglądu: ¼, ½ (domyślny) i Full — 450, 900 i 1800 px na krótszym boku; render w pełnej rozdzielczości nie jest tym objęty
+- Ramki można zmieniać na gotowym podglądzie bez ponownego dopasowywania zdjęć
+- Szybkie zmiany są debounce'owane (300 ms), więc rysowana jest tylko ostatnia
 
 ---
 
@@ -284,8 +286,8 @@ Kilka części tego projektu było naprawdę nietrywialnych do zbudowania:
 
 - **Dokładne aperiodyczne kafelkowanie spectre.** Kształtu `spectre` nie da się ułożyć na żadnej regularnej siatce, więc silnik oblicza układ systemem podstawień dziewięciu metakafelków opracowanym przez autorów kształtu (Γ Δ Θ Λ Ξ Π Σ Φ Ψ, w tym „mistyczna" para Γ), przeniesionym do Pythona ze [wzorcowego kodu Craiga S. Kaplana](https://cs.uwaterloo.ca/~csk/spectre/). To wersja o prostych krawędziach, aperiodyczna, o ile nie używa się odbić lustrzanych; testy sprawdzają, że wszystkie kafelki mają tę samą skrętność i że kadr jest w pełni pokryty. Zobacz `src/spectre_tiling.py`.
 - **Maskowanie kafelków niewypukłych.** Kafelki kite i spectre są nieprostokątne; silnik renderuje każde zdjęcie w masce wielokąta i wypełnia obszar zewnętrzny wartością średnią, aby treść sąsiadów nigdy nie przeciekała przez granice kafelków.
-- **Typografia dopasowana gęstością w 44 blokach Unicode.** Indekser typo renderuje każdy obsługiwany glif, mierzy jego gęstość tuszu i pomija niezdefiniowane punkty kodowe przez `cmap` fontu, dzięki czemu w wyniku nie pojawiają się puste pola ".notdef" — co czyni czytelnymi nawet mozaiki złożone wyłącznie z hieroglifów czy klinopisu.
-- **Bezpieczny współbieżnie podgląd na żywo.** Schemat tokenu generacji plus podwójnie sprawdzany zamek (double-checked lock) na cache sąsiedztwa utrzymują renderowanie podglądu w tle wolne od wyścigów.
+- **Typografia dopasowana gęstością w ponad 50 blokach Unicode.** Indekser typo renderuje każdy obsługiwany glif, mierzy jego gęstość tuszu i pomija niezdefiniowane punkty kodowe przez `cmap` fontu, dzięki czemu w wyniku nie pojawiają się puste pola ".notdef" — co czyni czytelnymi nawet mozaiki złożone wyłącznie z hieroglifów czy klinopisu.
+- **Bezpieczny współbieżnie podgląd.** Schemat tokenu generacji plus podwójnie sprawdzany zamek (double-checked lock) na cache sąsiedztwa utrzymują renderowanie podglądu w tle wolne od wyścigów.
 
 ---
 
@@ -297,13 +299,13 @@ Neural-Mosaic jest zbudowany pod projekty, które potrzebują jednocześnie foto
 
 Zamień portret w mozaikę 16K złożoną z 2000–5000 **własnych** zdjęć danej osoby — archiwa z telefonu, eksporty z social mediów, albumy rodzinne. Wydrukowany w formacie 100×150 cm na płótnie, portret czyta się z drugiego końca pokoju, a z bliska każdy kafelek to prawdziwe wspomnienie.
 
-> **Dlaczego to działa:** silnik antypowtórzeniowy gwarantuje, że żadne pojedyncze zdjęcie nie dominuje, a kształt `kite` nadaje wydrukowi galeryjną, nieprostokątną geometrię.
+> **Dlaczego to działa:** silnik antypowtórzeniowy pilnuje, by pojedyncze zdjęcia nie dominowały, a kształt `kites` nadaje wydrukowi galeryjną, nieprostokątną geometrię.
 
 ### Wizualizacje marki i kampanii — obrazy hero z bibliotek produktowych lub UGC
 
 Zbuduj kampanijny obraz hero — logo, portret ambasadora, kluczowy symbol — z katalogu produktów lub treści tworzonych przez użytkowników. Eksportuj w 16K na billboardy i okładki raportów; ten sam render zmniejsz do 4K na reels i web. Jeden render → każdy kanał.
 
-> **Dlaczego to działa:** `Tile Tint (0–40%)` przesuwa kafelki ku palecie marki bez zacierania źródłowych obrazów; `Color Blend (0–30%)` daje łagodniejszy wariant na warstwy tła.
+> **Dlaczego to działa:** `Tile Tint (0–40%)` przesuwa kafelki ku palecie marki bez zacierania źródłowych obrazów; `Color Blend (0–40%)` daje łagodniejszy wariant na warstwy tła.
 
 ### Typograficzna sztuka ścienna — szkoły, księgarnie, kawiarnie, muzea
 
@@ -317,7 +319,7 @@ Twórz literackie lub edukacyjne plakaty silnikiem Symbol Mosaic: portret autora
 
 ### Silnik Smart — dopasowanie kolorów
 
-Każdy kafelek to **79-wymiarowy wektor cech**: siatka 5×5 komórek nałożona na tę część zdjęcia, którą pokaże kafelek (indeks przechowuje siatki dla siedmiu proporcji kafelka, od 1:3 do 3:1), opisanych średnimi wartościami LAB (L\*, a\*, b\*) (75 wymiarów) plus cztery cechy luminancji krawędzi. Ujmuje to dominujący kolor, przestrzenny gradient barw i lokalną strukturę krawędzi. Podczas renderu `cKDTree` znajduje najbliższe kafelki dla każdego sektora celu w milisekundach, nawet przy 400 000+ zaindeksowanych kafelkach. Indeks jest **zawsze** budowany w 79 wymiarach; flaga `--edge-aware` przełącza jedynie to, czy cztery cechy krawędzi są *używane* podczas dopasowania (wzajemnie wykluczająca się z odbiciem) — nie zmienia sposobu budowy indeksu.
+Każdy kafelek to **79-wymiarowy wektor cech**: siatka 5×5 komórek nałożona na tę część zdjęcia, którą pokaże kafelek (indeks przechowuje siatki dla siedmiu proporcji kafelka, od 1:3 do 3:1), opisanych średnimi wartościami LAB (L\*, a\*, b\*) (75 wymiarów) plus cztery cechy luminancji krawędzi. Ujmuje to dominujący kolor, przestrzenny gradient barw i lokalną strukturę krawędzi. Podczas renderu odległości każdego sektora od **wszystkich** kafelków są liczone jako mnożenie macierzy w float32, a kilkaset najbliższych trafia do etapu antypowtórzeń; działa to sprawnie także przy 400 000+ kafelkach. (`cKDTree` też jest w użyciu, ale tylko do ustalenia, które kafelki sąsiadują.) Indeks jest **zawsze** budowany w 79 wymiarach; flaga `--edge-aware` przełącza jedynie to, czy cztery cechy krawędzi są *używane* podczas dopasowania (wzajemnie wykluczająca się z odbiciem) — nie zmienia sposobu budowy indeksu.
 
 ### Silnik Typo — dopasowanie jasności
 
@@ -336,12 +338,12 @@ Każdy glif jest wstępnie zrenderowany, a jego **znormalizowana gęstość tusz
 
 ```mermaid
 flowchart LR
-    DL["Downloader<br/>Picsum · LoremFlickr · Openverse"] --> LIB["Tile Library<br/>data/library_*/tiles"]
-    LIB --> IDX["Indexer<br/>5x5 LAB → 75-dim"]
+    DL["Photos<br/>photo packs · museums · your own"] --> LIB["Tile Library<br/>data/library_*/tiles"]
+    LIB --> IDX["Indexer<br/>5x5 LAB grids + edges"]
     IDX --> SPKL[("smart_index.pkl")]
     FON["Fonts<br/>assets/fonts"] --> TIDX["Typo Indexer<br/>glyph ink density"]
     TIDX --> TPKL[("typo_index.pkl")]
-    SPKL --> SE["SmartEngine<br/>cKDTree match"]
+    SPKL --> SE["SmartEngine<br/>LAB matrix match"]
     TPKL --> TE["TypoEngine<br/>brightness match"]
     SRC["Source image"] --> SE
     SRC --> TE
@@ -355,37 +357,34 @@ Pełny graf zależności modułów: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Budowanie biblioteki kafelków
 
-Dostępne są dwa downloadery, w zależności od potrzeb.
+Mozaika jest tak dobra jak jej zdjęcia: na początek wystarczy kilka tysięcy różnorodnych.
 
-**Szybko i różnorodnie (bez klucza API):**
-
-```bash
-python -m src.fast_downloader
-```
-
-Pobiera darmowe zdjęcia z **Picsum Photos** i **LoremFlickr** (rotacja słów kluczowych dla różnorodności) do `data/tiles/`. Szybko, bez rejestracji, świetne na start.
-
-**Kuratorskie CC0 / domena publiczna (źródła muzealne):**
+**Pakiety zdjęć (zalecane).** Kliknij **Pakiet zdjęć** (**Photo Pack**) w panelu bocznym albo:
 
 ```bash
-python -m src.downloader_v2
+python -m src.photo_packs 5000               # albo 20000
+python -m src.photo_packs 5000 --free-only   # tylko licencje pozwalające na użytek komercyjny
 ```
 
-Uprzejmy, wieloźródłowy downloader pobierający dzieła na licencji Creative-Commons-Zero i z domeny publicznej z **Openverse** (główne), **Metropolitan Museum** i **Art Institute of Chicago**, w poziomach `starter` / `public` / `extended`. Klucz API Openverse (opcjonalny, podnosi limity zapytań) trafia do `.env` — zobacz `.env.example`.
+Pakiety to listy zdjęć z publicznego zbioru [COCO](https://cocodataset.org/), dobranych tak, by równo pokrywały kolory; pliki pobierają się z serwera COCO (ok. 0,75 GB dla 5000 zdjęć, 3 GB dla 20 000) do `data/library_packs/`. Zdjęcia, które już masz, są pomijane, a GUI na końcu tworzy indeks.
 
-Po pobraniu znormalizuj rozmiary i usuń uszkodzone pliki:
+> **Licencje.** Domyślnie ok. 60% zdjęć w pakiecie ma *niekomercyjne* licencje Creative Commons: nadają się do prywatnych wydruków, ale nie do niczego na sprzedaż ani do reklamy. **Tylko wolne licencje** (`--free-only`) je pomija. Plik `data/library_packs/LICENCES.csv` podaje licencję i stronę autora każdego zdjęcia.
+
+**Własne zdjęcia.** Kliknij **Dodaj własne zdjęcia…** (**Import Your Photos…**) albo wrzuć je do `data/library_private/tiles/`, a potem utwórz indeks (**Update / Create Index**).
+
+**Sztuka z muzeów.** Uprzejmy downloader obrazów CC0 i z domeny publicznej z Openverse, Metropolitan Museum, Art Institute of Chicago, NASA, Cleveland Museum of Art i Wikimedia Commons, w rozmiarach `starter` / `public` / `extended`. Rozmiar `starter` ma też przycisk w GUI. Klucz Openverse (opcjonalny, podnosi limity) trafia do `.env`.
 
 ```bash
-python -m src.optimizer
+python -m src.downloader_v2 starter
 ```
 
-Wrzuć własne zdjęcia wprost do `data/library_private/tiles/` — są indeksowane razem z resztą bez dodatkowych kroków.
+Zmniejszenie za dużych zdjęć i usunięcie uszkodzonych (**nadpisuje** pliki w bibliotece): `python -m src.optimizer`.
 
 ---
 
 ## Konfiguracja
 
-Skopiuj `.env.example` do `.env` i dostosuj:
+Opcjonalne: czytają je tylko downloadery i optymalizator. Skopiuj `.env.example` do `.env` i dostosuj:
 
 ```bash
 cp .env.example .env
@@ -393,11 +392,9 @@ cp .env.example .env
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
-| `TILE_SIZE` | `75` | Bazowy rozmiar kafelka w pikselach |
-| `TARGET_SHORT_SIDE` | `18000` | Legacy/wskazówka dla downloadera. **Rozdzielczość renderu ustala preset `--res`, nie ta wartość** — silnik Smart ją ignoruje |
-| `USE_CUDA` | `True` | Zarezerwowane dla opcjonalnego modułu głębi; silniki mozaiki działają wyłącznie na CPU |
-| `GHOSTING_OPACITY` | `0.25` | Krycie nakładki dla opcjonalnego przebiegu ghosting (0.0 = czysta mozaika) |
-| `NUM_TILES` | `300000` | **Cel pobierania** wyłącznie dla downloadera — *nie* limit dla indeksera ani silnika, które przetwarzają każdy znaleziony kafelek |
+| `NUM_TILES` | `300000` | Ile zdjęć pobiera starszy `src.fast_downloader`; to nie limit dla indeksera ani silnika |
+| `DOWNLOAD_SIZE` | `512` | Rozdzielczość, w której starszy `src.downloader` pobiera zdjęcia. Istniejące biblioteki 250 px: odzyskaj pełny rozmiar przez `python -m src.tools.upgrade_tiles` (COCO) do nakładki `data/tiles_hires` |
+| `OPTIMIZER_SHORT_SIDE` | `512` | Największy krótszy bok, do którego optymalizator zmniejsza zdjęcia, **nadpisując pliki** |
 | `OPENVERSE_CLIENT_ID` / `_SECRET` | puste | Opcjonalne dane logowania do API Openverse dla `downloader_v2` |
 
 ---
@@ -408,7 +405,7 @@ cp .env.example .env
 
 1. **Sidebar → „Update / Create Index"** — skanuje wszystkie skonfigurowane katalogi biblioteki kafelków (`data/library_*/tiles/` oraz legacy `data/tiles/`, zdefiniowane w `src/library_dirs.py`) i buduje `data/smart_index.pkl`. Uruchom raz po dodaniu zdjęć; kolejne wczytania trwają sekundy.
 2. **Sidebar → „Load Smart Index"** — wczytuje wcześniej zbudowany indeks do pamięci.
-3. **Zakładka: Smart Photo Mosaic** — wybierz obraz wejściowy, rozdzielczość, kształt kafelka i opcje. Kliknij **Generate Preview**, aby zobaczyć podgląd 512 px.
+3. **Zakładka: Smart Photo Mosaic** — wybierz obraz wejściowy, rozdzielczość, kształt kafelka i opcje. Kliknij **Generate Preview**, aby zobaczyć szybki podgląd.
 4. **Sidebar → „Set Output Folder"** + opcjonalnie **Project Name**.
 5. Kliknij **RENDER SMART MOSAIC**. Postęp jest logowany na żywo w konsoli sidebara. Plik zapisuje się jako `<ProjectName>_Smart_<timestamp>.jpg`.
 
@@ -424,7 +421,7 @@ cp .env.example .env
 1. **Zakładka: Tile Library → Refresh** — skanuje wszystkie katalogi biblioteki i leniwie ładuje miniatury (paginowane; cache w `data/.thumbs/`).
 2. Filtruj wg **Jasności**, **Tekstury** lub fragmentu nazwy pliku. Licznik pokazuje liczbę dopasowań z całości.
 3. Kliknij **LAB Coverage Map**, aby otworzyć okno gamy kolorów + różnorodności PCA.
-4. Klikaj kafelki, aby je **zaznaczyć** (fioletowe podświetlenie). Po zaznaczeniu co najmniej jednego, **Export Bad Tiles...** staje się aktywny i dopisuje je do `data/library_*/excluded.txt` (idempotentnie).
+4. Klikaj kafelki, aby je **zaznaczyć** (podświetlenie w kolorze motywu). Po zaznaczeniu co najmniej jednego, **Export Bad Tiles...** staje się aktywny i dopisuje je do `data/library_*/excluded.txt` (idempotentnie).
 
 ---
 
@@ -465,6 +462,13 @@ python -m src.cli batch ./input ./output --engine smart --res 8K --pattern '*.pn
 
 Nazwy wyjścia batcha są **bez znacznika czasu** — `{stem}_{engine}_{res}_{shape|mode}.ext` — więc ponowne uruchomienie tej samej komendy pomija już wyrenderowane pliki. Nieudane rendery są logowane, a uruchomienie kończy się kodem `1`.
 
+### `dzi` — wersja do przybliżania w przeglądarce
+
+```bash
+# Zamień gotową mozaikę w piramidę Deep Zoom dla OpenSeadragon
+python -m src.cli dzi output/mosaic.jpg ./moja_strona/tiles
+```
+
 ### Najczęstsze opcje
 
 | Opcja | Silnik | Domyślnie | Uwagi |
@@ -474,7 +478,7 @@ Nazwy wyjścia batcha są **bez znacznika czasu** — `{stem}_{engine}_{res}_{sh
 | `--index PATH` | oba | `data/<engine>_index.pkl` | Nadpisanie lokalizacji indeksu |
 | `--shape SHAPE` | smart | `square` | Dowolne z [49 kafelkowań](#kształty-kafelków) |
 | `--scale FLOAT` | oba | `1.0` | Mnożnik rozmiaru kafelka/glifu (0.5–2.0) |
-| `--blend FLOAT` | smart | `0.0` | Blend oryginału na mozaikę, 0.0–0.3 |
+| `--blend FLOAT` | smart | `0.0` | Blend oryginału na mozaikę, 0.0–0.4 |
 | `--tint FLOAT` | smart | `0.0` | Barwienie kafelka ku kolorowi sektora, 0.0–0.4 |
 | `--border` | smart | wyłączone | Zostaw równą ciemną przerwę między kafelkami |
 | `--grout {thin,medium,thick}` | smart | wyłączone | Rysuj linie fugi między kafelkami |
@@ -484,6 +488,7 @@ Nazwy wyjścia batcha są **bez znacznika czasu** — `{stem}_{engine}_{res}_{sh
 | `--grout-color COLOR` | smart | `black` | Kolor fugi |
 | `--no-mirror` | smart | odbicie wł. | Wyłącz poziome odbijanie kafelków |
 | `--edge-aware` | smart | wyłączone | Użyj 4 cech luminancji krawędzi przy dopasowaniu (indeks zawsze 79-wym.; wzajemnie wyklucza się z odbiciem) |
+| `--save-used-tiles` | smart | wyłączone | Zapisz też listę użytych zdjęć jako JSON |
 | `--mode {black_on_white,white_on_black}` | typo | `black_on_white` | Tryb renderu symboli |
 | `--font-groups GROUP ...` | typo | wszystkie | Podzbiór: `A_cjk` · `B_ancient` · `C_symbols` · `D_latin_clean` · `E_decorative` · `F_handwriting` · `G_uncategorized` |
 | `--variation INT` | typo | `20` | Okno gęstości glifów |
@@ -499,26 +504,29 @@ Logi trafiają do `logs/cli.log` oraz na stdout. Uruchom `python -m src.cli --he
 Neural-Mosaic/
 ├── src/
 │   ├── gui.py              # Entry point — aplikacja CustomTkinter (3 zakładki)
-│   ├── engine_smart.py     # Silnik fotomozaiki z dopasowaniem koloru (LAB + cKDTree)
+│   ├── engine_smart.py     # Silnik fotomozaiki z dopasowaniem koloru (LAB)
 │   ├── engine_typo.py      # Silnik mozaiki typograficznej / glifowej
 │   ├── shape_groups.py     # Grupy i supergrupy kafelków: układy dla każdego kształtu
 │   ├── spectre_tiling.py   # System podstawień aperiodycznego monokafelka spectre
 │   ├── preview.py          # PreviewRenderer — render w tle z debounce 300 ms
-│   ├── cli.py              # Bezgłowe CLI: podkomendy render + batch
+│   ├── cli.py              # Bezgłowe CLI: podkomendy render, batch i dzi
 │   ├── indexer_smart.py    # Buduje data/smart_index.pkl
 │   ├── indexer_typo.py     # Buduje data/typo_index.pkl
 │   ├── font_groups.py      # Definicje grup fontów dla silnika typo
 │   ├── library_dirs.py     # Jedno źródło prawdy dla ścieżek biblioteki kafelków
-│   ├── fast_downloader.py  # Szybki downloader (Picsum + LoremFlickr)
-│   ├── downloader_v2.py    # Uprzejmy downloader CC0/PD (Openverse, Met, Art Institute)
+│   ├── i18n.py             # Języki programu (słowniki w assets/lang/)
+│   ├── photo_packs.py      # Gotowe pakiety zdjęć z COCO
+│   ├── downloader_v2.py    # Uprzejmy downloader CC0/PD (muzea, NASA, Openverse, Wikimedia)
 │   ├── optimizer.py        # Normalizacja i czyszczenie obrazów
 │   ├── ai_core.py          # Model głębi MiDaS (zachowany pod przyszłe funkcje depth-aware)
 │   └── config.py           # Dataclass ustawień (czyta .env)
 ├── assets/
 │   ├── fonts/              # Dołączone fonty .ttf / .otf (+ licenses/)
+│   ├── lang/               # Tłumaczenia programu, jeden JSON na język
+│   ├── packs/              # Listy zdjęć w pakietach
 │   └── examples/           # Obrazy do galerii
 ├── data/
-│   ├── library_*/tiles/    # Biblioteki kafelków: starter, public, public_2, extended, private (zob. src/library_dirs.py)
+│   ├── library_*/tiles/    # Biblioteki kafelków: packs, starter, public, public_2, extended, private (zob. src/library_dirs.py)
 │   ├── tiles/              # Legacy: katalog docelowy downloadera
 │   └── .thumbs/            # Cache miniatur (runtime, poza repo)
 ├── tests/
@@ -533,7 +541,7 @@ Neural-Mosaic/
 ## Wymagania
 
 - Python 3.10+
-- `customtkinter`, `Pillow`, `numpy`, `scipy`, `scikit-image`, `scikit-learn`, `matplotlib`, `fonttools`, `tqdm`
+- `customtkinter`, `Pillow`, `numpy`, `scipy`, `scikit-image`, `scikit-learn`, `opencv-python-headless`, `matplotlib`, `fonttools`, `imagehash`, `requests`, `aiohttp`, `python-dotenv`, `tqdm`
 - PyTorch (opcjonalnie — tylko dla uśpionego modułu głębi)
 
 Pełna lista: `requirements.txt`.
@@ -542,17 +550,17 @@ Pełna lista: `requirements.txt`.
 
 ## Wydajność
 
-Zmierzone na: **i5-12500H · 32 GB DDR4** (silniki działają na CPU; GPU nie jest używane). Odtworzysz przez `python -m tests.benchmark`.
+Zmierzone na: **i5-12500H · 32 GB DDR4** (silniki działają na CPU; GPU nie jest używane). Biblioteka ok. 455 000 zdjęć, grudzień 2026. Odtworzysz przez `python -m tests.benchmark`.
 
 <!-- BENCHMARK:START -->
 | Operacja | Czas |
 |---|---|
-| Indeks 10 000 kafelków | 19 s |
-| Indeks 50 000 kafelków | 1,5 min |
-| Render 4K · kafelki kwadratowe | 7,8 s |
-| Render 8K · kafelki heksagonalne | 35 s |
-| Render 16K · kafelki kite | 5,9 min |
-| Symbol mosaic 8K · czarne na białym | 24 s |
+| Indeks 10 000 kafelków | 16 s |
+| Indeks 50 000 kafelków | 1,4 min |
+| Render 4K · kafelki kwadratowe | 8,9 s |
+| Render 8K · kafelki heksagonalne | 37 s |
+| Render 16K · kafelki `kites` | 4,7 min |
+| Symbol mosaic 8K · czarne na białym | 22 s |
 <!-- BENCHMARK:END -->
 
 > Pojedyncza kolumna „Czas" jest celowa — oba silniki działają na CPU, więc nie ma osobnej ścieżki GPU. 16K z kształtem niewypukłym (kite/spectre) to ciężki skrajny przypadek; kształty prostokątne i niższe rozdzielczości są znacznie szybsze.
@@ -561,7 +569,7 @@ Zmierzone na: **i5-12500H · 32 GB DDR4** (silniki działają na CPU; GPU nie je
 
 ### Inżynieria wydajności — zejście z ~10 GB do ~4 GB przy 16K
 
-Ścieżka 16K początkowo osiągała szczyt ~10 GB RAM i zajmowała ~21 minut na render. Profilowanie sprowadziło to do **3,9 GB i 5,9 minuty — bez zmiany ani jednego piksela wyjścia.** To zwięzłe studium przypadku w duchu *zmierz → przypisz → napraw pod inwariantem*:
+Ścieżka 16K początkowo osiągała szczyt ~10 GB RAM i zajmowała ~21 minut na render. Profilowanie sprowadziło to do **3,9 GB i 5,9 minuty — bez zmiany ani jednego piksela wyjścia.** (Liczby z tamtego czasu; aktualne są w tabeli wyżej.) To zwięzłe studium przypadku w duchu *zmierz → przypisz → napraw pod inwariantem*:
 
 **1 · Uczyń szczyt mierzalnym.** Benchmark próbkował RSS tylko przed i po renderze, więc prawdziwy skok — chwilowy, znikający w milisekundach — nigdy się nie pojawiał. Wątek samplujący co 50 ms (`PeakRAMSampler`, `tests/benchmark.py`) rejestruje teraz rzeczywisty szczyt całego przebiegu.
 
@@ -582,7 +590,7 @@ Przyspieszenie przyszło za darmo: float32 GEMM wyparł float64 `cdist`, więc d
 
 ## Przewodnik rozmiarów wydruku
 
-Maksymalne zalecane wymiary wydruku dla każdej rozdzielczości, przy dwóch typowych ustawieniach DPI (wymiary pikselowe silnika Smart; silnik Symbol używa porównywalnego budżetu).
+Maksymalne zalecane wymiary wydruku dla każdej rozdzielczości, przy dwóch typowych ustawieniach DPI (wymiary pikselowe silnika Smart).
 
 | Rozdzielczość | Piksele | @ 300 DPI (jakość foto) | @ 150 DPI (duży format) | Najlepsze do |
 |---|---|---|---|---|
@@ -591,7 +599,7 @@ Maksymalne zalecane wymiary wydruku dla każdej rozdzielczości, przy dwóch typ
 | **4K** | 3840 × 2160 | 33 × 18 cm | 65 × 37 cm | Wydruk A3 w ramce |
 | **2K** | 1920 × 1080 | 16 × 9 cm | 33 × 18 cm | Wkładka A5, wyświetlacz cyfrowy |
 
-> Orientacje pionowe zamieniają szerokość z wysokością. Symbol Mosaic obsługuje 4K / 8K / 16K; Smart Photo Mosaic obsługuje wszystkie cztery.
+> Orientacje pionowe zamieniają szerokość z wysokością. Wymiary dotyczą obrazu 16:9; przy innych proporcjach silnik Smart zachowuje dłuższy bok. Silnik Symbol tworzy obraz o szerokości 4500 / 9000 / 16 000 px w 4K / 8K / 16K.
 
 ---
 
@@ -609,11 +617,14 @@ Każda iteracja zachowała logikę antypowtórzeniową i wielokształtną geomet
 
 ## Plany rozwoju
 
-- [x] Ręczny podgląd na żądanie w GUI — 512 px krótszy bok, obie zakładki
+- [x] Podgląd na żądanie w GUI, z natychmiastowymi schematami kafelkowań i próbkami znaków
 - [x] Przeglądarka biblioteki kafelków — siatka miniatur, mapa pokrycia LAB, wybór i eksport wykluczeń kafelków
 - [x] Tryb CLI do przetwarzania wsadowego — zobacz [Użycie CLI](#użycie-cli)
 - [x] Wsparcie prawdziwych (nie-ASCII) pism we wszystkich siedmiu grupach fontów — hieroglify, klinopis, matematyka, emoji, arabski/bengalski/syngaleski
 - [x] Eksport do deep-zoom (DZI) — podkomenda CLI `dzi` + przycisk GUI „Export Deep Zoom", napędza [galerię na żywo](https://piotr1686.github.io/Neural-Mosaic/viewer.html)
+- [x] Pakiety 5000 i 20 000 zdjęć jednym kliknięciem, z informacją o licencjach
+- [x] Program po polsku i po angielsku
+- [ ] Instalator dla Windows: uruchomienie bez instalowania Pythona
 - [ ] System wtyczek dla własnych kształtów kafelków
 
 ---
@@ -621,18 +632,19 @@ Każda iteracja zachowała logikę antypowtórzeniową i wielokształtną geomet
 ## Znane ograniczenia
 
 - Render 16K trzyma całe płótno w pamięci; render 16K niewypukły (kite/spectre) osiąga szczyt rzędu ~4 GB RAM (square/hexagon są lżejsze). Wyjście nie jest jeszcze dzielone na fragmenty.
+- Polska wersja obejmuje sam program; techniczne komunikaty silników w konsoli pozostają po angielsku.
 - GUI jest zorientowane na Windows. CustomTkinter działa na Linux/macOS, ale obsługa fontów i założenia co do ścieżek plików są pod Windows.
-- Tile Tint używa interpolacji liniowej per-piksel w przestrzeni RGB. Wariant w przestrzeni LAB jest w planach rozwoju; obecna wersja RGB daje widoczne, przewidywalne rezultaty.
+- Tile Tint używa interpolacji liniowej per-piksel w przestrzeni RGB.
 - Hostowana przeglądarka Deep Zoom zawiera trzy pełne mozaiki 16K (foto · symbol · spectre) plus dwa kształty 8K; pełne piramidy to łącznie ~165 MB, z zapasem w budżecie GitHub Pages.
 - Filtr CC0/PD w `downloader_v2` ufa metadanym źródła — rzadkie fałszywe trafienia na treściach wgrywanych przez użytkowników są zgłaszane do źródeł.
-- Repozytorium jest duże (~220 MB hostowanych kafelków Deep Zoom 16K dla galerii na żywo + ≈120 MB dołączonej biblioteki fontów + historia gita); świeży klon pobiera rzędu ~400 MB. Kafelki i fonty są commitowane dla bezproblemowej konfiguracji (galeria na żywo + Symbol Mosaic), więc pierwszy klon zajmuje kilka minut przy typowym łączu.
+- Repozytorium jest duże (~220 MB hostowanych kafelków Deep Zoom 16K dla galerii na żywo + ≈120 MB dołączonej biblioteki fontów + historia gita); świeży klon pobiera ok. 420 MB. Kafelki i fonty są commitowane dla bezproblemowej konfiguracji (galeria na żywo + Symbol Mosaic), więc pierwszy klon zajmuje kilka minut przy typowym łączu.
 
 ---
 
 ## Rozwiązywanie problemów
 
 **P: `downloader_v2` zwraca 429 Too Many Requests**
-O: Odczekaj ~1 godzinę. Poziom `starter` działa bez klucza; dla `public` / `extended` zarejestruj klucz Openverse (zobacz `.env.example`). `fast_downloader` (Picsum/LoremFlickr) nie potrzebuje klucza.
+O: Odczekaj ~1 godzinę. Poziom `starter` działa bez klucza; dla `public` / `extended` zarejestruj klucz Openverse (zobacz `.env.example`). Pakiety zdjęć nie potrzebują klucza i nie mają takiego limitu.
 
 **P: Render 16K zawodzi lub się wykrzacza**
 O: Zamknij inne aplikacje i upewnij się, że masz kilka GB wolnego RAM (16K niewypukły osiąga szczyt rzędu ~4 GB). Alternatywnie renderuj w 8K.
@@ -656,7 +668,7 @@ Wkład, zgłoszenia i propozycje funkcji są mile widziane. Zobacz [CONTRIBUTING
 
 ## Podziękowania
 
-- [Picsum Photos](https://picsum.photos/) i [LoremFlickr](https://loremflickr.com/) — szybkie domyślne źródła kafelków
+- [Zbiór COCO](https://cocodataset.org/) i autorzy z serwisu Flickr, których zdjęcia wypełniają pakiety
 - [Openverse](https://openverse.org/), [The Metropolitan Museum of Art](https://metmuseum.github.io/) i [Art Institute of Chicago](https://api.artic.edu/) — dzieła CC0 / domena publiczna dla kuratorskiego downloadera
 - [Google Noto Fonts](https://fonts.google.com/noto) — większość dołączonej biblioteki glifów
 - [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) — nowoczesny framework GUI w ciemnym motywie

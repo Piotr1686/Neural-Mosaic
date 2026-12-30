@@ -6,7 +6,7 @@
 
 **English** · [Polski](README.pl.md)
 
-> Turn any photograph into a high-resolution mosaic — assembled from thousands of real images or typographic glyphs. Desktop app, renders up to 16K, with manual on-demand preview.
+> Turn any photograph into a high-resolution mosaic — assembled from thousands of real images or typographic glyphs. Desktop app, renders up to 16K, in English and Polish.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue?style=flat-square&logo=python&logoColor=white&color=3776AB)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
@@ -68,20 +68,20 @@
 
 ## Gallery
 
-### Smart Photo Mosaic — one portrait, many tile geometries
+### Smart Photo Mosaic — many tile geometries
 
 <p align="center">
   <img src="assets/examples/source_portrait.jpg" width="30%" alt="Source" />
   <img src="assets/examples/mosaic_portrait_square.jpg" width="30%" alt="Square tiles" />
   <img src="assets/examples/mosaic_portrait_triangle.jpg" width="30%" alt="Triangle tiling" />
 </p>
-<p align="center"><em>Left: source image · Center: square tiles · Right: triangle tiling</em></p>
+<p align="center"><em>Left: a source photo · Center and right: other photos in square and triangle tiles</em></p>
 
 <p align="center">
   <img src="assets/examples/mosaic_portrait_hexagon.jpg" width="44%" alt="Hexagon tiling" />
   <img src="assets/examples/mosaic_portrait_kite.jpg" width="44%" alt="Kite tiling" />
 </p>
-<p align="center"><em>Left: hexagon (honeycomb) · Right: kite — a non-rectangular diamond geometry on a hexagonal grid</em></p>
+<p align="center"><em>Left: <code>hexagon</code>, the parrot from above · Right: <code>kites</code>, six kites in every hexagon</em></p>
 
 <details>
 <summary>🔍 Tile detail — click to expand</summary>
@@ -179,6 +179,8 @@ pip install -r requirements.txt
 python -m src.gui
 ```
 
+Then, in the program: click **Photo Pack: 5,000**, wait for the index, select an image and render. The interface is in **English and Polish** (*Appearance & Language…*).
+
 > **GPU note:** the mosaic engines run entirely on **CPU** — no GPU is required. PyTorch is only used by an optional, currently-dormant depth module; install the matching [PyTorch build](https://pytorch.org/get-started/locally/) only if you plan to experiment with it.
 >
 > **Fonts for the Symbol Mosaic are bundled** in `assets/fonts/` — nothing to download. To add your own, drop `.ttf` / `.otf` files there and re-scan from the GUI.
@@ -191,7 +193,7 @@ Neural-Mosaic is a standalone desktop tool with two independent creative engines
 
 ### Smart Photo Mosaic
 
-Reconstructs the target image by tiling it with photographs from your library. Matching is done in **CIE-LAB colour space** using a 5×5 regional grid per tile (75 dimensions), which preserves both overall hue and local colour transitions. A `cKDTree` index searches hundreds of thousands of candidates in milliseconds.
+Reconstructs the target image by tiling it with photographs from your library. Matching is done in **CIE-LAB colour space** using a 5×5 regional grid per tile (75 dimensions), which preserves both overall hue and local colour transitions. Every sector is compared with every tile in the library, as one large matrix product on the CPU, so the best match is never missed.
 
 | Control | Options |
 |---|---|
@@ -201,7 +203,7 @@ Reconstructs the target image by tiling it with photographs from your library. M
 | Allow Mirroring | Horizontally flips tiles on the fly, doubling the effective library without using extra disk |
 | Tile Borders | Off · uniform gap · grout lines (`thin` / `medium` / `thick`) in 12 stroke styles and a choice of colours |
 | Outline level | Each tile · Groups · Super-groups — see [Tile groups](#tile-groups) |
-| Color Blend | 0%–30% — blends the original photo over the mosaic for softer transitions |
+| Color Blend | 0%–40% — blends the original photo over the mosaic for softer transitions |
 | Tile Tint | 0%–40% — shifts each tile toward the target sector mean for tighter colour accuracy |
 
 The **`kites`** shape splits each flat-topped hexagon into 6 kites and renders every kite as its own photo (deltoidal trihexagonal grid). The **`spectre`** shape tiles the image with the aperiodic monotile from 2023, always in one handedness — see [Tech Highlights](#tech-highlights).
@@ -224,9 +226,9 @@ Grout does not have to follow every tile. In **every one of the 49 shapes** the 
 
 - **Layouts.** Each shape offers three ways of grouping its tiles; `square`, `triangle`, `hexagon`, `kites`, `poincare` and `penrose` also keep their classic one. The GUI shows them as clickable miniatures and remembers your choice for each shape.
 - **Preview.** The shape scheme zooms with the tile size, so whole super-groups fit in view. **Colour groups** paints groups instead of single tiles, and five colour palettes are available.
-- **Background.** *Appearance…* offers five window themes with a spectre-tile pattern.
+- **Background.** *Appearance & Language…* offers five window themes with a spectre-tile pattern.
 
-**Anti-repetition system.** A neighbour constraint discourages any tile from the same source image touching itself, combined with a frequency penalty that grows as a tile is reused. Together they stop any single photograph from dominating the composition (details in [How It Works](#how-it-works)).
+**Anti-repetition system.** A photograph is not used twice within a few tiles of itself, and a frequency penalty that grows with every reuse favours photos not used yet. Together they keep single photographs from dominating the composition (details in [How It Works](#how-it-works)).
 
 ### Symbol Mosaic (Typo)
 
@@ -234,7 +236,7 @@ Reconstructs the target using typographic glyphs instead of photographs. Each ce
 
 | Control | Options |
 |---|---|
-| Output resolution | 2K · 4K · 8K · **16K** |
+| Output resolution | 4K · 8K · **16K** (the CLI also accepts 2K) |
 | Symbol size multiplier | 0.5 · 0.75 · 1.0 · 1.75 · 2.0 |
 | Style mode | `black_on_white` · `white_on_black` |
 | Font groups | CJK · Ancient · Symbols · Latin · Decorative · Handwriting · Other |
@@ -263,18 +265,18 @@ The **Tile Library** tab lets you inspect, filter and curate the collection befo
 | Filters | **Lightness** (Dark / Mid / Bright), **Texture** (Flat / Textured), **Filename** substring |
 | Sort | Name A–Z / Z–A, Newest first, Oldest first |
 | LAB Coverage Map | matplotlib popup: a\*–b\* hex-bin gamut coverage + PCA diversity scatter for the full index |
-| Tile selection | Click any tile to mark it (purple highlight); click again to deselect |
+| Tile selection | Click any tile to mark it (highlighted in the theme colour); click again to deselect |
 | Export Bad Tiles | Saves selected filenames to `data/library_*/excluded.txt` — idempotent, safe to re-run |
 
 `excluded.txt` is read by future index rebuilds to skip known-bad tiles without deleting the originals.
 
 ### Manual Preview
 
-Both the **Smart Photo Mosaic** and **Symbol Mosaic** tabs have a preview pane on the right. The preview is **on-demand**: configure your options, then click **Generate Preview**. There are no automatic triggers — nothing renders until you ask for it.
+Both the **Smart Photo Mosaic** and **Symbol Mosaic** tabs have a preview pane on the right. A photo is only rendered **on demand**, when you click **Generate Preview**; changing options never starts a render by itself. What does appear at once is free of matching: picking a tile shape draws its tiling scheme with the current borders, and ticking a font group shows random glyphs from it.
 
-- Preview resolution: 512 px on the short edge (fast; the full-resolution render is unaffected)
-- Rapid repeat clicks are debounced (300 ms) so only the final request renders
-- The button is enabled once both an input image and an index are loaded
+- Three preview sizes: ¼, ½ (default) and Full — 450, 900 and 1,800 px on the short edge; the full-resolution render is unaffected
+- Borders can be restyled on top of a finished preview without matching the photos again
+- Rapid changes are debounced (300 ms), so only the last one is drawn
 
 ---
 
@@ -284,8 +286,8 @@ A few parts of this project were genuinely non-trivial to build:
 
 - **Exact aperiodic spectre tiling.** The `spectre` shape cannot sit on any regular grid, so the engine computes the tiling with the authors' nine-metatile substitution system (Γ Δ Θ Λ Ξ Π Σ Φ Ψ, including the Γ "mystic" pair), ported to Python from [Craig S. Kaplan's reference code](https://cs.uwaterloo.ca/~csk/spectre/). This is the straight-edged version of the tile, which is aperiodic as long as mirror images are not used; tests check that every tile has the same handedness and that the frame is fully covered. See `src/spectre_tiling.py`.
 - **Non-convex tile masking.** Kite and spectre tiles are non-rectangular; the engine renders each photo into a polygon mask and mean-fills the outside so neighbouring content never leaks across tile borders.
-- **Density-matched typography across 44 Unicode blocks.** The typo indexer renders every supported glyph, measures its ink density, and skips undefined codepoints via the font's `cmap` so no ".notdef" tofu boxes scatter through the output — making even hieroglyph- and cuneiform-only mosaics readable.
-- **Concurrency-safe live preview.** A generation-token scheme plus a double-checked lock on the neighbour-adjacency cache keep background preview renders race-free.
+- **Density-matched typography across more than 50 Unicode blocks.** The typo indexer renders every supported glyph, measures its ink density, and skips undefined codepoints via the font's `cmap` so no ".notdef" tofu boxes scatter through the output — making even hieroglyph- and cuneiform-only mosaics readable.
+- **Concurrency-safe preview.** A generation-token scheme plus a double-checked lock on the neighbour-adjacency cache keep background preview renders race-free.
 
 ---
 
@@ -297,13 +299,13 @@ Neural-Mosaic is built for projects that need both photographic detail *and* phy
 
 Turn a portrait into a 16K mosaic assembled from 2,000–5,000 of someone's **own** photos — phone archives, social exports, family albums. Printed at 100×150 cm on canvas, the portrait reads across the room while every tile up close is a real memory.
 
-> **Why it works:** the anti-repetition engine guarantees no single photograph dominates, and the `kite` shape gives the print a gallery-ready, non-rectangular geometry.
+> **Why it works:** the anti-repetition engine keeps single photographs from dominating, and the `kites` shape gives the print a gallery-ready, non-rectangular geometry.
 
 ### Brand & Campaign Visuals — hero images from product or UGC libraries
 
 Build a campaign hero — logo, ambassador portrait, key symbol — from a product catalogue or user-generated content. Export at 16K for billboards and report covers; downscale the same render to 4K for reels and web. One render → every channel.
 
-> **Why it works:** `Tile Tint (0–40%)` nudges tiles toward the brand palette without erasing each source image; `Color Blend (0–30%)` produces a softer variant for background layers.
+> **Why it works:** `Tile Tint (0–40%)` nudges tiles toward the brand palette without erasing each source image; `Color Blend (0–40%)` produces a softer variant for background layers.
 
 ### Typography Wall Art — schools, bookstores, cafés, museums
 
@@ -317,7 +319,7 @@ Compose literary or educational posters with the Symbol Mosaic engine: an author
 
 ### Smart Engine — colour matching
 
-Every tile is a **79-dimensional feature vector**: a 5×5 grid of cells, laid over the part of the photo the tile will show (the index keeps a grid for seven tile proportions, from 1:3 to 3:1), described by their mean LAB (L\*, a\*, b\*) values (75 dims) plus four edge-luminance features. This captures the dominant colour, the spatial colour gradient and local edge structure. At render time a `cKDTree` finds the nearest tiles for each sector of the target in milliseconds, even with 400,000+ tiles indexed. The index is **always** built at 79 dimensions; the `--edge-aware` flag only switches whether the four edge features are *used* during matching (mutually exclusive with mirroring) — it does not change how the index is built.
+Every tile is a **79-dimensional feature vector**: a 5×5 grid of cells, laid over the part of the photo the tile will show (the index keeps a grid for seven tile proportions, from 1:3 to 3:1), described by their mean LAB (L\*, a\*, b\*) values (75 dims) plus four edge-luminance features. This captures the dominant colour, the spatial colour gradient and local edge structure. At render time the distances from each sector to **all** tiles are computed as a float32 matrix product, and the closest few hundred go on to the anti-repetition step; this stays practical with 400,000+ tiles. (A `cKDTree` is used too, but only to find which tiles are neighbours.) The index is **always** built at 79 dimensions; the `--edge-aware` flag only switches whether the four edge features are *used* during matching (mutually exclusive with mirroring) — it does not change how the index is built.
 
 ### Typo Engine — brightness matching
 
@@ -336,12 +338,12 @@ Each glyph is pre-rendered and its **normalised ink density** (fraction of dark 
 
 ```mermaid
 flowchart LR
-    DL["Downloader<br/>Picsum · LoremFlickr · Openverse"] --> LIB["Tile Library<br/>data/library_*/tiles"]
-    LIB --> IDX["Indexer<br/>5x5 LAB → 75-dim"]
+    DL["Photos<br/>photo packs · museums · your own"] --> LIB["Tile Library<br/>data/library_*/tiles"]
+    LIB --> IDX["Indexer<br/>5x5 LAB grids + edges"]
     IDX --> SPKL[("smart_index.pkl")]
     FON["Fonts<br/>assets/fonts"] --> TIDX["Typo Indexer<br/>glyph ink density"]
     TIDX --> TPKL[("typo_index.pkl")]
-    SPKL --> SE["SmartEngine<br/>cKDTree match"]
+    SPKL --> SE["SmartEngine<br/>LAB matrix match"]
     TPKL --> TE["TypoEngine<br/>brightness match"]
     SRC["Source image"] --> SE
     SRC --> TE
@@ -355,37 +357,34 @@ Full module dependency graph: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Building the Tile Library
 
-Two downloaders are provided, depending on what you need.
+A mosaic is only as good as its photos: a few thousand varied ones are enough to start.
 
-**Quick & varied (no API key):**
-
-```bash
-python -m src.fast_downloader
-```
-
-Fetches free photos from **Picsum Photos** and **LoremFlickr** (keyword-rotated for variety) into `data/tiles/`. Fast, no registration, great for getting started.
-
-**Curated CC0 / public-domain (museum sources):**
+**Photo packs (recommended).** Click **Photo Pack** in the sidebar, or:
 
 ```bash
-python -m src.downloader_v2
+python -m src.photo_packs 5000               # or 20000
+python -m src.photo_packs 5000 --free-only   # only licences that allow commercial use
 ```
 
-A polite, multi-source downloader pulling Creative-Commons-Zero and public-domain artwork from **Openverse** (primary), the **Metropolitan Museum** and the **Art Institute of Chicago**, in `starter` / `public` / `extended` tiers. An Openverse API key (optional, raises rate limits) goes in `.env` — see `.env.example`.
+The packs are lists of photos from the public [COCO](https://cocodataset.org/) dataset, chosen to cover colours evenly; the files come from COCO's own server (about 0.75 GB for 5,000 photos, 3 GB for 20,000) into `data/library_packs/`. Photos you already have are skipped, and the GUI builds the index at the end.
 
-After downloading, normalise sizes and drop corrupt files:
+> **Licences.** By default about 60% of the photos in a pack have *non-commercial* Creative Commons licences: fine for private prints, not for anything you sell or advertise with. **Free licences only** (`--free-only`) leaves them out. `data/library_packs/LICENCES.csv` lists the licence and the author's page of every photo.
+
+**Your own photos.** Click **Import Your Photos…**, or drop them into `data/library_private/tiles/`, then click **Update / Create Index**.
+
+**Museum & open art.** A polite downloader for CC0 and public-domain images from Openverse, the Metropolitan Museum, the Art Institute of Chicago, NASA, the Cleveland Museum of Art and Wikimedia Commons, in `starter` / `public` / `extended` sizes. The `starter` size is also a button in the GUI. An Openverse key (optional, raises rate limits) goes in `.env`.
 
 ```bash
-python -m src.optimizer
+python -m src.downloader_v2 starter
 ```
 
-Drop your own photos straight into `data/library_private/tiles/` — they are indexed alongside the rest with no extra steps.
+To shrink oversized photos and drop corrupt files (this **overwrites** the files in the library): `python -m src.optimizer`.
 
 ---
 
 ## Configuration
 
-Copy `.env.example` to `.env` and adjust:
+Optional: only the downloaders and the optimiser read these. Copy `.env.example` to `.env` and adjust:
 
 ```bash
 cp .env.example .env
@@ -393,13 +392,9 @@ cp .env.example .env
 
 | Variable | Default | Description |
 |---|---|---|
-| `TILE_SIZE` | `75` | Render placement grid, in pixels — **not** the stored tile size |
-| `DOWNLOAD_SIZE` | `512` | Resolution the downloader fetches tiles at. Decoupled from `TILE_SIZE` so tiles stay sharp at high `tile_scale`. Existing 250 px libraries: recover per-tile with `python -m src.tools.upgrade_tiles` (COCO) into the `data/tiles_hires` overlay |
+| `NUM_TILES` | `300000` | How many photos the legacy `src.fast_downloader` fetches; not a limit for the indexer or the engine |
+| `DOWNLOAD_SIZE` | `512` | Resolution at which the legacy `src.downloader` fetches photos. Existing 250 px libraries: recover per-tile with `python -m src.tools.upgrade_tiles` (COCO) into the `data/tiles_hires` overlay |
 | `OPTIMIZER_SHORT_SIDE` | `512` | Max short side the optimiser downscales to, **in-place/destructive** (was 250, which softened the library) |
-| `TARGET_SHORT_SIDE` | `18000` | Legacy/downloader hint. **The render resolution is fixed by the `--res` preset, not this value** — the Smart engine ignores it |
-| `USE_CUDA` | `True` | Reserved for the optional depth module; the mosaic engines are CPU-only |
-| `GHOSTING_OPACITY` | `0.25` | Overlay opacity for the optional ghosting pass (0.0 = pure mosaic) |
-| `NUM_TILES` | `300000` | **Download target** for the downloader only — *not* a cap on the indexer or engine, which process every tile they find |
 | `OPENVERSE_CLIENT_ID` / `_SECRET` | empty | Optional Openverse API credentials for `downloader_v2` |
 
 ---
@@ -410,7 +405,7 @@ cp .env.example .env
 
 1. **Sidebar → "Update / Create Index"** — scans every configured tile-library directory (`data/library_*/tiles/` and the legacy `data/tiles/`, defined in `src/library_dirs.py`) and builds `data/smart_index.pkl`. Run once after adding photos; later loads take seconds.
 2. **Sidebar → "Load Smart Index"** — loads the pre-built index into memory.
-3. **Tab: Smart Photo Mosaic** — select the input image, choose resolution, tile shape and options. Click **Generate Preview** to see a 512 px proof.
+3. **Tab: Smart Photo Mosaic** — select the input image, choose resolution, tile shape and options. Click **Generate Preview** for a quick proof.
 4. **Sidebar → "Set Output Folder"** + optionally a **Project Name**.
 5. Click **RENDER SMART MOSAIC**. Progress is logged live in the sidebar console. The file is saved as `<ProjectName>_Smart_<timestamp>.jpg`.
 
@@ -426,7 +421,7 @@ cp .env.example .env
 1. **Tab: Tile Library → Refresh** — scans all library directories and loads thumbnails lazily (paginated; cached in `data/.thumbs/`).
 2. Filter by **Lightness**, **Texture** or filename substring. The counter shows matches out of the total.
 3. Click **LAB Coverage Map** for the colour-gamut + PCA-diversity popup.
-4. Click tiles to **select** (purple highlight). With at least one selected, **Export Bad Tiles...** becomes active and appends them to `data/library_*/excluded.txt` (idempotent).
+4. Click tiles to **select** (highlighted in the theme colour). With at least one selected, **Export Bad Tiles...** becomes active and appends them to `data/library_*/excluded.txt` (idempotent).
 
 ---
 
@@ -467,6 +462,13 @@ python -m src.cli batch ./input ./output --engine smart --res 8K --pattern '*.pn
 
 Batch output names are **timestamp-free** — `{stem}_{engine}_{res}_{shape|mode}.ext` — so re-running the same command skips already-rendered files. Failed renders are logged and the run exits with code `1`.
 
+### `dzi` — zoomable web version
+
+```bash
+# Turn a finished mosaic into a Deep Zoom pyramid for OpenSeadragon
+python -m src.cli dzi output/mosaic.jpg ./my_site/tiles
+```
+
 ### Common options
 
 | Option | Engine | Default | Notes |
@@ -476,7 +478,7 @@ Batch output names are **timestamp-free** — `{stem}_{engine}_{res}_{shape|mode
 | `--index PATH` | both | `data/<engine>_index.pkl` | Override index location |
 | `--shape SHAPE` | smart | `square` | Any of the [49 tilings](#tile-shapes) |
 | `--scale FLOAT` | both | `1.0` | Tile/glyph size multiplier (0.5–2.0) |
-| `--blend FLOAT` | smart | `0.0` | Original-over-mosaic blend, 0.0–0.3 |
+| `--blend FLOAT` | smart | `0.0` | Original-over-mosaic blend, 0.0–0.4 |
 | `--tint FLOAT` | smart | `0.0` | Tile tint toward sector colour, 0.0–0.4 |
 | `--border` | smart | off | Leave a uniform dark gap between tiles |
 | `--grout {thin,medium,thick}` | smart | off | Draw grout lines between tiles |
@@ -486,6 +488,7 @@ Batch output names are **timestamp-free** — `{stem}_{engine}_{res}_{shape|mode
 | `--grout-color COLOR` | smart | `black` | Colour of the grout |
 | `--no-mirror` | smart | mirror on | Disable horizontal tile mirroring |
 | `--edge-aware` | smart | off | Use the 4 edge-luminance features when matching (index is always 79-dim; mutually exclusive with mirroring) |
+| `--save-used-tiles` | smart | off | Also write the list of photos used, as JSON |
 | `--mode {black_on_white,white_on_black}` | typo | `black_on_white` | Symbol render mode |
 | `--font-groups GROUP ...` | typo | all | Subset: `A_cjk` · `B_ancient` · `C_symbols` · `D_latin_clean` · `E_decorative` · `F_handwriting` · `G_uncategorized` |
 | `--variation INT` | typo | `20` | Glyph density window |
@@ -501,26 +504,29 @@ Logs go to `logs/cli.log` as well as stdout. Run `python -m src.cli --help` (or 
 Neural-Mosaic/
 ├── src/
 │   ├── gui.py              # Entry point — CustomTkinter app (3 tabs)
-│   ├── engine_smart.py     # Colour-matched photomosaic engine (LAB + cKDTree)
+│   ├── engine_smart.py     # Colour-matched photomosaic engine (LAB)
 │   ├── engine_typo.py      # Typography / glyph mosaic engine
 │   ├── shape_groups.py     # Tile groups and super-groups: layouts for every shape
 │   ├── spectre_tiling.py   # Aperiodic spectre monotile substitution system
 │   ├── preview.py          # PreviewRenderer — 300 ms debounced background render
-│   ├── cli.py              # Headless CLI: render + batch subcommands
+│   ├── cli.py              # Headless CLI: render, batch and dzi subcommands
 │   ├── indexer_smart.py    # Builds data/smart_index.pkl
 │   ├── indexer_typo.py     # Builds data/typo_index.pkl
 │   ├── font_groups.py      # Font group definitions for the typo engine
 │   ├── library_dirs.py     # Single source of truth for tile library paths
-│   ├── fast_downloader.py  # Quick downloader (Picsum + LoremFlickr)
-│   ├── downloader_v2.py    # Polite CC0/PD downloader (Openverse, Met, Art Institute)
+│   ├── i18n.py             # Interface languages (tables in assets/lang/)
+│   ├── photo_packs.py      # Ready-made photo packs from COCO
+│   ├── downloader_v2.py    # Polite CC0/PD downloader (museums, NASA, Openverse, Wikimedia)
 │   ├── optimizer.py        # Image normalisation & cleanup
 │   ├── ai_core.py          # MiDaS depth model (retained for future depth-aware features)
 │   └── config.py           # Settings dataclass (reads .env)
 ├── assets/
 │   ├── fonts/              # Bundled .ttf / .otf fonts (+ licenses/)
+│   ├── lang/               # Interface translations, one JSON per language
+│   ├── packs/              # Lists of photos in the photo packs
 │   └── examples/           # Gallery images
 ├── data/
-│   ├── library_*/tiles/    # Tile libraries: starter, public, public_2, extended, private (see src/library_dirs.py)
+│   ├── library_*/tiles/    # Tile libraries: packs, starter, public, public_2, extended, private (see src/library_dirs.py)
 │   ├── tiles/              # Legacy downloader target
 │   └── .thumbs/            # Thumbnail cache (runtime, not in repo)
 ├── tests/
@@ -535,7 +541,7 @@ Neural-Mosaic/
 ## Requirements
 
 - Python 3.10+
-- `customtkinter`, `Pillow`, `numpy`, `scipy`, `scikit-image`, `scikit-learn`, `matplotlib`, `fonttools`, `tqdm`
+- `customtkinter`, `Pillow`, `numpy`, `scipy`, `scikit-image`, `scikit-learn`, `opencv-python-headless`, `matplotlib`, `fonttools`, `imagehash`, `requests`, `aiohttp`, `python-dotenv`, `tqdm`
 - PyTorch (optional — only for the dormant depth module)
 
 Full list: `requirements.txt`.
@@ -544,17 +550,17 @@ Full list: `requirements.txt`.
 
 ## Performance
 
-Benchmarked on: **i5-12500H · 32 GB DDR4** (the engines run on CPU; no GPU is used). Reproduce with `python -m tests.benchmark`.
+Benchmarked on: **i5-12500H · 32 GB DDR4** (the engines run on CPU; no GPU is used). Library of about 455,000 photos, December 2026. Reproduce with `python -m tests.benchmark`.
 
 <!-- BENCHMARK:START -->
 | Operation | Time |
 |---|---|
-| Index 10,000 tiles | 19 s |
-| Index 50,000 tiles | 1.5 min |
-| Render 4K · square tiles | 7.8 s |
-| Render 8K · hexagon tiles | 35 s |
-| Render 16K · kite tiles | 5.9 min |
-| Symbol mosaic 8K · black-on-white | 24 s |
+| Index 10,000 tiles | 16 s |
+| Index 50,000 tiles | 1.4 min |
+| Render 4K · square tiles | 8.9 s |
+| Render 8K · hexagon tiles | 37 s |
+| Render 16K · `kites` tiles | 4.7 min |
+| Symbol mosaic 8K · black-on-white | 22 s |
 <!-- BENCHMARK:END -->
 
 > A single "Time" column is intentional — both engines run on CPU, so there is no separate GPU path. 16K with a non-convex shape (kite/spectre) is the heavy extreme; rectangular shapes and lower resolutions are far faster.
@@ -563,7 +569,7 @@ Benchmarked on: **i5-12500H · 32 GB DDR4** (the engines run on CPU; no GPU is u
 
 ### Performance engineering — taking 16K from ~10 GB to ~4 GB
 
-The 16K path originally peaked near ~10 GB of RAM and took ~21 minutes per render. Profiling brought it to **3.9 GB and 5.9 minutes — without changing a single output pixel.** It's a compact case study in *measure → attribute → fix under an invariant*:
+The 16K path originally peaked near ~10 GB of RAM and took ~21 minutes per render. Profiling brought it to **3.9 GB and 5.9 minutes — without changing a single output pixel.** (Figures from that time; the table above is current.) It's a compact case study in *measure → attribute → fix under an invariant*:
 
 **1 · Make the peak measurable.** The benchmark sampled RSS only before and after each render, so the real spike — transient, gone in milliseconds — never showed up. A 50 ms background sampler thread (`PeakRAMSampler`, `tests/benchmark.py`) now captures the true peak of the whole run.
 
@@ -584,7 +590,7 @@ The speedup came for free: float32 GEMM replaced float64 `cdist`, so matching go
 
 ## Print Size Guide
 
-Maximum recommended print dimensions per resolution, at two common DPI settings (Smart engine pixel dimensions; the Symbol engine uses a comparable budget).
+Maximum recommended print dimensions per resolution, at two common DPI settings (Smart engine pixel dimensions).
 
 | Resolution | Pixels | @ 300 DPI (photo quality) | @ 150 DPI (large format) | Best for |
 |---|---|---|---|---|
@@ -593,7 +599,7 @@ Maximum recommended print dimensions per resolution, at two common DPI settings 
 | **4K** | 3840 × 2160 | 33 × 18 cm | 65 × 37 cm | A3 framed print |
 | **2K** | 1920 × 1080 | 16 × 9 cm | 33 × 18 cm | A5 insert, digital display |
 
-> Portrait orientations swap width and height. Symbol Mosaic supports 4K / 8K / 16K; Smart Photo Mosaic supports all four.
+> Portrait orientations swap width and height. Sizes assume a 16:9 image; other proportions keep the long side in the Smart engine. The Symbol engine renders 4,500 / 9,000 / 16,000 px wide at 4K / 8K / 16K.
 
 ---
 
@@ -611,11 +617,14 @@ Each iteration kept the anti-repetition logic and the multi-shape tile geometry 
 
 ## Roadmap
 
-- [x] Manual on-demand preview in the GUI — 512 px short edge, both tabs
+- [x] On-demand preview in the GUI, with instant tiling schemes and glyph samples
 - [x] Tile library browser — thumbnail grid, LAB coverage map, tile selection & exclusion export
 - [x] CLI mode for batch processing — see [CLI Usage](#cli-usage)
 - [x] Real (non-ASCII) script support across all seven font groups — hieroglyphs, cuneiform, math, emoji, Arabic/Bengali/Sinhala
 - [x] Export to deep-zoom (DZI) — `dzi` CLI subcommand + GUI "Export Deep Zoom" button, powering the [live gallery](https://piotr1686.github.io/Neural-Mosaic/viewer.html)
+- [x] One-click photo packs, 5,000 and 20,000 photos, with licence information
+- [x] Interface in English and Polish
+- [ ] Windows installer: run it without installing Python
 - [ ] Plugin system for custom tile shapes
 
 ---
@@ -623,18 +632,19 @@ Each iteration kept the anti-repetition logic and the multi-shape tile geometry 
 ## Known Limitations
 
 - 16K rendering holds the full canvas in memory; a 16K non-convex render (kite/spectre) peaks around ~4 GB RAM (square/hexagon are lighter). Output is not chunked yet.
+- The Polish interface covers the program itself; technical messages from the engines in the console stay in English.
 - The GUI is Windows-focused. CustomTkinter runs on Linux/macOS, but font handling and file-path assumptions target Windows.
-- Tile Tint uses pixel-wise lerp in RGB space. A LAB-space variant is on the roadmap; the current RGB version produces visible, predictable results.
+- Tile Tint uses pixel-wise lerp in RGB space.
 - The hosted Deep Zoom viewer carries three full 16K mosaics (photo · symbol · spectre) plus two 8K shapes; full pyramids total ~165 MB, well within the GitHub Pages budget.
 - The `downloader_v2` CC0/PD filter trusts source metadata — rare false positives on user-uploaded content are reported upstream.
-- The repository is large (~220 MB of hosted 16K Deep Zoom tiles for the live gallery + ≈120 MB bundled font library + git history); a fresh clone downloads on the order of ~400 MB. The tiles and fonts are committed for zero-friction setup (live gallery + Symbol Mosaic), so the initial clone takes a few minutes on a typical connection.
+- The repository is large (~220 MB of hosted 16K Deep Zoom tiles for the live gallery + ≈120 MB bundled font library + git history); a fresh clone downloads about 420 MB. The tiles and fonts are committed for zero-friction setup (live gallery + Symbol Mosaic), so the initial clone takes a few minutes on a typical connection.
 
 ---
 
 ## Troubleshooting
 
 **Q: `downloader_v2` returns 429 Too Many Requests**
-A: Wait ~1 hour. The `starter` tier works without a key; for `public` / `extended` register an Openverse key (see `.env.example`). The `fast_downloader` (Picsum/LoremFlickr) needs no key.
+A: Wait ~1 hour. The `starter` tier works without a key; for `public` / `extended` register an Openverse key (see `.env.example`). The photo packs need no key and have no such limit.
 
 **Q: 16K render fails or crashes**
 A: Close other applications and ensure several GB of free RAM (a 16K non-convex render peaks around ~4 GB). As an alternative, render at 8K.
@@ -658,7 +668,7 @@ Contributions, issues and feature requests are welcome. See [CONTRIBUTING.md](CO
 
 ## Acknowledgements
 
-- [Picsum Photos](https://picsum.photos/) & [LoremFlickr](https://loremflickr.com/) — quick default tile sources
+- [COCO dataset](https://cocodataset.org/) and the Flickr photographers whose pictures fill the photo packs
 - [Openverse](https://openverse.org/), [The Metropolitan Museum of Art](https://metmuseum.github.io/) & [Art Institute of Chicago](https://api.artic.edu/) — CC0 / public-domain artwork for the curated downloader
 - [Google Noto Fonts](https://fonts.google.com/noto) — the bulk of the bundled glyph library
 - [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) — modern dark-themed GUI framework

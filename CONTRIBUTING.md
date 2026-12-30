@@ -7,7 +7,6 @@ Contributions, issues, and feature requests are welcome. This is a solo project 
 Please include:
 
 - OS and Python version
-- GPU model and CUDA version (if applicable)
 - Steps to reproduce
 - Expected vs actual behaviour
 - Relevant log output or error traceback
@@ -32,7 +31,9 @@ pip install -r requirements.txt
 python -m src.gui
 ```
 
-> **GPU acceleration:** Install the matching [PyTorch build](https://pytorch.org/get-started/locally/) for CUDA support before running `pip install -r requirements.txt`.
+> No GPU is needed: both mosaic engines run on the CPU.
+>
+> **Translations:** copy `assets/lang/pl.json` to `assets/lang/<code>.json`, translate the values and set `_name`; the language then appears in the program. `pytest tests/test_i18n.py` checks that it is complete.
 
 ## Code Style
 

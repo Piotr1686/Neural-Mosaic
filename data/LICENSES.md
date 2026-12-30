@@ -1,6 +1,14 @@
 # Tile Library — Licenses
 
-All images in this library are in the **public domain** or licensed under **CC0 1.0**.
+## Photo packs (`library_packs/`)
+
+Photos from the [COCO](https://cocodataset.org/) dataset, published on Flickr under several Creative Commons
+licences. **About 60% of them are non-commercial** unless the pack was downloaded with *Free licences only*.
+Most require naming the author. `library_packs/LICENCES.csv` gives the licence and the author's page of every photo.
+
+## Museum and open-art libraries
+
+The images fetched by `src.downloader_v2` are in the **public domain** or licensed under **CC0 1.0**.
 They may be used freely for any purpose, including commercial use, without attribution.
 
 ## Sources
