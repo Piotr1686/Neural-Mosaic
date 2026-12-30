@@ -37,20 +37,36 @@ def engine():
 
 @pytest.mark.parametrize("size", [(60, 60), (90, 60), (61, 100), (250, 187)])
 def test_features_equal_the_engine_features_of_the_centre_square(size, tmp_path, engine):
-    from src.indexer_smart import square_box
+    from src.indexer_smart import centre_box
 
     img = _photo(*size)
-    expected = engine._compute_sector_feature(img.crop(square_box(*size)), edge_aware=True)
+    expected = engine._compute_sector_feature(img.crop(centre_box(*size)), edge_aware=True)
     assert np.array_equal(_features(img, tmp_path), expected)
 
 
 @pytest.mark.parametrize("size", [(60, 60), (90, 60), (61, 100), (250, 187)])
 def test_centre_square_is_what_the_engine_pastes(size, engine):
-    from src.indexer_smart import square_box
+    from src.indexer_smart import centre_box
 
     img, side = _photo(*size), min(size)
     pasted = engine._smart_crop(img, side, side)
-    assert np.array_equal(np.asarray(pasted), np.asarray(img.crop(square_box(*size))))
+    assert np.array_equal(np.asarray(pasted), np.asarray(img.crop(centre_box(*size))))
+
+
+@pytest.mark.parametrize("size", [(240, 180), (180, 240), (240, 240)])
+def test_every_aspect_uses_the_part_the_engine_pastes(size, tmp_path, engine):
+    from src.indexer_smart import ASPECTS, centre_box, colour_grids
+
+    img = _photo(*size)
+    img.save(tmp_path / "t.png")
+    grids = colour_grids(tmp_path / "t.png")
+    assert grids.shape == (len(ASPECTS), 5, 5, 3) and grids.dtype == np.uint8
+    for grid, aspect in zip(grids, ASPECTS):
+        box = centre_box(*size, aspect)
+        w, h = box[2] - box[0], box[3] - box[1]
+        part = img.crop(box)
+        assert np.array_equal(np.asarray(engine._smart_crop(img, w, h)), np.asarray(part))
+        assert np.array_equal(grid, np.asarray(part.resize((5, 5), Image.Resampling.BOX)))
 
 
 def test_parts_that_never_reach_the_tile_do_not_count(tmp_path):
@@ -105,7 +121,7 @@ class TestSmartIndexerRun:
 
             assert "paths" in data
             assert "features" in data
-            assert data["schema_version"] == "5x5_edge_crop"
+            assert data["schema_version"] == "5x5_edge_aspects"
 
     def test_index_shape_matches_image_count(self):
         from src.indexer_smart import SmartIndexer
@@ -128,6 +144,7 @@ class TestSmartIndexerRun:
             assert data["features"].shape[0] == n
             assert data["features"].shape[1] in (75, 79)
             assert data["features"].dtype == np.float32
+            assert data["grids"].shape == (n, len(data["aspects"]), 5, 5, 3)
 
     def test_empty_library_does_not_create_index(self):
         from src.indexer_smart import SmartIndexer

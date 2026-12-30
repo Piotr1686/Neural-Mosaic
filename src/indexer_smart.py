@@ -10,9 +10,12 @@ the four border strips of the 5×5 grid (top row, right column, bottom row,
 left column), each scaled by EDGE_WEIGHT to give them meaningful influence
 during edge-aware matching.
 
-The grid is laid over the CENTRE SQUARE of the image, not the whole frame:
-the engine pastes a centre crop (SmartEngine._smart_crop), so the edges of a
-wide photo never reach a square tile and must not take part in matching.
+The grid is laid over a CENTRE CROP of the image, not the whole frame: that is
+all the engine pastes (SmartEngine._smart_crop), so the edges of a wide photo
+never reach a square tile and must not take part in matching. Which part is
+kept depends on the tile's proportions, so the index stores one grid for each
+of ASPECTS; the engine turns the ones a shape needs into features. The ready
+features in the index are those of the square crop.
 
 The resulting feature matrix and file paths are persisted to a pickle file
 so SmartEngine can load them instantly at runtime.
@@ -32,25 +35,38 @@ from src.library_dirs import LIBRARY_DIRS  # single source of truth (re-exported
 # Must match EDGE_WEIGHT in engine_smart.py.
 EDGE_WEIGHT = 2.0
 
-SCHEMA_VERSION = "5x5_edge_crop"
+SCHEMA_VERSION = "5x5_edge_aspects"
+# Tile proportions (width / height) with a colour grid of their own. Tiles of all
+# shapes gather around these; anything longer uses the nearest one.
+ASPECTS = (1 / 3, 1 / 2, 2 ** -0.5, 1.0, 2 ** 0.5, 2.0, 3.0)
+SQUARE = ASPECTS.index(1.0)
 VALID_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 BATCH = 2048                      # images per LAB conversion and progress step
 WORKERS = min(8, os.cpu_count() or 1)
 
 
-def square_box(width: int, height: int) -> tuple:
-    """Centre square of an image: what SmartEngine._smart_crop keeps for a square tile."""
-    side = min(width, height)
-    left, top = (width - side) // 2, (height - side) // 2
-    return left, top, left + side, top + side
+def centre_box(width: int, height: int, aspect: float = 1.0) -> tuple:
+    """Part of an image that SmartEngine._smart_crop keeps for a tile of this aspect."""
+    if width / height > aspect:
+        w, h = max(1, int(height * aspect)), height
+    else:
+        w, h = width, max(1, int(width / aspect))
+    left, top = (width - w) // 2, (height - h) // 2
+    return left, top, left + w, top + h
+
+
+def colour_grids(path, aspects=ASPECTS) -> np.ndarray:
+    """Mean RGB of the 5×5 fields of each centre crop, as uint8 (aspects, 5, 5, 3)."""
+    with Image.open(path) as img:
+        img = img.convert("RGB")
+        return np.stack([np.asarray(img.resize((5, 5), Image.Resampling.BOX,
+                                               box=centre_box(*img.size, aspect)))
+                         for aspect in aspects])
 
 
 def colour_grid(path) -> np.ndarray:
-    """Mean RGB of the 5×5 fields of the image's centre square, as uint8 (5, 5, 3)."""
-    with Image.open(path) as img:
-        img = img.convert("RGB")
-        return np.asarray(img.resize((5, 5), Image.Resampling.BOX,
-                                     box=square_box(*img.size)))
+    """The grid of the centre square alone, as uint8 (5, 5, 3)."""
+    return colour_grids(path, (1.0,))[0]
 
 
 def grid_features(grids: np.ndarray) -> np.ndarray:
@@ -119,11 +135,12 @@ class SmartIndexer:
 
         def load(path):
             try:
-                return colour_grid(path)
+                return colour_grids(path)
             except Exception as e:
                 print(f"Error processing {path}: {e}")
                 return None
 
+        grids = []
         features = []
         valid_paths = []
 
@@ -135,13 +152,16 @@ class SmartIndexer:
                           if g is not None]
                 if loaded:
                     valid_paths.extend(p for p, _ in loaded)
-                    features.append(grid_features(np.stack([g for _, g in loaded])))
+                    grids.append(np.stack([g for _, g in loaded]))
+                    features.append(grid_features(grids[-1][:, SQUARE]))
                 bar.update(len(batch))
 
         if features:
             data = {
                 "paths": valid_paths,
                 "features": np.concatenate(features),
+                "grids": np.concatenate(grids),
+                "aspects": ASPECTS,
                 "schema_version": SCHEMA_VERSION,
                 "feature_dim": 79,
             }

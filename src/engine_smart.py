@@ -8,13 +8,15 @@ grid ("kites") and the chiral aperiodic "spectre" monotile (src/spectre_tiling.p
 Each sector of the target image is matched to the best-fitting tile from
 the pre-built CIELAB feature index with spatial anti-repetition enforcement.
 
-Index schema "5x5_edge_crop" (79-dim) enables edge-aware matching: 4 extra
+Index schema "5x5_edge_aspects" (79-dim) enables edge-aware matching: 4 extra
 features (mean L of each border strip) are appended to the standard 75-dim
 LAB vector and scaled by EDGE_WEIGHT so boundary lightness contributes ~15%
 of the total Euclidean distance. With edge_aware=False the engine silently
 slices the first 75 dimensions, so old and new indexes are both accepted.
-The older "5x5" and "5x5_edge" describe the whole photo instead of the centre
-square that gets pasted; they still render, only with a poorer colour match.
+It also holds a colour grid of every photo for each of several tile proportions,
+because an elongated tile shows a different part of the photo than a square one
+(see _feature_banks). Older indexes ("5x5", "5x5_edge", "5x5_edge_crop") lack
+the grids; they still render, only with a poorer colour match.
 """
 import numpy as np
 import pickle
@@ -37,6 +39,7 @@ import skimage.color
 from skimage.measure import find_contours, approximate_polygon
 
 from . import shape_groups
+from .indexer_smart import grid_features
 from .spectre_tiling import generate_spectre_tiling
 from .render_control import RenderCancelled
 from .grout import (classify_edges, draw_grout, resolve_color, scale_widths,
@@ -3148,11 +3151,13 @@ class SmartEngine:
                 return
 
             schema = data.get("schema_version", "unknown")
-            if schema in ("5x5", "5x5_edge"):
+            if schema in ("5x5", "5x5_edge", "5x5_edge_crop"):
                 print("NOTE: This index was built by an older version. Rebuild it for "
                       "a better colour match: GUI → 'Update / Create Index'")
-            elif schema != "5x5_edge_crop":
-                print(f"WARNING: Index schema '{schema}', expected '5x5_edge_crop'.")
+            elif schema != "5x5_edge_aspects":
+                print(f"WARNING: Index schema '{schema}', expected '5x5_edge_aspects'.")
+            self.grids = data.get("grids")          # (N, aspects, 5, 5, 3) uint8
+            self.aspects = data.get("aspects")
 
             self.settings = {
                 "allow_mirror": True,
@@ -3168,6 +3173,47 @@ class SmartEngine:
             print("Error: Smart Index not found. Run 'Update / Create Index' in GUI.")
             self.paths = []
             self.features = []
+
+    def _feature_banks(self, sizes, edge_aware):
+        """Library features for the proportions of the given tiles.
+
+        A photo is cropped to the tile's proportions before pasting, so a 3:1
+        tile shows a strip of it and has to be matched against that strip. Each
+        tile uses the bank nearest to its own width / height.
+
+        Returns ``(bank, features)``: the bank number of every tile and
+        ``{number: float32 matrix}`` for the numbers in use. Indexes without
+        grids give one bank, the ready features, for all tiles.
+        """
+        dims = 79 if edge_aware else 75
+        ready = self.features[:, :dims].astype(np.float32, copy=False)
+        grids = getattr(self, "grids", None)
+        if grids is None or len(grids) != len(self.paths):
+            return np.zeros(len(sizes), dtype=np.int64), {0: ready}
+
+        ratio = np.log2(np.asarray(self.aspects, dtype=float))
+        wh = np.asarray(sizes, dtype=float)
+        bank = np.abs(np.log2(wh[:, 0] / wh[:, 1])[:, None] - ratio).argmin(axis=1)
+
+        # Kept between renders of the same shape (previews), but only the banks
+        # of the last one: each takes ~140 MB for a library of 450k photos.
+        owner, cached = getattr(self, "_bank_cache", None) or (None, {})
+        if owner is not grids:
+            cached = {}
+        full = {}
+        for k in np.unique(bank).tolist():
+            if ratio[k] == 0:
+                continue                             # the ready features
+            full[k] = cached.get(k)
+            if full[k] is None:
+                # In slices: the LAB conversion works in float64.
+                full[k] = np.concatenate([grid_features(grids[s:s + 16384, k])
+                                          for s in range(0, len(grids), 16384)])
+        self._bank_cache = (grids, full)
+        features = {k: m[:, :dims] for k, m in full.items()}
+        if (ratio[bank] == 0).any():
+            features[int(np.flatnonzero(ratio == 0)[0])] = ready
+        return bank, features
 
     def _get_neighbors_map(self, _nkey, points, search_radius):
         """Return the cached neighbour adjacency for this render geometry.
@@ -4251,11 +4297,6 @@ class SmartEngine:
                 f"shape '{shape_mode}' and tile scale {tile_scale} — the "
                 f"target is too small for the chosen tile size.")
 
-        # Select which tile features to use for matching.
-        # edge_aware/allow_mirror conflict already resolved by _resolve_matching_modes
-        # (GUI enforces the mutex; the engine guard backs it up for CLI/programmatic use).
-        tile_features = self.features if edge_aware else self.features[:, :75]
-
         print(f"Building Spatial Tree for {len(sectors_data)} tiles...")
         points = [(s["meta"][1] + s["meta"][4]/2.0, s["meta"][2] + s["meta"][5]/2.0) for s in sectors_data]
         search_radius = base_s * no_repeat_radius(len(self.paths))
@@ -4290,28 +4331,40 @@ class SmartEngine:
         if hires_names:
             print(f"  Hi-res overlay active: {len(hires_names)} tiles in {HIRES_DIR.name}/")
 
-        features_norm = tile_features.astype(np.float32, copy=False)
-        features_flip = None
+        # Library features for the tiles' proportions. edge_aware/allow_mirror
+        # conflict already resolved by _resolve_matching_modes (GUI enforces the
+        # mutex; the engine guard backs it up for CLI/programmatic use).
+        bank, features_norm = self._feature_banks(
+            [s["meta"][4:6] for s in sectors_data], edge_aware)
+        tgt32 = tgt_features.astype(np.float32, copy=False)
+        tgt32_flip = None
         if allow_mirror:
-            # tile_features is guaranteed 75-dim here: _resolve_matching_modes
+            # The features are guaranteed 75-dim here: _resolve_matching_modes
             # disables allow_mirror whenever edge_aware (79-dim) is active.
-            reshaped = features_norm.reshape(-1, 5, 5, 3)
-            flipped = reshaped[:, :, ::-1, :]
-            features_flip = flipped.reshape(-1, 75)
+            # Mirroring the target instead of the library gives the same
+            # distances without a second copy of every feature bank.
+            tgt32_flip = tgt32.reshape(-1, 5, 5, 3)[:, :, ::-1, :].reshape(-1, 75)
 
         # Precompute library squared norms once for the GEMM distance (see
-        # _euclid_f32). The flip is a column permutation, so its per-tile norm is
-        # identical — but recomputing is O(N) and keeps the call site obvious.
-        norms_norm = np.einsum("ij,ij->i", features_norm, features_norm)
-        norms_flip = (np.einsum("ij,ij->i", features_flip, features_flip)
-                      if allow_mirror else None)
-        tgt32 = tgt_features.astype(np.float32, copy=False)
+        # _euclid_f32).
+        norms = {k: np.einsum("ij,ij->i", f, f) for k, f in features_norm.items()}
+
+        def library_distances(tgt, tgt_bank):
+            """Distances of a chunk of tiles to the library, each in its own bank."""
+            used = np.unique(tgt_bank).tolist()
+            if len(used) == 1:
+                return _euclid_f32(tgt, features_norm[used[0]], norms[used[0]])
+            out = np.empty((len(tgt), len(self.paths)), dtype=np.float32)
+            for k in used:
+                rows = tgt_bank == k
+                out[rows] = _euclid_f32(tgt[rows], features_norm[k], norms[k])
+            return out
 
         # Adaptive chunk size: cap the float32 distance matrix (or matrices, when
         # mirroring keeps norm+flip resident together) at ~256 MB. The old fixed
         # chunk_size=500 produced a ~1.8 GB float64 matrix (x2 with mirror) — the
         # dominant peak-RAM spike at 16K.
-        n_lib = max(features_norm.shape[0], 1)
+        n_lib = max(len(self.paths), 1)
         n_matrices = 2 if allow_mirror else 1
         rows_budget = (256 * 1024 * 1024) // (n_lib * 4 * n_matrices)
         chunk_size = int(np.clip(rows_budget, 64, 500))
@@ -4340,9 +4393,9 @@ class SmartEngine:
             end = min(i + chunk_size, len(sectors_data))
             chunk_tgt = tgt32[i:end]
 
-            dists_norm = _euclid_f32(chunk_tgt, features_norm, norms_norm)
+            dists_norm = library_distances(chunk_tgt, bank[i:end])
             if allow_mirror:
-                dists_flip = _euclid_f32(chunk_tgt, features_flip, norms_flip)
+                dists_flip = library_distances(tgt32_flip[i:end], bank[i:end])
 
             top_k_norm = np.argpartition(dists_norm, top_k - 1, axis=1)[:, :top_k]
             if allow_mirror:
@@ -4363,10 +4416,13 @@ class SmartEngine:
                 # keeps those renders bit-exact. O(top_k x dim) per sector.
                 wmask = sectors_data[global_idx].get("wmask")
                 if wmask is not None:
-                    diff = features_norm[top_k_norm[j]] - chunk_tgt[j]
+                    tile_bank = features_norm[int(bank[global_idx])]
+                    diff = tile_bank[top_k_norm[j]] - chunk_tgt[j]
                     dists_w_norm = np.sqrt(np.einsum("kd,kd->k", diff * wmask, diff))
                     if allow_mirror:
-                        diff = features_flip[top_k_flip[j]] - chunk_tgt[j]
+                        mirrored = tile_bank[top_k_flip[j]].reshape(
+                            -1, 5, 5, 3)[:, :, ::-1, :].reshape(-1, 75)
+                        diff = mirrored - chunk_tgt[j]
                         dists_w_flip = np.sqrt(np.einsum("kd,kd->k", diff * wmask, diff))
 
                 # Unplaced neighbours (this sector included) are still -1.
