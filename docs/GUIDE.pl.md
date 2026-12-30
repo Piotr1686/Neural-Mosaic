@@ -122,13 +122,13 @@ python -m src.photo_packs 5000               # albo 20000
 python -m src.photo_packs 5000 --free-only   # tylko licencje pozwalające na użytek komercyjny
 ```
 
-Pakiety to listy zdjęć z publicznego zbioru [COCO](https://cocodataset.org/), dobranych tak, by równo pokrywały kolory; pliki pobierają się z serwera COCO (ok. 0,75 GB dla 5000 zdjęć, 3 GB dla 20 000) do `data/library_packs/`. Zdjęcia, które już masz, są pomijane, a GUI na końcu tworzy indeks.
+Pakiety to listy zdjęć z publicznego zbioru [COCO](https://cocodataset.org/), dobranych tak, by ich kolory odpowiadały temu, co naprawdę występuje na zdjęciach; pliki pobierają się z serwera COCO (ok. 0,75 GB dla 5000 zdjęć, 3 GB dla 20 000) do `data/library_packs/`. Zdjęcia, które już masz, są pomijane, a GUI na końcu tworzy indeks.
 
 > **Licencje.** Domyślnie ok. 60% zdjęć w pakiecie ma *niekomercyjne* licencje Creative Commons: nadają się do prywatnych wydruków, ale nie do niczego na sprzedaż ani do reklamy. **Tylko wolne licencje** (`--free-only`) je pomija. Plik `data/library_packs/LICENCES.csv` podaje licencję i stronę autora każdego zdjęcia.
 
 **Własne zdjęcia.** Kliknij **Dodaj własne zdjęcia…** (**Import Your Photos…**) albo wrzuć je do `data/library_private/tiles/`, a potem utwórz indeks (**Update / Create Index**).
 
-**Sztuka z muzeów.** Uprzejmy downloader obrazów CC0 i z domeny publicznej z Openverse, Metropolitan Museum, Art Institute of Chicago, NASA, Cleveland Museum of Art i Wikimedia Commons, w rozmiarach `starter` / `public` / `extended`. Rozmiar `starter` ma też przycisk w GUI. Klucz Openverse (opcjonalny, podnosi limity) trafia do `.env`.
+**Sztuka z muzeów.** Uprzejmy downloader obrazów CC0 i z domeny publicznej z Openverse, Metropolitan Museum, Art Institute of Chicago, NASA, Cleveland Museum of Art i Wikimedia Commons, w rozmiarach `starter` / `public` / `extended`. Tylko z wiersza poleceń. Klucz Openverse (opcjonalny, podnosi limity) trafia do `.env`.
 
 ```bash
 python -m src.downloader_v2 starter

@@ -122,13 +122,13 @@ python -m src.photo_packs 5000               # or 20000
 python -m src.photo_packs 5000 --free-only   # only licences that allow commercial use
 ```
 
-The packs are lists of photos from the public [COCO](https://cocodataset.org/) dataset, chosen to cover colours evenly; the files come from COCO's own server (about 0.75 GB for 5,000 photos, 3 GB for 20,000) into `data/library_packs/`. Photos you already have are skipped, and the GUI builds the index at the end.
+The packs are lists of photos from the public [COCO](https://cocodataset.org/) dataset, chosen so that their colours match what real photos actually contain; the files come from COCO's own server (about 0.75 GB for 5,000 photos, 3 GB for 20,000) into `data/library_packs/`. Photos you already have are skipped, and the GUI builds the index at the end.
 
 > **Licences.** By default about 60% of the photos in a pack have *non-commercial* Creative Commons licences: fine for private prints, not for anything you sell or advertise with. **Free licences only** (`--free-only`) leaves them out. `data/library_packs/LICENCES.csv` lists the licence and the author's page of every photo.
 
 **Your own photos.** Click **Import Your Photos…**, or drop them into `data/library_private/tiles/`, then click **Update / Create Index**.
 
-**Museum & open art.** A polite downloader for CC0 and public-domain images from Openverse, the Metropolitan Museum, the Art Institute of Chicago, NASA, the Cleveland Museum of Art and Wikimedia Commons, in `starter` / `public` / `extended` sizes. The `starter` size is also a button in the GUI. An Openverse key (optional, raises rate limits) goes in `.env`.
+**Museum & open art.** A polite downloader for CC0 and public-domain images from Openverse, the Metropolitan Museum, the Art Institute of Chicago, NASA, the Cleveland Museum of Art and Wikimedia Commons, in `starter` / `public` / `extended` sizes. Command line only. An Openverse key (optional, raises rate limits) goes in `.env`.
 
 ```bash
 python -m src.downloader_v2 starter

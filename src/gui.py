@@ -48,7 +48,7 @@ from .font_groups import GROUP_LABELS
 from .theme_apply import ThemeApplier, set_role
 from .themes import THEMES, get_theme, thumbnail
 from .ui_prefs import load_prefs, save_prefs
-from .downloader_v2 import PoliteDownloader, DEFAULT_OUTPUT_DIR
+from .downloader_v2 import DEFAULT_OUTPUT_DIR
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
@@ -203,7 +203,7 @@ class App(ctk.CTk):
         self._appearance_win = None
         self._said = {}              # label -> (English text, values) last shown
         self.output_dir = None
-        self._active_dl: PoliteDownloader | PackDownloader | None = None
+        self._active_dl: PackDownloader | None = None
         self._lib_images: list = []   # keeps CTkImage refs alive
         self._lib_loading = False
         self._lib_selected: set[Path] = set()
@@ -421,12 +421,6 @@ class App(ctk.CTk):
             pack_box, text="Free licences only", font=self.FONT_SMALL,
             checkbox_width=18, checkbox_height=18)
         self.check_free_packs.pack(pady=(4, 0))
-
-        self.btn_dl_starter = ctk.CTkButton(
-            self.sidebar, text="Museum & Open Art (500 · ~25 MB)",
-            width=220, command=self.download_starter,
-        )
-        self.btn_dl_starter.grid(row=6, column=0, padx=15, pady=2)
 
         self.btn_import = ctk.CTkButton(
             self.sidebar, text="Import Your Photos...",
@@ -1407,7 +1401,7 @@ class App(ctk.CTk):
 
         One download at a time: the buttons are off until it ends.
         """
-        buttons = (*self._pack_btns, self.btn_dl_starter)
+        buttons = self._pack_btns
 
         def _begin():
             for btn in buttons:
@@ -1441,15 +1435,6 @@ class App(ctk.CTk):
         if self._active_dl is not None:
             self._active_dl.stop()
             self.log("Stop requested — finishing current image and saving state...")
-
-    def download_starter(self):
-        def _work():
-            dl = PoliteDownloader()
-            dl.on_progress = self.log
-            self._active_dl = dl
-            self.log("Download complete: {n} images saved.",
-                     n=dl.download("starter"))
-        self._run_download(_work)
 
     def download_pack(self, size):
         """Fetch a ready-made pack, then index it, so a mosaic can follow."""

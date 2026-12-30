@@ -13,6 +13,7 @@
 ## Co zrobiono
 
 - ✓ (sesja 2) README od nowa w 4 językach (EN, PL, DE, ES), galeria z jednego zdjęcia (papuga), plansza 49 kształtów, nowe nagranie GUI; szczegóły przeniesione do `docs/GUIDE*.md` i `docs/ENGINEERING*.md`. Obrazy: `src/tools/make_readme_images.py`, mozaiki w `output/galeria/` (poza gitem).
+- ✓ (sesja 2) Przycisk „Sztuka z muzeów” usunięty z GUI na życzenie usera (500 zdjęć to za mało); pobieranie zostało w CLI: `python -m src.downloader_v2 starter`.
 - ✓ (sesja 2) Program po niemiecku i hiszpańsku. Tłumaczeń nie czytał nikt, dla kogo to język ojczysty.
 - ✓ (sesja 2) Symbol Mosaic wychodził jako NEGATYW w obu trybach: naprawione, test `test_dark_stays_dark`. Pełny zestaw testów: 970 przeszło.
 - ✓ (sesja 2) Pakiety zdjęć 5 i 20 tys. w GUI i CLI (`src/photo_packs.py`), indeks po pobraniu; indekser naprawdę pomija `excluded.txt`.
