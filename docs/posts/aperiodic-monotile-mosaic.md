@@ -18,7 +18,7 @@ In 2023 a four-person team — David Smith, Joseph Myers, Craig Kaplan and Chaim
 
 A square grid imposes a periodic rhythm. The eye locks onto the rows and columns, and at a distance the lattice itself becomes a texture competing with the picture. An aperiodic tiling has plenty of *local* structure but **no global repeat**, so the grid never resolves into a pattern of its own — it reads as organic. Add black grout and the geometry becomes legible: step in and every irregular cell turns out to be a separate photograph.
 
-It is also, simply, a real mathematical object from a landmark result — not a filter. That is the difference between "a nice app" and "something that does what nothing else does."
+It is also, simply, a real mathematical object from a landmark result — not a filter.
 
 ![Progressive reveal of the tiling](img/aperiodic_grid.gif)
 *The tiling grows outward from the centre. Notice there is no translational symmetry — no shift maps the pattern onto itself.*

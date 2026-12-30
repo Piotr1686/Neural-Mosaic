@@ -8,21 +8,18 @@
 
 ## ▸ NASTĘPNY KROK (zacznij tutaj)
 
-**Sprawdzić pomiary nowego indeksu i podmienić `data/smart_index.pkl` na `output/pakiety_zdjec/smart_index_aspects.pkl`.** Kod z 7 zestawami cech jest w repo, ale program działa na starszym indeksie, więc wydłużone kafle nie mają jeszcze poprawy.
-- Pomiary szły w tle przy zamykaniu sesji; wyniki mogły przepaść. Powtórzyć:
-  - pamięć: `python output/pakiety_zdjec/ram16k.py INDEKS KSZTALT` dla `sunflower_grande` i `rectangle_3x1`, stary i nowy indeks;
-  - jakość: `BOK=3840 python output/pakiety_zdjec/krok2.py papuga brick_wall INDEKS publiczna ETYKIETA` (także `krajobraz`, `rectangle_3x1`).
-- Obecny indeks zachować jako kopię. Jeśli szczyt pamięci wyraźnie przekracza ok. 4 GB, poprawić liczby w README EN/PL.
-- Gotowe, gdy: pomiary są w `memory/biblioteka-zdjec.md`, a program wczytuje schemat `5x5_edge_aspects`.
+**Naprawić pobieranie zdjęć przy włączonym AVG** (`src/downloader_v2.py`, szczegóły niżej w „Co zostało”), a potem przycisk pakietów zdjęć w GUI. Oba są warunkiem S8 (instalator).
+- Przed przyciskiem: user potwierdza propozycję pakietów 5 i 20 tys. z przełącznikiem „tylko wolne”.
 
 ## Co zrobiono
 
 - ✓ (sesja 2, 2026-12-30) Ikona programu i znak spectre: okno, panel boczny, strona, README; neon w pustym podglądzie (S6c w `PLAN_POPRAWKI.md`). Pełny zestaw testów: 938 przeszło.
 - ✓ (sesja 2) README EN/PL: sekcja „Why the spectre?”, podziękowanie dla Craiga Kaplana, sprostowane opisy spectre także w artykule EN/PL.
+- ✓ (sesja 2) Nowy indeks zmierzony i podmieniony: wydłużone kafle dE niższe o 9-23%, szczyt RAM w 16K ok. 4 GB; pomiary w `memory/biblioteka-zdjec.md`.
 - ✓ Próba dodatku „kolory”: 855 miniatur CC0/PDM z Openverse. Całe zdjęcia prawie nic nie dają (papuga 9,29 → 9,11), wycinki ze zdjęć pakietu dużo (→ 7,85).
 - ✓ Indeks liczony ze środkowego wycinka, przebudowany i podmieniony; biblioteka publiczna, papuga 7,59 → 7,32, krajobraz 7,46 → 7,24 (`52cf902`).
 - ✓ Wycinki w listach pakietów, 1 na 10 zdjęć, kolumna `crop` (`52cf902`); pakiet 20 tys. z wycinkami: papuga 7,66, krajobraz 7,54.
-- ✓ Osobne cechy dla 7 proporcji kafla: indekser, silnik, testy, README (`b1a1b73`). Pełny indeks zbudowany, niepodmieniony.
+- ✓ Osobne cechy dla 7 proporcji kafla: indekser, silnik, testy, README (`b1a1b73`). 
 - Testy: pełny przebieg 933, nie przeszły 2 warianty nowego testu; po poprawce testu przechodzą (36 testów z 3 zmienionych plików), pełnego zestawu nie powtarzano.
 
 Pomiary i pułapki: `memory/biblioteka-zdjec.md`.
@@ -37,7 +34,8 @@ Pomiary i pułapki: `memory/biblioteka-zdjec.md`.
 - [2026-12-29] `src/downloader.py`: do 60 zapytań naraz; LoremFlickr ma różne licencje CC i według opisu serwisu nanosi napisy na zdjęcia.
 - [2026-12-29] Prywatny adres usunięty z plików, ale zostaje w historii gita; wyczyszczenie = przepisanie historii i wymuszony push (decyzja usera).
 - [2026-12-28] **S7**, Sonnet (`/model sonnet`): galeria (user wybiera 6-8 mozaik i renderuje na nowym silniku), opis k-d tree, teksty postów; odświeżyć `typo_matrix_groups.jpg` i `typo_glyph_detail.jpg` (powstały z łacinką), nieaktualne `assets/examples/*.jpg` i `docs/tiles/`. Gotowe, gdy: galeria pokazuje 6-8 mozaik wybranych przez usera z nowego silnika, a wymienione pliki są odświeżone.
-- [2026-12-28] Po S7 przypomnieć: tag Google Search Console, potem backlinki (`PLAN_SEO.md`).
+- [2026-12-28] Po S7 przypomnieć: tag Google Search Console; backlinki dopiero po S8 (`PLAN_SEO.md`).
+- [2026-12-30] **S8: instalator dla Windows 11** w GitHub Releases, po pakietach zdjęć i S7, przed postami. Szczegóły w `PLAN_POPRAWKI.md`.
 - [2026-12-29] P4 (odpryski na brzegu kadru w voronoi/pebbles/phyllotaxis/sunflower): niesprawdzone.
 - [2026-12-29] `zigzag`, `stitch`, `kintsugi` na łukach nadal upraszczają się do linii.
 - [2026-12-29] (przeniesione) Ponowna kalibracja `freq_tolerance_de`. PLAN_FRACTAL F1a. Hero panorama nieopublikowana.

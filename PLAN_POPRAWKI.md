@@ -143,6 +143,22 @@ od nowa. Wszystkie trzy w jednym commicie = jedna regeneracja goldenów.
   Poprawić README (EN i sprawdzić PL), `docs/ARCHITECTURE.md`, szkice w `PLAN_SEO.md`.
 - Szkice postów: 50 -> 49 kształtów, liczba testów.
 
+## S8 - instalator dla Windows 11 (GitHub Releases)
+Zaakceptowane przez usera 2026-12-30. Po S7, przed postami i backlinkami.
+- **Warunki wstępne:** pobieranie pakietów zdjęć w GUI działa (także przy AVG); galeria gotowa.
+- **Dane użytkownika:** biblioteka, indeksy, ustawienia i miniatury poza folderem programu
+  (np. `%LOCALAPPDATA%`), bo w `Program Files` nie ma prawa zapisu. Dziś ścieżki są względne
+  (`data/`, `assets/`). Uruchomienie z kodu źródłowego ma działać jak dotąd.
+- **Paczka:** PyInstaller bez PyTorch (`ai_core` nieużywany w silnikach), potem Inno Setup
+  (skrót, `assets/icon/app.ico`, odinstalowanie) i wersja przenośna ZIP. Bez zdjęć;
+  dołączyć licencje fontów. Rozmiar niezmierzony.
+- **Budowanie:** GitHub Actions po tagu wersji, z sumą kontrolną SHA-256. Pierwsze wydanie: beta.
+- **README EN/PL:** pobieranie na górze, informacja o ostrzeżeniu SmartScreen (brak podpisu).
+- **Test na czystym Windows 11** bez Pythona: maszyna wirtualna lub inny komputer
+  (Windows 11 Home nie ma Windows Sandbox).
+- **Gotowe, gdy:** na czystym systemie da się zainstalować program, pobrać pakiet, zrobić
+  mozaikę i odinstalować program.
+
 ## Czeka na usera
 - Wybór mozaik do galerii - do S7.
-- **Przypomnieć po S7:** Google Search Console (tag HTML), potem backlinki.
+- **Przypomnieć po S7:** Google Search Console (tag HTML). Backlinki i posty dopiero po S8.

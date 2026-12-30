@@ -18,7 +18,7 @@ W 2023 czteroosobowy zespół — David Smith, Joseph Myers, Craig Kaplan i Chai
 
 Kwadratowa siatka narzuca okresowy rytm. Oko zaczepia się o wiersze i kolumny, a z dystansu sama krata staje się teksturą konkurującą z obrazem. Kafelkowanie aperiodyczne ma mnóstwo struktury *lokalnej*, ale **żadnego globalnego powtórzenia**, więc siatka nigdy nie układa się we własny wzór — czyta się organicznie. Dodaj czarną fugę, a geometria staje się czytelna: podejdź bliżej, a każda nieregularna komórka okazuje się osobną fotografią.
 
-To także po prostu prawdziwy obiekt matematyczny z przełomowego wyniku — nie filtr. Na tym polega różnica między „ładną appką" a „czymś, co robi to, czego nie robi nikt inny".
+To także po prostu prawdziwy obiekt matematyczny z przełomowego wyniku — nie filtr.
 
 ![Stopniowe odsłanianie kafelkowania](img/aperiodic_grid.gif)
 *Kafelkowanie rośnie od środka na zewnątrz. Zauważ brak symetrii translacyjnej — żadne przesunięcie nie nakłada wzoru na samego siebie.*
