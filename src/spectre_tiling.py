@@ -13,8 +13,9 @@ implementation (Craig S. Kaplan, https://cs.uwaterloo.ca/~csk/spectre/
 spectre.js).
 
 The spectre is a 14-sided polygon (Tile(1,1) of the hat family with all
-edges of equal length) that tiles the plane only aperiodically and only
-WITHOUT reflections — a strictly chiral monotile. Nine metatile types
+edges of equal length). With straight edges, as here, it is aperiodic only
+as long as reflections are not used; the strictly chiral version has curved
+edges. This generator never mixes handedness. Nine metatile types
 (Gamma, Delta, Theta, Lambda, Xi, Pi, Sigma, Phi, Psi) substitute into
 supertiles of up to eight children; Gamma is the "mystic", a fused pair
 of spectres with the second one rotated by 30 degrees. Each substitution
@@ -343,8 +344,8 @@ def generate_spectre_tiling(width: int, height: int, tile_size: float,
     Returns:
         List of SpectrePlacement whose polygons jointly cover the
         rectangle (boundary tiles overhang and should be clipped by the
-        caller). All placements share one handedness — the tiling is
-        strictly chiral. Deterministic for identical arguments.
+        caller). All placements share one handedness.
+        Deterministic for identical arguments.
     """
     if width <= 0 or height <= 0:
         raise ValueError("width and height must be positive")

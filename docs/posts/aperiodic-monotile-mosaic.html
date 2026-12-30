@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Photomosaics on an Aperiodic Monotile — Neural-Mosaic</title>
-  <meta name="description" content="Almost every photomosaic sits on a square grid. This one sits on the spectre — the chiral aperiodic monotile that tiles the plane and never repeats." />
+  <meta name="description" content="Almost every photomosaic sits on a square grid. This one sits on the spectre — the chiral aperiodic monotile that tiles the plane without a regularly repeating pattern." />
   <link rel="canonical" href="https://piotr1686.github.io/Neural-Mosaic/posts/aperiodic-monotile-mosaic.html" />
   <link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/posts/aperiodic-monotile-mosaic.html" />
   <link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/posts/aperiodic-monotile-mosaic.pl.html" />
@@ -15,12 +15,12 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Neural-Mosaic" />
   <meta property="og:title" content="Photomosaics on an Aperiodic Monotile" />
-  <meta property="og:description" content="The spectre is a single 14-sided tile that covers the plane and never repeats. Here is why that makes a better photomosaic than a square grid." />
+  <meta property="og:description" content="The spectre is a single 14-sided tile that covers the plane without a regularly repeating pattern. Here is why that makes a better photomosaic than a square grid." />
   <meta property="og:url" content="https://piotr1686.github.io/Neural-Mosaic/posts/aperiodic-monotile-mosaic.html" />
   <meta property="og:image" content="https://piotr1686.github.io/Neural-Mosaic/posts/img/aperiodic_grid.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Photomosaics on an Aperiodic Monotile" />
-  <meta name="twitter:description" content="The spectre is a single 14-sided tile that covers the plane and never repeats. Here is why that makes a better photomosaic than a square grid." />
+  <meta name="twitter:description" content="The spectre is a single 14-sided tile that covers the plane without a regularly repeating pattern. Here is why that makes a better photomosaic than a square grid." />
   <meta name="twitter:image" content="https://piotr1686.github.io/Neural-Mosaic/posts/img/aperiodic_grid.png" />
 
   <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48" />
@@ -68,7 +68,7 @@
     Almost every photomosaic ever made sits on a square grid.
     <a href="https://github.com/Piotr1686/Neural-Mosaic">Neural-Mosaic</a> can lay one out on the
     <strong>spectre</strong> — the chiral aperiodic monotile discovered in 2023 — a single shape
-    that tiles the plane and <em>never repeats</em>.
+    that tiles the plane without ever settling into a regularly repeating pattern.
   </blockquote>
 
   <figure>
@@ -85,9 +85,11 @@
     answer, the <strong>"hat"</strong> (<a href="https://arxiv.org/abs/2303.10798">arXiv:2303.10798</a>),
     was an "einstein" (German <em>ein Stein</em>, "one stone"), but it needed reflected copies.
     Weeks later the same team published the <strong>"spectre"</strong>
-    (<a href="https://arxiv.org/abs/2305.17743">arXiv:2305.17743</a>): a 14-sided tile that is
-    <em>strictly chiral</em> — it tiles aperiodically using only rotations and translations of one
-    handedness, no mirror images required. The true single-tile einstein.
+    (<a href="https://arxiv.org/abs/2305.17743">arXiv:2305.17743</a>): a 14-sided tile that
+    needs only rotations and translations, no mirror images.
+    Its curved-edge version is <em>strictly chiral</em>: it tiles only aperiodically and only in one
+    handedness. Neural-Mosaic uses the straight-edged version, which is aperiodic as long as mirror
+    images are not used, and the engine never uses them.
   </p>
 
   <figure>
@@ -120,12 +122,13 @@
     The geometry lives in
     <a href="https://github.com/Piotr1686/Neural-Mosaic/blob/main/src/spectre_tiling.py"><code>src/spectre_tiling.py</code></a>.
     <code>generate_spectre_tiling(width, height, tile_size)</code> produces an <strong>exact</strong>
-    chiral spectre tiling via the published substitution system:
+    chiral spectre tiling via the published substitution system, ported to Python from
+    <a href="https://cs.uwaterloo.ca/~csk/spectre/">Craig S. Kaplan's reference code</a>:
   </p>
   <ul>
     <li><strong>Deterministic</strong> — identical arguments give an identical tiling.</li>
     <li><strong>Resolution-independent</strong> — it covers any rectangle; each spectre's area ≈ <code>tile_size²</code>, so a spectre render has roughly the same tile count as a square render at the same setting (a fair comparison).</li>
-    <li><strong>Strictly chiral</strong> — every placement shares one handedness; boundary tiles overhang and are clipped by the caller.</li>
+    <li><strong>One handedness</strong> — no tile is ever mirrored; boundary tiles overhang and are clipped by the caller.</li>
   </ul>
   <p>
     Each 14-gon then becomes a tile <em>slot</em>, filled by the same machinery as the square

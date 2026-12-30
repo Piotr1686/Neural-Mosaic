@@ -96,9 +96,11 @@
 </p>
 </details>
 
-### Spectre monotile + black grout — progressive zoom
+### Why the spectre?
 
-The **spectre** is the chiral aperiodic monotile ([Smith, Myers, Kaplan, Goodman-Strauss, 2023](https://arxiv.org/abs/2305.17743)) — a 14-sided shape that tiles the plane in a pattern that *never repeats*. Black grout makes the geometry legible: step in and every tile resolves into a separate photograph.
+Most photomosaics sit on a square grid, and the eye picks out its rows and columns. The **spectre**, a 14-sided tile [published in 2023](https://arxiv.org/abs/2305.17743), fills the plane without ever settling into a regularly repeating pattern, so the grid does not compete with the picture. That is why it became the emblem of this project: the logo is a spectre built of smaller spectres.
+
+Black grout makes the geometry legible: step in and every tile resolves into a separate photograph. The spectre is one of [49 tilings](#tile-shapes) you can choose from.
 
 > 📖 **Read the write-up:** [Photomosaics on an aperiodic monotile](docs/posts/aperiodic-monotile-mosaic.md) — what the spectre is, why it suits a mosaic, and how the engine tiles it.
 
@@ -202,7 +204,7 @@ Reconstructs the target image by tiling it with photographs from your library. M
 | Color Blend | 0%–30% — blends the original photo over the mosaic for softer transitions |
 | Tile Tint | 0%–40% — shifts each tile toward the target sector mean for tighter colour accuracy |
 
-The **`kites`** shape splits each flat-topped hexagon into 6 kites and renders every kite as its own photo (deltoidal trihexagonal grid). The **`spectre`** shape tiles the image with the strictly chiral aperiodic monotile — see [Tech Highlights](#tech-highlights).
+The **`kites`** shape splits each flat-topped hexagon into 6 kites and renders every kite as its own photo (deltoidal trihexagonal grid). The **`spectre`** shape tiles the image with the aperiodic monotile from 2023, always in one handedness — see [Tech Highlights](#tech-highlights).
 
 #### Tile shapes
 
@@ -280,7 +282,7 @@ Both the **Smart Photo Mosaic** and **Symbol Mosaic** tabs have a preview pane o
 
 A few parts of this project were genuinely non-trivial to build:
 
-- **Aperiodic spectre tiling from scratch.** The `spectre` shape cannot sit on any regular grid, so the engine ports the authors' nine-metatile substitution system (Γ Δ Θ Λ Ξ Π Σ Φ Ψ, including the Γ "mystic" pair) to compute the exact tiling, then places one photograph per tile — every spectre with the same handedness, no reflections. See `src/spectre_tiling.py`.
+- **Exact aperiodic spectre tiling.** The `spectre` shape cannot sit on any regular grid, so the engine computes the tiling with the authors' nine-metatile substitution system (Γ Δ Θ Λ Ξ Π Σ Φ Ψ, including the Γ "mystic" pair), ported to Python from [Craig S. Kaplan's reference code](https://cs.uwaterloo.ca/~csk/spectre/). This is the straight-edged version of the tile, which is aperiodic as long as mirror images are not used; tests check that every tile has the same handedness and that the frame is fully covered. See `src/spectre_tiling.py`.
 - **Non-convex tile masking.** Kite and spectre tiles are non-rectangular; the engine renders each photo into a polygon mask and mean-fills the outside so neighbouring content never leaks across tile borders.
 - **Density-matched typography across 44 Unicode blocks.** The typo indexer renders every supported glyph, measures its ink density, and skips undefined codepoints via the font's `cmap` so no ".notdef" tofu boxes scatter through the output — making even hieroglyph- and cuneiform-only mosaics readable.
 - **Concurrency-safe live preview.** A generation-token scheme plus a double-checked lock on the neighbour-adjacency cache keep background preview renders race-free.
@@ -660,7 +662,7 @@ Contributions, issues and feature requests are welcome. See [CONTRIBUTING.md](CO
 - [Openverse](https://openverse.org/), [The Metropolitan Museum of Art](https://metmuseum.github.io/) & [Art Institute of Chicago](https://api.artic.edu/) — CC0 / public-domain artwork for the curated downloader
 - [Google Noto Fonts](https://fonts.google.com/noto) — the bulk of the bundled glyph library
 - [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) — modern dark-themed GUI framework
-- Smith, Myers, Kaplan & Goodman-Strauss — *A Chiral Aperiodic Monotile* ([arXiv:2305.17743](https://arxiv.org/abs/2305.17743))
+- Smith, Myers, Kaplan & Goodman-Strauss — *A Chiral Aperiodic Monotile* ([arXiv:2305.17743](https://arxiv.org/abs/2305.17743)), and Craig S. Kaplan's [spectre reference code](https://cs.uwaterloo.ca/~csk/spectre/), which `src/spectre_tiling.py` is ported from
 
 ---
 

@@ -32,6 +32,7 @@
 - Stałe ze schematu wyprowadzać z warunku, nie przepisywać: schemat ≠ silnik.
 
 **Strona** → [seo](memory/seo.md)
+- [2026-12-30] Spectre jest znakiem programu (user): jedna sekcja „Why the spectre?” w README, bez przesady. Nasz kafel ma proste krawędzie: aperiodyczny bez odbić, więc nie pisać „strictly chiral”, „never repeats” ani „from scratch” (port kodu Kaplana).
 - `docs/` jest publiczne (GitHub Pages): nie trzymać tam notatek. `docs/robots.txt` jest ignorowany.
 
 ## Aktywne TODO (długoterminowe)

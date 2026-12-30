@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fotomozaiki na aperiodycznym monokafelku — Neural-Mosaic</title>
-  <meta name="description" content="Niemal każda fotomozaika leży na kwadratowej siatce. Ta leży na spectre — chiralnym monokafelku, który pokrywa płaszczyznę i nigdy się nie powtarza." />
+  <meta name="description" content="Niemal każda fotomozaika leży na kwadratowej siatce. Ta leży na spectre — chiralnym monokafelku, który pokrywa płaszczyznę bez regularnie powtarzanego wzoru." />
   <link rel="canonical" href="https://piotr1686.github.io/Neural-Mosaic/posts/aperiodic-monotile-mosaic.pl.html" />
   <link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/posts/aperiodic-monotile-mosaic.html" />
   <link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/posts/aperiodic-monotile-mosaic.pl.html" />
@@ -16,12 +16,12 @@
   <meta property="og:site_name" content="Neural-Mosaic" />
   <meta property="og:locale" content="pl_PL" />
   <meta property="og:title" content="Fotomozaiki na aperiodycznym monokafelku" />
-  <meta property="og:description" content="Spectre to pojedynczy 14-bok, który pokrywa płaszczyznę i nigdy się nie powtarza. Oto dlaczego robi lepszą fotomozaikę niż kwadratowa siatka." />
+  <meta property="og:description" content="Spectre to pojedynczy 14-bok, który pokrywa płaszczyznę bez regularnie powtarzanego wzoru. Oto dlaczego robi lepszą fotomozaikę niż kwadratowa siatka." />
   <meta property="og:url" content="https://piotr1686.github.io/Neural-Mosaic/posts/aperiodic-monotile-mosaic.pl.html" />
   <meta property="og:image" content="https://piotr1686.github.io/Neural-Mosaic/posts/img/aperiodic_grid.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Fotomozaiki na aperiodycznym monokafelku" />
-  <meta name="twitter:description" content="Spectre to pojedynczy 14-bok, który pokrywa płaszczyznę i nigdy się nie powtarza." />
+  <meta name="twitter:description" content="Spectre to pojedynczy 14-bok, który pokrywa płaszczyznę bez regularnie powtarzanego wzoru." />
   <meta name="twitter:image" content="https://piotr1686.github.io/Neural-Mosaic/posts/img/aperiodic_grid.png" />
 
   <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48" />
@@ -69,7 +69,7 @@
     Niemal każda fotomozaika w historii leży na kwadratowej siatce.
     <a href="https://github.com/Piotr1686/Neural-Mosaic">Neural-Mosaic</a> potrafi ułożyć ją na
     <strong>spectre</strong> — chiralnym aperiodycznym monokafelku odkrytym w 2023 — pojedynczym
-    kształcie, który pokrywa płaszczyznę i <em>nigdy się nie powtarza</em>.
+    kształcie, który pokrywa płaszczyznę i nigdy nie układa się w regularnie powtarzany wzór.
   </blockquote>
 
   <figure>
@@ -86,9 +86,11 @@
     odpowiedź, <strong>„hat"</strong> (<a href="https://arxiv.org/abs/2303.10798">arXiv:2303.10798</a>),
     była „einsteinem" (niem. <em>ein Stein</em>, „jeden kamień"), ale wymagała kopii odbitych
     lustrzanie. Kilka tygodni później ten sam zespół opublikował <strong>„spectre"</strong>
-    (<a href="https://arxiv.org/abs/2305.17743">arXiv:2305.17743</a>): 14-bok, który jest
-    <em>ściśle chiralny</em> — kafelkuje aperiodycznie używając tylko obrotów i przesunięć jednej
-    skrętności, bez odbić lustrzanych. Prawdziwy jednokafelkowy einstein.
+    (<a href="https://arxiv.org/abs/2305.17743">arXiv:2305.17743</a>): 14-bok, któremu
+    wystarczą obroty i przesunięcia, bez odbić lustrzanych. Jego wersja o zakrzywionych
+    krawędziach jest <em>ściśle chiralna</em>: kafelkuje tylko aperiodycznie i tylko w jednej
+    skrętności. Neural-Mosaic używa wersji o prostych krawędziach, aperiodycznej, o ile nie używa
+    się odbić lustrzanych, a silnik ich nigdy nie używa.
   </p>
 
   <figure>
@@ -121,12 +123,13 @@
     Geometria żyje w
     <a href="https://github.com/Piotr1686/Neural-Mosaic/blob/main/src/spectre_tiling.py"><code>src/spectre_tiling.py</code></a>.
     <code>generate_spectre_tiling(width, height, tile_size)</code> produkuje <strong>dokładne</strong>
-    chiralne kafelkowanie spectre przez opublikowany system podstawień:
+    chiralne kafelkowanie spectre przez opublikowany system podstawień,
+    przeniesiony do Pythona ze <a href="https://cs.uwaterloo.ca/~csk/spectre/">wzorcowego kodu Craiga S. Kaplana</a>:
   </p>
   <ul>
     <li><strong>Deterministyczne</strong> — identyczne argumenty dają identyczne kafelkowanie.</li>
     <li><strong>Niezależne od rozdzielczości</strong> — pokrywa dowolny prostokąt; pole każdego spectre ≈ <code>tile_size²</code>, więc render spectre ma z grubsza tyle samo kafli co render kwadratowy przy tym samym ustawieniu (uczciwe porównanie).</li>
-    <li><strong>Ściśle chiralne</strong> — każde umieszczenie ma jedną skrętność; kafle brzegowe wystają i są przycinane przez wywołującego.</li>
+    <li><strong>Jedna skrętność</strong> — żaden kafel nie jest odbity lustrzanie; kafle brzegowe wystają i są przycinane przez wywołującego.</li>
   </ul>
   <p>
     Każdy 14-bok staje się następnie <em>gniazdem</em> kafla, wypełnianym tą samą maszynerią co

@@ -96,9 +96,11 @@
 </p>
 </details>
 
-### Monokafelek spectre + czarna fuga — progresywne przybliżanie
+### Dlaczego spectre?
 
-**Spectre** to chiralny, aperiodyczny monokafelek ([Smith, Myers, Kaplan, Goodman-Strauss, 2023](https://arxiv.org/abs/2305.17743)) — 14-bok, który pokrywa płaszczyznę wzorem, który *nigdy się nie powtarza*. Czarna fuga sprawia, że geometria jest czytelna: zbliż się, a każdy kafelek rozkłada się na osobne zdjęcie.
+Większość fotomozaik leży na kwadratowej siatce, a oko wyłapuje jej wiersze i kolumny. **Spectre**, 14-bok [opisany w 2023 roku](https://arxiv.org/abs/2305.17743), wypełnia płaszczyznę i nigdy nie układa się w regularnie powtarzany wzór, więc siatka nie konkuruje z obrazem. Dlatego został znakiem projektu: logo to spectre złożony z mniejszych spectre.
+
+Czarna fuga sprawia, że geometria jest czytelna: zbliż się, a każdy kafelek okaże się osobnym zdjęciem. Spectre to jeden z [49 kształtów](#kształty-kafelków) do wyboru.
 
 > 📖 **Przeczytaj write-up:** [Fotomozaiki na aperiodycznym monokafelku](docs/posts/aperiodic-monotile-mosaic.pl.md) — czym jest spectre, czemu pasuje do mozaiki i jak silnik go kafelkuje.
 
@@ -202,7 +204,7 @@ Odtwarza obraz docelowy, kafelkując go zdjęciami z Twojej biblioteki. Dopasowa
 | Color Blend | 0%–30% — miesza oryginalne zdjęcie na mozaikę, łagodząc przejścia |
 | Tile Tint | 0%–40% — przesuwa każdy kafelek ku średniej barwie docelowego sektora dla większej wierności koloru |
 
-Kształt **`kites`** dzieli każdy spłaszczony heksagon na 6 latawców i renderuje każdy latawiec jako osobne zdjęcie (siatka deltoidalna trójheksagonalna). Kształt **`spectre`** kafelkuje obraz ściśle chiralnym, aperiodycznym monokafelkiem — zobacz [Najciekawsze rozwiązania techniczne](#najciekawsze-rozwiązania-techniczne).
+Kształt **`kites`** dzieli każdy spłaszczony heksagon na 6 latawców i renderuje każdy latawiec jako osobne zdjęcie (siatka deltoidalna trójheksagonalna). Kształt **`spectre`** kafelkuje obraz aperiodycznym monokafelkiem z 2023 roku, zawsze o tej samej skrętności — zobacz [Najciekawsze rozwiązania techniczne](#najciekawsze-rozwiązania-techniczne).
 
 #### Kształty kafelków
 
@@ -280,7 +282,7 @@ Zarówno zakładka **Smart Photo Mosaic**, jak i **Symbol Mosaic** mają panel p
 
 Kilka części tego projektu było naprawdę nietrywialnych do zbudowania:
 
-- **Aperiodyczne kafelkowanie spectre od zera.** Kształt `spectre` nie da się ułożyć na żadnej regularnej siatce, więc silnik przenosi autorski system podstawień dziewięciu metakafelków (Γ Δ Θ Λ Ξ Π Σ Φ Ψ, w tym „mistyczną" parę Γ), aby obliczyć dokładne kafelkowanie, a następnie umieszcza po jednym zdjęciu na kafelek — każdy spectre o tej samej chiralności, bez odbić. Zobacz `src/spectre_tiling.py`.
+- **Dokładne aperiodyczne kafelkowanie spectre.** Kształtu `spectre` nie da się ułożyć na żadnej regularnej siatce, więc silnik oblicza układ systemem podstawień dziewięciu metakafelków opracowanym przez autorów kształtu (Γ Δ Θ Λ Ξ Π Σ Φ Ψ, w tym „mistyczna" para Γ), przeniesionym do Pythona ze [wzorcowego kodu Craiga S. Kaplana](https://cs.uwaterloo.ca/~csk/spectre/). To wersja o prostych krawędziach, aperiodyczna, o ile nie używa się odbić lustrzanych; testy sprawdzają, że wszystkie kafelki mają tę samą skrętność i że kadr jest w pełni pokryty. Zobacz `src/spectre_tiling.py`.
 - **Maskowanie kafelków niewypukłych.** Kafelki kite i spectre są nieprostokątne; silnik renderuje każde zdjęcie w masce wielokąta i wypełnia obszar zewnętrzny wartością średnią, aby treść sąsiadów nigdy nie przeciekała przez granice kafelków.
 - **Typografia dopasowana gęstością w 44 blokach Unicode.** Indekser typo renderuje każdy obsługiwany glif, mierzy jego gęstość tuszu i pomija niezdefiniowane punkty kodowe przez `cmap` fontu, dzięki czemu w wyniku nie pojawiają się puste pola ".notdef" — co czyni czytelnymi nawet mozaiki złożone wyłącznie z hieroglifów czy klinopisu.
 - **Bezpieczny współbieżnie podgląd na żywo.** Schemat tokenu generacji plus podwójnie sprawdzany zamek (double-checked lock) na cache sąsiedztwa utrzymują renderowanie podglądu w tle wolne od wyścigów.
@@ -658,7 +660,7 @@ Wkład, zgłoszenia i propozycje funkcji są mile widziane. Zobacz [CONTRIBUTING
 - [Openverse](https://openverse.org/), [The Metropolitan Museum of Art](https://metmuseum.github.io/) i [Art Institute of Chicago](https://api.artic.edu/) — dzieła CC0 / domena publiczna dla kuratorskiego downloadera
 - [Google Noto Fonts](https://fonts.google.com/noto) — większość dołączonej biblioteki glifów
 - [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) — nowoczesny framework GUI w ciemnym motywie
-- Smith, Myers, Kaplan i Goodman-Strauss — *A Chiral Aperiodic Monotile* ([arXiv:2305.17743](https://arxiv.org/abs/2305.17743))
+- Smith, Myers, Kaplan i Goodman-Strauss — *A Chiral Aperiodic Monotile* ([arXiv:2305.17743](https://arxiv.org/abs/2305.17743)) oraz [wzorcowy kod spectre](https://cs.uwaterloo.ca/~csk/spectre/) Craiga S. Kaplana, z którego przeniesiono `src/spectre_tiling.py`
 
 ---
 
