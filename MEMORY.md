@@ -6,7 +6,7 @@
 ## Obowiązujące decyzje
 
 **Dopasowanie zdjęć** → [silnik-smart](memory/silnik-smart.md)
-- Cechy 5×5 LAB (75-dim) ze środkowego kwadratu zdjęcia (schemat `5x5_edge_crop`) + `cKDTree`; indeks z innym schematem blokuje render i wymaga przebudowy.
+- Cechy 5×5 LAB (75-dim) ze środkowego kwadratu zdjęcia (schemat `5x5_edge_aspects`: 7 siatek wg proporcji kafla, `_feature_banks`) + `cKDTree`; indeks z innym schematem blokuje render i wymaga przebudowy.
 - Rejestr kształtów: jedyne źródło prawdy to `SHAPE_MODES` (49, alfabetycznie); czytaj przez `shape_names()`, nie kopiuj listy.
 - Maski: ważony re-scoring top-K, NIE sqrt(w) przed GEMM. Ścieżka GEMM („prawdziwy euklides”, inwariant A1) nietykalna.
 - `NO_REPEAT_RADIUS` = 3,5; biblioteki < 5000 zdjęć zostają przy 1,5, bo mała biblioteka psuje dobór koloru.
@@ -36,7 +36,7 @@
 
 ## Aktywne TODO (długoterminowe)
 - **Pakiety zdjęć** (listy COCO 5/20/40 tys. gotowe; propozycja: zostawić 5 i 20): dodatek „kolory” zmierzony: wycinki ze zdjęć pakietu dają dużo, Openverse mało; potem przycisk w GUI (uwaga na AVG i SSLError); dobór k-means, nie farthest-point → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
-- Indeks z wycinka wdrożony; zostały **osobne cechy dla kształtów wydłużonych** (`rectangle_3x1`: zysk ok. 0,8-0,9 dE) → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
+- **Podmiana indeksu** na `5x5_edge_aspects` po pomiarze pamięci w 16K → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S7, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Zostało S7. Po S7 przypomnieć userowi o Google Search Console, potem backlinki (`PLAN_SEO.md`).
 - Odłożone „na później, w razie czego”: gładkie zdjęcia nieba i ponowna kalibracja `freq_tolerance_de` → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - Niezatwierdzone: ② kształt widoczny tylko przy 100%, ③ ziarno różne między kształtami, ④ `sierpinski` z komórką 16× mediany → [ksztalty-analiza-8k](memory/ksztalty-analiza-8k.md)
