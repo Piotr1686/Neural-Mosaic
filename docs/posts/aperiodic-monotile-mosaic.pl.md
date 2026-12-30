@@ -31,7 +31,7 @@ Geometria żyje w [`src/spectre_tiling.py`](https://github.com/Piotr1686/Neural-
 - **Niezależne od rozdzielczości** — pokrywa dowolny prostokąt; pole każdego spectre ≈ `tile_size²`, więc render spectre ma z grubsza tyle samo kafli co render kwadratowy przy tym samym ustawieniu (uczciwe porównanie).
 - **Jedna skrętność** — żaden kafel nie jest odbity lustrzanie; kafle brzegowe wystają i są przycinane przez wywołującego.
 
-Każdy 14-bok staje się następnie *gniazdem* kafla, wypełnianym tą samą maszynerią co silnik kwadratowy: dopasowanie koloru 5×5 LAB do biblioteki plus kara antypowtórzeniowa, by żadne zdjęcie nie dominowało. Wydajne renderowanie każdej nieprostokątnej komórki to osobny problem — maski przechowywane są jako wielokąty i rasteryzowane leniwie przy kompozycie (`_LazyMask`), z 4× supersamplingiem i LANCZOS dla czystych krawędzi, przypięte złotymi testami bit-w-bit. Ta robota jest opisana w sekcji [Performance Engineering](https://github.com/Piotr1686/Neural-Mosaic#performance).
+Każdy 14-bok staje się następnie *gniazdem* kafla, wypełnianym tą samą maszynerią co silnik kwadratowy: dopasowanie koloru 5×5 LAB do biblioteki plus kara antypowtórzeniowa, by żadne zdjęcie nie dominowało. Wydajne renderowanie każdej nieprostokątnej komórki to osobny problem — maski przechowywane są jako wielokąty i rasteryzowane leniwie przy kompozycie (`_LazyMask`), z 4× supersamplingiem i LANCZOS dla czystych krawędzi, przypięte złotymi testami bit-w-bit. Ta robota jest opisana w sekcji [Performance Engineering](https://github.com/Piotr1686/Neural-Mosaic/blob/main/docs/ENGINEERING.pl.md#wydajność).
 
 ## Zobacz / wypróbuj
 

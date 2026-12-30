@@ -31,7 +31,7 @@ The geometry lives in [`src/spectre_tiling.py`](https://github.com/Piotr1686/Neu
 - **Resolution-independent** — it covers any rectangle; each spectre's area ≈ `tile_size²`, so a spectre render has roughly the same tile count as a square render at the same setting (a fair comparison).
 - **One handedness** — no tile is ever mirrored; boundary tiles overhang and are clipped by the caller.
 
-Each 14-gon then becomes a tile *slot*, filled by the same machinery as the square engine: 5×5 LAB colour matching against the library, plus the anti-repetition penalty so no single photo dominates. Rendering each non-rectangular cell efficiently is its own problem — the masks are stored as polygons and rasterised lazily at composite time (`_LazyMask`), supersampled 4× with LANCZOS for clean edges and pinned by bit-exact golden tests. That work is written up in the [Performance Engineering](https://github.com/Piotr1686/Neural-Mosaic#performance) section.
+Each 14-gon then becomes a tile *slot*, filled by the same machinery as the square engine: 5×5 LAB colour matching against the library, plus the anti-repetition penalty so no single photo dominates. Rendering each non-rectangular cell efficiently is its own problem — the masks are stored as polygons and rasterised lazily at composite time (`_LazyMask`), supersampled 4× with LANCZOS for clean edges and pinned by bit-exact golden tests. That work is written up in the [Performance Engineering](https://github.com/Piotr1686/Neural-Mosaic/blob/main/docs/ENGINEERING.md#performance) section.
 
 ## See it / try it
 

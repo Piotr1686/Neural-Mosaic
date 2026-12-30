@@ -1,0 +1,147 @@
+<p align="center">
+  <img src="assets/icon/logo.png" width="130" alt="Neural-Mosaic logo: a spectre tile built of small coloured spectres" />
+</p>
+
+<h1 align="center">Neural-Mosaic</h1>
+
+<p align="center"><a href="README.md">English</a> · <a href="README.pl.md">Polski</a> · <a href="README.de.md">Deutsch</a> · <strong>Español</strong></p>
+
+**Convierte una foto en una imagen hecha con miles de otras fotos.** O con letras, jeroglíficos y emojis. Un programa gratuito para Windows: sin cuenta, sin tarjeta gráfica, y tus fotos se quedan en tu ordenador.
+
+<p align="center">
+  <img src="assets/readme/hero.jpg" width="100%" alt="Un loro formado por miles de fotografías, con una lupa que muestra las fotos una a una" />
+</p>
+<p align="center"><em>Un loro, miles de fotografías. Bajo la lupa, cada pieza es una foto distinta, recortada con la forma de un <em>spectre</em>.</em></p>
+
+<p align="center">
+  <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Amplía un mosaico 16K</strong></a> &nbsp;·&nbsp;
+  <a href="#inicio-rápido"><strong>🚀 Inicio rápido</strong></a> &nbsp;·&nbsp;
+  <a href="#49-formas-de-tesela"><strong>🔷 Las 49 formas de tesela</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://github.com/Piotr1686/Neural-Mosaic/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square" alt="Windows" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT" />
+</p>
+
+## ¿Qué puedes hacer con él?
+
+- 🎁 **Un regalo.** El retrato de alguien hecho con sus propias fotos: una boda, un aniversario, el primer año. De lejos es una cara; de cerca, cada tesela es un recuerdo.
+- 🖼️ **Una impresión grande.** Hasta 15 360 píxeles de ancho: 130 × 73 cm en calidad fotográfica, el doble como póster.
+- 🔤 **Un póster hecho de escritura.** Una cara dibujada con caracteres chinos, jeroglíficos, letra manuscrita o emojis. No hace falta una colección de fotos.
+- 🌐 **Una imagen que se puede ampliar.** Un clic exporta el mosaico para una página web, como en la [galería en vivo](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+
+## Cómo funciona, en 30 segundos
+
+| <img src="assets/readme/step_photo.jpg" alt="" /> | <img src="assets/readme/step_library.jpg" alt="" /> | <img src="assets/readme/step_mosaic.jpg" alt="" /> |
+|:---:|:---:|:---:|
+| **1. Eliges una foto** | **2. El programa conoce tu colección**<br>tus fotos o un paquete ya preparado, según los colores de cada zona | **3. Cada tesela recibe la foto que mejor encaja**<br>y la misma no se repite cerca |
+
+## Una foto, muchos mosaicos
+
+Siempre el mismo loro; solo cambia la forma de las teselas. La lupa muestra las fotos reales.
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_square.jpg" alt="square: el clásico" /><br><sub><code>square</code>: el clásico</sub></td>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_hexagon.jpg" alt="hexagon, con contorno en flores de siete" /><br><sub><code>hexagon</code>, con contorno en flores de siete</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_kites.jpg" alt="kites: seis en cada hexágono" /><br><sub><code>kites</code>: seis en cada hexágono</sub></td>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_penrose.jpg" alt="penrose: nunca llega a ser un patrón repetido" /><br><sub><code>penrose</code>: nunca llega a ser un patrón repetido</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_girih.jpg" alt="girih: ornamento islámico medieval" /><br><sub><code>girih</code>: ornamento islámico medieval</sub></td>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_sunflower_grande.jpg" alt="sunflower_grande: la espiral del girasol" /><br><sub><code>sunflower_grande</code>: la espiral del girasol</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_voronoi.jpg" alt="voronoi: como tierra agrietada" /><br><sub><code>voronoi</code>: como tierra agrietada</sub></td>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_puzzle_classic.jpg" alt="puzzle_classic: un rompecabezas" /><br><sub><code>puzzle_classic</code>: un rompecabezas</sub></td>
+  </tr>
+</table>
+
+### Acércate
+
+| <img src="assets/readme/spectre_far.jpg" alt="" /> | <img src="assets/readme/spectre_near.jpg" alt="" /> | <img src="assets/readme/spectre_tiles.jpg" alt="" /> |
+|:---:|:---:|:---:|
+| La imagen completa | Unos pasos más cerca | Fotografías sueltas |
+
+## O constrúyela con escritura
+
+El segundo motor usa caracteres en lugar de fotos: los densos forman las sombras y los ligeros, las luces. Incluye más de 23 000 caracteres en siete grupos de fuentes.
+
+<p align="center">
+  <img src="assets/readme/symbols.jpg" width="90%" alt="El loro hecho con escrituras antiguas, símbolos y letra manuscrita, cada uno con un primer plano" />
+</p>
+<p align="center"><em>A la izquierda, la imagen completa; a la derecha, los caracteres de cerca. De arriba abajo: escrituras antiguas en blanco sobre negro, símbolos y letra manuscrita.</em></p>
+
+## 49 formas de tesela
+
+Desde simples cuadrados hasta fractales y las espirales de un girasol. Cualquiera se puede reunir también en grupos mayores y contornear con juntas de 12 estilos, desde una línea fina hasta neón y grietas rellenas de oro.
+
+<p align="center">
+  <img src="assets/readme/shapes.png" width="100%" alt="Las 49 formas de tesela con sus nombres" />
+</p>
+
+### ¿Por qué el spectre?
+
+La mayoría de los fotomosaicos usan una cuadrícula, y el ojo distingue sus filas y columnas. El **spectre**, una tesela de 14 lados [publicada en 2023](https://arxiv.org/abs/2305.17743), llena el plano sin llegar nunca a un patrón que se repita con regularidad, así que la cuadrícula no compite con la imagen. Por eso es el emblema del proyecto: el logotipo es un spectre formado por spectres más pequeños. [La historia completa (en inglés)](docs/posts/aperiodic-monotile-mosaic.md).
+
+## Inicio rápido
+
+Necesitas Windows y Python 3.10 o posterior. (Está previsto un instalador que no necesite Python.)
+
+```bash
+git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
+cd Neural-Mosaic
+pip install -r requirements.txt
+python -m src.gui
+```
+
+Después, en el programa:
+
+1. Pulsa **Paquete de fotos: 5 000** y espera a la descarga y al índice, unos 5 minutos con una conexión rápida.
+2. Pulsa **Elegir imagen** y abre tu foto.
+3. Elige una **Forma de la tesela**; su patrón aparece al momento. **Crear vista previa** muestra tu foto con ella.
+4. Elige la carpeta de salida y pulsa **CREAR MOSAICO DE FOTOS**.
+
+El programa habla español, inglés, polaco y alemán (*Apariencia e idioma…*). Cerca del 60 % de las fotos de los paquetes tienen licencia **no comercial**; si piensas vender el resultado, marca **Solo licencias libres**. [Más sobre fotos y licencias (en inglés)](docs/GUIDE.md#building-the-tile-library).
+
+<p align="center">
+  <img src="assets/demo.gif" width="90%" alt="El programa en acción: forma, bordes, vista previa, tema e idioma" />
+</p>
+
+## Bajo el capó
+
+Para programadores: Python, NumPy y OpenCV, sin red neuronal en los motores. Cuatro partes que merecen una mirada más de cerca:
+
+- **Cada tesela se compara con toda la biblioteca.** 455 000 fotos con 75 rasgos de color cada una, en un solo producto de matrices float32 en la CPU. Un mosaico 16K tarda 4,7 minutos en un portátil.
+- **Memoria reducida de 10 GB a 4 GB** en 16K sin cambiar ni un píxel: primero medir y luego corregir bajo un invariante. [El caso práctico (en inglés)](docs/ENGINEERING.md#performance-engineering--taking-16k-from-10-gb-to-4-gb).
+- **Teselados exactos.** Los patrones de Penrose, girih, hiperbólicos y spectre se calculan, no se dibujan; las pruebas comprueban que no dejan huecos, y sumas de control exactas al píxel protegen los 49.
+- **Variedad sin colores equivocados.** Repetir una foto se penaliza solo dentro de un margen de color fijo, así que un cielo limpio sigue limpio.
+
+Unas 970 pruebas automáticas. Sin nube ni telemetría.
+
+## Para saber más
+
+- [Guía de uso (en inglés)](docs/GUIDE.md): todas las opciones, línea de comandos, tamaños de impresión, solución de problemas
+- [Bajo el capó (en inglés)](docs/ENGINEERING.md): algoritmos, rendimiento, estructura del proyecto
+- [Photomosaics on an aperiodic monotile (en inglés)](docs/posts/aperiodic-monotile-mosaic.md): la historia del spectre
+- [Colaborar (en inglés)](CONTRIBUTING.md): cómo ayudar, también con traducciones
+
+## Próximos pasos
+
+- Instalador para Windows, sin Python
+- Formas de tesela propias como complementos
+
+## Agradecimientos
+
+- [COCO](https://cocodataset.org/) y las personas que publicaron en Flickr las fotos de los paquetes
+- Smith, Myers, Kaplan y Goodman-Strauss por el spectre ([artículo](https://arxiv.org/abs/2305.17743)); `src/spectre_tiling.py` es una adaptación del [código de Craig S. Kaplan](https://cs.uwaterloo.ca/~csk/spectre/)
+- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [Openverse](https://openverse.org/) y los museos con colecciones abiertas
+
+---
+
+Creado por **Piotr Łazowski** ([Piotr1686](https://github.com/Piotr1686)). [Licencia MIT](LICENSE): úsalo, cámbialo, construye sobre él. Las fuentes incluidas conservan sus propias licencias (`assets/fonts/licenses/`).

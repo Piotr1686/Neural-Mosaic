@@ -1,0 +1,147 @@
+<p align="center">
+  <img src="assets/icon/logo.png" width="130" alt="Neural-Mosaic logo: a spectre tile built of small coloured spectres" />
+</p>
+
+<h1 align="center">Neural-Mosaic</h1>
+
+<p align="center"><a href="README.md">English</a> · <a href="README.pl.md">Polski</a> · <strong>Deutsch</strong> · <a href="README.es.md">Español</a></p>
+
+**Mach aus einem Foto ein Bild aus Tausenden anderer Fotos.** Oder aus Buchstaben, Hieroglyphen und Emojis. Ein kostenloses Programm für Windows: ohne Konto, ohne Grafikkarte, und deine Bilder bleiben auf deinem Rechner.
+
+<p align="center">
+  <img src="assets/readme/hero.jpg" width="100%" alt="Ein Papagei aus Tausenden Fotos, mit einer Lupe, die die einzelnen Fotos zeigt" />
+</p>
+<p align="center"><em>Ein Papagei, Tausende Fotos. Unter der Lupe ist jedes Stück ein eigenes Foto, zugeschnitten auf die Form eines <em>Spectre</em>.</em></p>
+
+<p align="center">
+  <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 In ein 16K-Mosaik zoomen</strong></a> &nbsp;·&nbsp;
+  <a href="#schnellstart"><strong>🚀 Schnellstart</strong></a> &nbsp;·&nbsp;
+  <a href="#49-kachelformen"><strong>🔷 Alle 49 Kachelformen</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://github.com/Piotr1686/Neural-Mosaic/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square" alt="Windows" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT" />
+</p>
+
+## Was kannst du damit machen?
+
+- 🎁 **Ein Geschenk.** Das Porträt eines Menschen aus seinen eigenen Fotos: Hochzeit, Jubiläum, das erste Lebensjahr. Von Weitem ein Gesicht, aus der Nähe ist jede Kachel eine Erinnerung.
+- 🖼️ **Ein großer Druck.** Bis zu 15.360 Pixel breit: 130 × 73 cm in Fotoqualität, als Poster doppelt so groß.
+- 🔤 **Ein Poster aus Schrift.** Ein Gesicht aus chinesischen Zeichen, Hieroglyphen, Handschrift oder Emojis. Eine Fotosammlung ist nicht nötig.
+- 🌐 **Ein Bild zum Hineinzoomen.** Ein Klick exportiert ein Mosaik für eine Webseite, wie in der [Live-Galerie](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+
+## So funktioniert es, in 30 Sekunden
+
+| <img src="assets/readme/step_photo.jpg" alt="" /> | <img src="assets/readme/step_library.jpg" alt="" /> | <img src="assets/readme/step_mosaic.jpg" alt="" /> |
+|:---:|:---:|:---:|
+| **1. Du wählst ein Foto** | **2. Das Programm kennt deine Sammlung**<br>eigene Fotos oder ein fertiges Paket, nach den Farben in jedem Bereich | **3. Jede Kachel bekommt das passendste Foto**<br>und dasselbe taucht in der Nähe nicht noch einmal auf |
+
+## Ein Foto, viele Mosaike
+
+Immer derselbe Papagei; nur die Form der Kacheln ändert sich. Die Lupe zeigt die echten Fotos.
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_square.jpg" alt="square: der Klassiker" /><br><sub><code>square</code>: der Klassiker</sub></td>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_hexagon.jpg" alt="hexagon, umrandet als Blüten zu sieben" /><br><sub><code>hexagon</code>, umrandet als Blüten zu sieben</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_kites.jpg" alt="kites: sechs in jedem Sechseck" /><br><sub><code>kites</code>: sechs in jedem Sechseck</sub></td>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_penrose.jpg" alt="penrose: wird nie zu einem sich wiederholenden Muster" /><br><sub><code>penrose</code>: wird nie zu einem sich wiederholenden Muster</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_girih.jpg" alt="girih: mittelalterliches islamisches Ornament" /><br><sub><code>girih</code>: mittelalterliches islamisches Ornament</sub></td>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_sunflower_grande.jpg" alt="sunflower_grande: die Spirale der Sonnenblume" /><br><sub><code>sunflower_grande</code>: die Spirale der Sonnenblume</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_voronoi.jpg" alt="voronoi: wie rissige Erde" /><br><sub><code>voronoi</code>: wie rissige Erde</sub></td>
+    <td width="50%" align="center"><img src="assets/readme/mosaic_puzzle_classic.jpg" alt="puzzle_classic: ein Puzzle" /><br><sub><code>puzzle_classic</code>: ein Puzzle</sub></td>
+  </tr>
+</table>
+
+### Geh näher heran
+
+| <img src="assets/readme/spectre_far.jpg" alt="" /> | <img src="assets/readme/spectre_near.jpg" alt="" /> | <img src="assets/readme/spectre_tiles.jpg" alt="" /> |
+|:---:|:---:|:---:|
+| Das ganze Bild | Ein paar Schritte näher | Einzelne Fotos |
+
+## Oder baue es aus Schrift
+
+Die zweite Engine nutzt Zeichen statt Fotos: dichte für die Schatten, leichte für die Lichter. Über 23.000 Zeichen in sieben Schriftgruppen sind dabei.
+
+<p align="center">
+  <img src="assets/readme/symbols.jpg" width="90%" alt="Der Papagei aus alten Schriften, Symbolen und Handschrift, jeweils mit Nahaufnahme" />
+</p>
+<p align="center"><em>Links das ganze Bild, rechts die Zeichen aus der Nähe. Von oben: alte Schriften in Weiß auf Schwarz, Symbole, Handschrift.</em></p>
+
+## 49 Kachelformen
+
+Von einfachen Quadraten bis zu Fraktalen und den Spiralen einer Sonnenblume. Jede Form lässt sich auch zu größeren Gruppen zusammenfassen und mit Fugen in 12 Stilen umranden, von der dünnen Linie bis zu Neon und goldgefüllten Rissen.
+
+<p align="center">
+  <img src="assets/readme/shapes.png" width="100%" alt="Alle 49 Kachelformen mit Namen" />
+</p>
+
+### Warum der Spectre?
+
+Die meisten Fotomosaike liegen auf einem Quadratraster, und das Auge findet seine Reihen und Spalten. Der **Spectre**, eine [2023 veröffentlichte](https://arxiv.org/abs/2305.17743) Kachel mit 14 Seiten, füllt die Ebene, ohne je ein regelmäßig wiederkehrendes Muster zu bilden; das Raster lenkt also nicht vom Bild ab. Deshalb ist er das Zeichen dieses Projekts: Das Logo ist ein Spectre aus kleineren Spectres. [Die ganze Geschichte (Englisch)](docs/posts/aperiodic-monotile-mosaic.md).
+
+## Schnellstart
+
+Du brauchst Windows und Python 3.10 oder neuer. (Ein Installationsprogramm ohne Python ist geplant.)
+
+```bash
+git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
+cd Neural-Mosaic
+pip install -r requirements.txt
+python -m src.gui
+```
+
+Danach im Programm:
+
+1. Auf **Fotopaket: 5.000** klicken und auf Download und Index warten, etwa 5 Minuten bei schneller Verbindung.
+2. Auf **Bild auswählen** klicken und dein Foto öffnen.
+3. Eine **Kachelform** wählen; ihr Muster erscheint sofort. **Vorschau erstellen** zeigt dein Foto darin.
+4. Zielordner wählen und auf **FOTOMOSAIK ERSTELLEN** klicken.
+
+Das Programm spricht Deutsch, Englisch, Polnisch und Spanisch (*Aussehen & Sprache…*). Etwa 60 % der Fotos in den Paketen sind nur für **nicht kommerzielle** Nutzung lizenziert; wenn du das Ergebnis verkaufen willst, kreuze **Nur freie Lizenzen** an. [Mehr über Fotos und Lizenzen (Englisch)](docs/GUIDE.md#building-the-tile-library).
+
+<p align="center">
+  <img src="assets/demo.gif" width="90%" alt="Das Programm bei der Arbeit: Form, Ränder, Vorschau, Hintergrund und Sprache" />
+</p>
+
+## Unter der Haube
+
+Für Programmierer: Python, NumPy und OpenCV, ohne neuronales Netz in den Engines. Vier Teile, die einen genaueren Blick lohnen:
+
+- **Jede Kachel wird mit der ganzen Bibliothek verglichen.** 455.000 Fotos mit je 75 Farbmerkmalen, als ein float32-Matrixprodukt auf der CPU. Ein 16K-Mosaik dauert auf einem Laptop 4,7 Minuten.
+- **Speicherbedarf von 10 GB auf 4 GB gesenkt**, bei 16K und ohne ein einziges Pixel zu ändern: erst messen, dann unter einer Invariante verbessern. [Die Fallstudie (Englisch)](docs/ENGINEERING.md#performance-engineering--taking-16k-from-10-gb-to-4-gb).
+- **Exakte Parkettierungen.** Penrose-, Girih-, hyperbolische und Spectre-Muster werden berechnet, nicht gezeichnet; Tests prüfen, dass keine Lücken bleiben, und pixelgenaue Prüfsummen sichern alle 49.
+- **Vielfalt ohne falsche Farben.** Eine Wiederholung wird nur innerhalb eines festen Farbbudgets bestraft; ein klarer Himmel bleibt also klar.
+
+Rund 970 automatische Tests. Keine Cloud, keine Telemetrie.
+
+## Weiterlesen
+
+- [Handbuch (Englisch)](docs/GUIDE.md): alle Optionen, Kommandozeile, Druckgrößen, Problemlösung
+- [Unter der Haube (Englisch)](docs/ENGINEERING.md): Algorithmen, Leistung, Projektstruktur
+- [Photomosaics on an aperiodic monotile (Englisch)](docs/posts/aperiodic-monotile-mosaic.md): die Geschichte des Spectre
+- [Mitmachen (Englisch)](CONTRIBUTING.md): wie du helfen kannst, auch mit Übersetzungen
+
+## Wie es weitergeht
+
+- Installationsprogramm für Windows, ohne Python
+- Eigene Kachelformen als Plug-ins
+
+## Dank
+
+- [COCO](https://cocodataset.org/) und die Fotografinnen und Fotografen auf Flickr, deren Bilder die Pakete füllen
+- Smith, Myers, Kaplan und Goodman-Strauss für den Spectre ([Artikel](https://arxiv.org/abs/2305.17743)); `src/spectre_tiling.py` ist aus dem [Code von Craig S. Kaplan](https://cs.uwaterloo.ca/~csk/spectre/) übertragen
+- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [Openverse](https://openverse.org/) und die Museen mit offenen Sammlungen
+
+---
+
+Von **Piotr Łazowski** ([Piotr1686](https://github.com/Piotr1686)). [MIT-Lizenz](LICENSE): nutzen, ändern, darauf aufbauen. Die mitgelieferten Schriften behalten ihre eigenen Lizenzen (`assets/fonts/licenses/`).
