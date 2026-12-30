@@ -6,7 +6,7 @@
 ## Obowiązujące decyzje
 
 **Dopasowanie zdjęć** → [silnik-smart](memory/silnik-smart.md)
-- Cechy 5×5 LAB (75-dim) ze środkowego kwadratu zdjęcia (schemat `5x5_edge_aspects`: 7 siatek wg proporcji kafla, `_feature_banks`) + `cKDTree`; starszy indeks działa z komunikatem (gorszy dobór), blokuje tylko zły wymiar cech.
+- Cechy 5×5 LAB (75-dim) ze środkowego kwadratu zdjęcia (schemat `5x5_edge_aspects`: 7 siatek wg proporcji kafla, `_feature_banks`) + porównanie z całą biblioteką (`_euclid_f32`, float32; `cKDTree` służy tylko do mapy sąsiadów); starszy indeks działa z komunikatem (gorszy dobór), blokuje tylko zły wymiar cech.
 - Rejestr kształtów: jedyne źródło prawdy to `SHAPE_MODES` (49, alfabetycznie); czytaj przez `shape_names()`, nie kopiuj listy.
 - Maski: ważony re-scoring top-K, NIE sqrt(w) przed GEMM. Ścieżka GEMM („prawdziwy euklides”, inwariant A1) nietykalna.
 - `NO_REPEAT_RADIUS` = 3,5; biblioteki < 5000 zdjęć zostają przy 1,5, bo mała biblioteka psuje dobór koloru.
@@ -36,7 +36,8 @@
 - `docs/` jest publiczne (GitHub Pages): nie trzymać tam notatek. `docs/robots.txt` jest ignorowany.
 
 ## Aktywne TODO (długoterminowe)
-- **Pakiety zdjęć** (listy COCO 5/20/40 tys. gotowe; propozycja: zostawić 5 i 20): dodatek „kolory” zmierzony: wycinki ze zdjęć pakietu dają dużo, Openverse mało; potem przycisk w GUI (pobierać przez `new_session()` z `src/net.py`, inaczej SSLError przy AVG); dobór k-means, nie farthest-point → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
+- [2026-12-30] **Pakiety zdjęć WDROŻONE**: 5 i 20 tys. z COCO (`src/photo_packs.py`, listy w `assets/packs/`, cel `data/library_packs/`), domyślnie z licencjami niekomercyjnymi i ostrzeżeniem, przełącznik „tylko wolne”; każde pobieranie przez `new_session()` z `src/net.py`; dobór k-means, nie farthest-point → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
+- [2026-12-30] **Języki GUI**: angielskie teksty w kodzie są kluczami, tłumaczenia w `assets/lang/<kod>.json` (`src/i18n.py`). Zmienny tekst wyświetlać przez `self._say(etykieta, tekst, pole=...)`, wartości z menu czytać przez `to_english(...)`; kompletność pilnuje `tests/test_i18n.py`. Nie używać `CTkTabview.set()` tuż po zmianie nazw: po 100 ms chowa inne zakładki.
 - [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S7, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Zostało S7 i S8 (instalator dla Windows 11, po pakietach zdjęć). Po S7 przypomnieć userowi o Google Search Console; backlinki po S8 (`PLAN_SEO.md`).
 - Odłożone „na później, w razie czego”: gładkie zdjęcia nieba i ponowna kalibracja `freq_tolerance_de` → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - Niezatwierdzone: ② kształt widoczny tylko przy 100%, ③ ziarno różne między kształtami, ④ `sierpinski` z komórką 16× mediany → [ksztalty-analiza-8k](memory/ksztalty-analiza-8k.md)

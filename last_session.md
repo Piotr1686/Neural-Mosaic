@@ -8,11 +8,14 @@
 
 ## ▸ NASTĘPNY KROK (zacznij tutaj)
 
-**Przycisk pakietów zdjęć w GUI** (szczegóły w „Co zostało”), warunek S8 (instalator). Pobierać przez `new_session()` z `src/net.py`.
-- Najpierw user potwierdza propozycję: pakiety 5 i 20 tys., przełącznik „tylko wolne licencje”.
+**Nowy układ README** (propozycja w `PLAN_POPRAWKI.md`, sekcja „README jako wizytówka”): user wybiera zmiany, potem S7 (galeria z jednego zdjęcia) i S8 (instalator).
 
 ## Co zrobiono
 
+- ✓ (sesja 2) Pakiety zdjęć 5 i 20 tys. w GUI i CLI (`src/photo_packs.py`), indeks po pobraniu; indekser naprawdę pomija `excluded.txt`.
+- ✓ (sesja 2) Program po polsku (`src/i18n.py`, `assets/lang/pl.json`), wybór w „Wygląd i język”, przełączanie bez restartu.
+- ✓ (sesja 2) README EN/PL, ARCHITECTURE, `.env.example`, LICENSES zgodne z kodem; CLI `--blend` do 0.4 jak w GUI; `make clean` nie kasuje już indeksów.
+- ✓ (sesja 2) Pomiary w README odświeżone; pełny zestaw testów: 962 przeszły.
 - ✓ (sesja 2, 2026-12-30) Ikona programu i znak spectre: okno, panel boczny, strona, README; neon w pustym podglądzie (S6c w `PLAN_POPRAWKI.md`). Pełny zestaw testów: 938 przeszło.
 - ✓ (sesja 2) README EN/PL: sekcja „Why the spectre?”, podziękowanie dla Craiga Kaplana, sprostowane opisy spectre także w artykule EN/PL.
 - ✓ (sesja 2) Nowy indeks zmierzony i podmieniony: wydłużone kafle dE niższe o 9-23%, szczyt RAM w 16K ok. 4 GB; pomiary w `memory/biblioteka-zdjec.md`.
@@ -27,7 +30,8 @@ Pomiary i pułapki: `memory/biblioteka-zdjec.md`.
 
 ## Co zostało
 
-- [2026-12-29] **Pakiety zdjęć**: przycisk w GUI (pobieranie z listy, wycinki z kolumny `crop` przez `crop_box()`, automatyczny indeks) i nowy Starter zamiast wyboru metodą FPS. Propozycja: pakiety 5 i 20 tys. bez 40 tys., domyślnie wszystkie dozwolone licencje z informacją o niekomercyjnych i przełącznikiem „tylko wolne”; user jeszcze tego wprost nie zatwierdził. Gotowe, gdy: GUI pobiera wybrany pakiet i po nim da się od razu zrobić mozaikę.
+- [2026-12-30] **Inne języki programu**: propozycja niemiecki i hiszpański przed S8; decyzja usera. Nowy język = jeden plik `assets/lang/<kod>.json`.
+- [2026-12-30] GitHub: opis repo wspomina „cKDTree matching” (nieprawda), ostatnie wydanie to v5.0.0; poprawić przy S8.
 - [2026-12-30] LoremFlickr odpowiada 401 (także bez problemu z certyfikatem), więc ta część `src/downloader.py` nie działa; naprawić albo usunąć źródło.
 - [2026-12-30] Niewidoczny rząd kafli nad kadrem w siatce `rectangle_3x1` (`_do_render`, brak sprawdzenia `safe[3]<=safe[1]`); sprawdzić inne siatki i wpływ na goldeny.
 - [2026-12-30] Fiolet i róż nadal słabe także z wycinkami; do rozważenia wycinki z Openverse (1041 gotowych, `output/braki_kolorow/wycinki_A/`): papuga 7,85 → 7,64.

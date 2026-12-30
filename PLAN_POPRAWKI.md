@@ -162,3 +162,14 @@ Zaakceptowane przez usera 2026-12-30. Po S7, przed postami i backlinkami.
 ## Czeka na usera
 - Wybór mozaik do galerii - do S7.
 - **Przypomnieć po S7:** Google Search Console (tag HTML). Backlinki i posty dopiero po S8.
+
+## README jako wizytówka (propozycja 2026-12-30, czeka na wybór usera)
+
+Niezgodności z kodem usunięte. Do decyzji:
+1. Góra strony: jedno zdanie prostym językiem, jedno duże zdjęcie „z daleka / z bliska”, trzy przyciski (galeria, pobierz, szybki start), 4 znaczki zamiast 8.
+2. Sekcja „Co możesz z tym zrobić” zaraz pod zdjęciem (prezent, plakat z liter, grafika na stronę), bez żargonu.
+3. „Jak to działa w 30 sekund”: trzy obrazki.
+4. Plansza 49 kształtów zamiast samej tabeli nazw.
+5. Dla programistów: krótka sekcja „Pod maską” z 4 rozwiązaniami i liczbami, szczegóły (CLI, konfiguracja, struktura, wydajność) do `docs/`.
+6. Galeria z jednego zdjęcia (S7), nowe nagranie GUI z motywami i podglądem.
+7. Po S8: przycisk „Pobierz dla Windows”, wydanie na GitHubie, nowy opis repo bez „cKDTree”.
