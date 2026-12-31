@@ -3,8 +3,8 @@ src/fast_downloader.py
 ----------------------
 Compatibility alias for the async tile downloader.
 
-CLAUDE.md and README document ``python -m src.fast_downloader`` as the entry
-point for bulk tile downloads, but the implementation lives in
+``python -m src.fast_downloader`` is the documented entry point for bulk tile
+downloads, but the implementation lives in
 ``src/downloader.py`` (class ``FastDownloader``). This thin shim keeps the
 documented command working without duplicating the downloader logic.
 """

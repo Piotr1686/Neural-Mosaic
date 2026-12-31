@@ -1,4 +1,4 @@
-"""Tests for src/optimizer.py (Sprint 4, PLAN_HIRES.md).
+"""Tests for src/optimizer.py.
 
 Locks the guardrails added after the optimiser (default 250 px, in-place,
 delete-on-error) silently softened and thinned the tile library:

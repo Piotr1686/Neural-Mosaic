@@ -29,10 +29,6 @@ input/
 .DS_Store
 Thumbs.db
 
-# Claude Code internal files
-CLAUDE.md
-.claude/
-
 # Editor / IDE
 .vscode/
 .idea/
@@ -41,10 +37,3 @@ CLAUDE.md
 
 # GitNexus (local index — not committed)
 .gitnexus/
-.claude/skills/generated/
-
-# --- Claude Code Session System ---
-# Odkomentuj jeśli nie chcesz commitować stanu sesji:
-# last_session.md
-# last_session.archive.md
-*.backup_*

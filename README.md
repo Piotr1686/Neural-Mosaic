@@ -49,7 +49,7 @@
 - **About 2 GB of disk space** with the smaller photo pack, 4.5 GB with the larger one.
 - No graphics card needed. Internet only for the download.
 
-**Install and start** (the first command downloads about 400 MB: the program, its fonts and the online gallery)
+**Install and start** (the first command downloads about 350 MB: the program, its fonts and the online gallery)
 
 ```bash
 git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git

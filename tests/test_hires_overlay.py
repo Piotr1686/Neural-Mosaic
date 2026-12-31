@@ -1,4 +1,4 @@
-"""Tests for the hi-res tile overlay (Sprint 1, PLAN_HIRES.md).
+"""Tests for the hi-res tile overlay.
 
 The overlay lets a sharp copy of a tile in data/tiles_hires/ (keyed by
 filename) be pasted instead of the downscaled library original, without

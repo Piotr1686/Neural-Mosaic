@@ -1,7 +1,7 @@
 """
 src/tools/upgrade_tiles.py
 --------------------------
-Selective hi-res re-fetch for the tile library (Sprint 3, PLAN_HIRES.md).
+Selective hi-res re-fetch for the tile library.
 
 The library was crushed to 250 px short-side in-place by src/optimizer.py, so
 tiles soften once tile_scale pushes a mosaic cell past ~250 px. This tool

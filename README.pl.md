@@ -49,7 +49,7 @@
 - **Ok. 2 GB miejsca na dysku** z mniejszym pakietem zdjęć, 4,5 GB z większym.
 - Karta graficzna nie jest potrzebna. Internet tylko do pobrania programu i zdjęć.
 
-**Instalacja i uruchomienie** (pierwsze polecenie pobiera ok. 400 MB: program, fonty i galerię internetową)
+**Instalacja i uruchomienie** (pierwsze polecenie pobiera ok. 350 MB: program, fonty i galerię internetową)
 
 ```bash
 git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git

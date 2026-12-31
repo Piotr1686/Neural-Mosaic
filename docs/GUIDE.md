@@ -298,7 +298,7 @@ Compose literary or educational posters with the Symbol Mosaic engine: an author
 - Windows 11, 64-bit (Windows 10 should work, but is untested)
 - Python 3.10, 3.11 or 3.12; the pinned versions of NumPy and Pillow have no builds for 3.13 and newer
 - Memory: 8 GB, or 16 GB for 16K from a very large library. Measured peak at 8K: 0.7 GB with 5,000 photos, 2.7 GB with 422,000; at 16K 2 GB and up to about 4 GB
-- Disk: about 0.8 GB for the program and its history, 0.3 GB for the Python packages, 0.75 or 3 GB for a photo pack; one 16K mosaic takes about 100 MB
+- Disk: about 0.7 GB for the program and its history, 0.3 GB for the Python packages, 0.75 or 3 GB for a photo pack; one 16K mosaic takes about 100 MB
 - No graphics card
 - `customtkinter`, `Pillow`, `numpy`, `scipy`, `scikit-image`, `scikit-learn`, `opencv-python-headless`, `matplotlib`, `fonttools`, `imagehash`, `requests`, `aiohttp`, `python-dotenv`, `tqdm`
 - PyTorch (optional — only for the dormant depth module)
@@ -334,4 +334,4 @@ A: Load both an input image and the index (sidebar for Smart, "Load Typo Index" 
 - Tile Tint uses pixel-wise lerp in RGB space.
 - The hosted Deep Zoom viewer carries three full 16K mosaics (photo · symbol · spectre) plus two 8K shapes; full pyramids total ~165 MB, well within the GitHub Pages budget.
 - The `downloader_v2` CC0/PD filter trusts source metadata — rare false positives on user-uploaded content are reported upstream.
-- The repository is large (~220 MB of hosted 16K Deep Zoom tiles for the live gallery + ≈120 MB bundled font library + git history); a fresh clone downloads about 420 MB. The tiles and fonts are committed for zero-friction setup (live gallery + Symbol Mosaic), so the initial clone takes a few minutes on a typical connection.
+- The repository is large (~200 MB of hosted 16K Deep Zoom tiles for the live gallery + ≈120 MB bundled font library + git history); a clone with `--depth 1` downloads about 350 MB, a full one more. The tiles and fonts are committed for zero-friction setup (live gallery + Symbol Mosaic), so the initial clone takes a few minutes on a typical connection.

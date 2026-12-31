@@ -20,7 +20,7 @@ into assets/shape_schemes/ like every other shape scheme:
                         line up in circular courses (reference photo 1)
 
   grande-family (growth-graded):
-  4. sunflower_grande         - Voronoi of r = c*n^0.66 (user pick - do not touch)
+  4. sunflower_grande         - Voronoi of r = c*n^0.66 (approved - do not change)
   5. sunflower_grande_xl      - steeper growth r = c*n^0.75: tiny centre, huge rim
   6. sunflower_grande_soft    - grande geometry + 1 Lloyd pass: rounder cells,
                                gentler size ramp

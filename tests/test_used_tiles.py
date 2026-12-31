@@ -1,7 +1,7 @@
-"""Tests for the used-tiles report (Sprint 2, PLAN_HIRES.md).
+"""Tests for the used-tiles report.
 
 create_mosaic dumps <stem>_used_tiles.json listing which library tiles were
-actually placed — the selective input for the hi-res upgrade tool (Sprint 3).
+actually placed — the selective input for the hi-res upgrade tool.
 These tests lock:
 
 * _used_tiles_report -> only count>0, sorted by count desc then path,

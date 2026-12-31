@@ -1,4 +1,4 @@
-"""Tests for upgrade_tiles.py (Sprint 3, PLAN_HIRES.md). No network.
+"""Tests for upgrade_tiles.py. No network.
 
 Locks the pure logic that decides WHAT to fetch and WHETHER to keep it:
 

@@ -298,7 +298,7 @@ Twórz literackie lub edukacyjne plakaty silnikiem Symbol Mosaic: portret autora
 - Windows 11, 64-bitowy (Windows 10 powinien działać, ale nie był sprawdzany)
 - Python 3.10, 3.11 albo 3.12; wymagane wersje NumPy i Pillow nie mają wydań dla 3.13 i nowszych
 - Pamięć: 8 GB, a 16 GB do 16K z bardzo dużej biblioteki. Zmierzony szczyt w 8K: 0,7 GB przy 5000 zdjęć, 2,7 GB przy 422 tys.; w 16K 2 GB i do ok. 4 GB
-- Dysk: ok. 0,8 GB na program z historią, 0,3 GB na pakiety Pythona, 0,75 lub 3 GB na pakiet zdjęć; jedna mozaika 16K zajmuje ok. 100 MB
+- Dysk: ok. 0,7 GB na program z historią, 0,3 GB na pakiety Pythona, 0,75 lub 3 GB na pakiet zdjęć; jedna mozaika 16K zajmuje ok. 100 MB
 - Karta graficzna nie jest potrzebna
 - `customtkinter`, `Pillow`, `numpy`, `scipy`, `scikit-image`, `scikit-learn`, `opencv-python-headless`, `matplotlib`, `fonttools`, `imagehash`, `requests`, `aiohttp`, `python-dotenv`, `tqdm`
 - PyTorch (opcjonalnie — tylko dla uśpionego modułu głębi)
@@ -334,4 +334,4 @@ O: Wczytaj zarówno obraz wejściowy, jak i indeks (sidebar dla Smart, „Load T
 - Tile Tint używa interpolacji liniowej per-piksel w przestrzeni RGB.
 - Hostowana przeglądarka Deep Zoom zawiera trzy pełne mozaiki 16K (foto · symbol · spectre) plus dwa kształty 8K; pełne piramidy to łącznie ~165 MB, z zapasem w budżecie GitHub Pages.
 - Filtr CC0/PD w `downloader_v2` ufa metadanym źródła — rzadkie fałszywe trafienia na treściach wgrywanych przez użytkowników są zgłaszane do źródeł.
-- Repozytorium jest duże (~220 MB hostowanych kafelków Deep Zoom 16K dla galerii na żywo + ≈120 MB dołączonej biblioteki fontów + historia gita); świeży klon pobiera ok. 420 MB. Kafelki i fonty są commitowane dla bezproblemowej konfiguracji (galeria na żywo + Symbol Mosaic), więc pierwszy klon zajmuje kilka minut przy typowym łączu.
+- Repozytorium jest duże (~200 MB hostowanych kafelków Deep Zoom 16K dla galerii na żywo + ≈120 MB dołączonej biblioteki fontów + historia gita); klon z `--depth 1` pobiera ok. 350 MB, pełny więcej. Kafelki i fonty są commitowane dla bezproblemowej konfiguracji (galeria na żywo + Symbol Mosaic), więc pierwszy klon zajmuje kilka minut przy typowym łączu.

@@ -3,7 +3,7 @@
 Drawn FROM THE ENGINE generators (the girih/poincare/truchet lesson: a
 proposal tool can advertise a pattern the engine does not draw), so the PNGs
 in assets/shape_schemes are exactly what a render produces. The proposal
-schematics that won the user's verdict stay in assets/proposals as history.
+schematics that won the user's verdict are not kept in the repository.
 
 Colouring is a neutral per-cell position ramp (no motif encoded) — the
 distinction of these shapes is the die-cut tab geometry itself.

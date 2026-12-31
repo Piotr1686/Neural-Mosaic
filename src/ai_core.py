@@ -5,7 +5,7 @@ LEGACY (v3-v4) — NOT used by the v5.x runtime path.
 
 No module under src/ imports AICore: neither SmartEngine, TypoEngine, nor the
 GUI reference it. It is kept for reference and as the foundation for a possible
-future depth-aware mosaic feature (MASTER_PLAN v6.4, item 17). Its test suite
+future depth-aware mosaic feature. Its test suite
 (tests/test_ai_core.py) is maintained so the code stays runnable if revived.
 
 Singleton wrapper around the MiDaS depth-estimation model. Provides lazy

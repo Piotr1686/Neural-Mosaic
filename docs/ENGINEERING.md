@@ -130,8 +130,7 @@ Neural-Mosaic/
 ├── assets/
 │   ├── fonts/              # Bundled .ttf / .otf fonts (+ licenses/)
 │   ├── lang/               # Interface translations, one JSON per language
-│   ├── packs/              # Lists of photos in the photo packs
-│   └── examples/           # Gallery images
+│   └── packs/              # Lists of photos in the photo packs
 ├── data/
 │   ├── library_*/tiles/    # Tile libraries: packs, starter, public, public_2, extended, private (see src/library_dirs.py)
 │   ├── tiles/              # Legacy downloader target

@@ -49,7 +49,7 @@
 - **Unos 2 GB de espacio en disco** con el paquete de fotos pequeño, 4,5 GB con el grande.
 - No hace falta tarjeta gráfica. Internet, solo para la descarga.
 
-**Instalar y abrir** (la primera orden descarga unos 400 MB: el programa, sus fuentes y la galería en línea)
+**Instalar y abrir** (la primera orden descarga unos 350 MB: el programa, sus fuentes y la galería en línea)
 
 ```bash
 git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git

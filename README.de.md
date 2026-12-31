@@ -49,7 +49,7 @@
 - **Etwa 2 GB Speicherplatz** mit dem kleineren Fotopaket, 4,5 GB mit dem größeren.
 - Eine Grafikkarte ist nicht nötig. Internet nur zum Herunterladen.
 
-**Installieren und starten** (der erste Befehl lädt etwa 400 MB: das Programm, seine Schriften und die Online-Galerie)
+**Installieren und starten** (der erste Befehl lädt etwa 350 MB: das Programm, seine Schriften und die Online-Galerie)
 
 ```bash
 git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git

@@ -772,7 +772,7 @@ def main():
         panels[name] = img
         print(f"      {len(polys)} tiles -> assets/shape_schemes/{name}.png")
 
-    # montage 5 x 2, matching the Opus proposals style
+    # montage 5 x 2
     PW, TH = 475, 60
     mont = Image.new("RGB", (PW * 5, (PW + TH) * 2), (10, 10, 12))
     draw = ImageDraw.Draw(mont)

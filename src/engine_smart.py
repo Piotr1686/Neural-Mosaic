@@ -213,7 +213,7 @@ def _gen_kites(engine, target_w, target_h, base_s):
 
     Each hexagon on the flat-topped grid splits into 6 kites; every kite is its
     own sector. The y-flip stays inside the generator so `_polygon_sector` is
-    orientation-agnostic (see PLAN_SHAPES.md Sprint 2, contract point 2).
+    orientation-agnostic.
     """
     for _q, _r, _k, _cx, _cy, poly in _kite_lattice(target_w, target_h, base_s):
         yield [(px, target_h - py) for px, py in poly]
@@ -230,8 +230,8 @@ def _gen_spectre(engine, target_w, target_h, base_s):
 
 
 # --- Phyllotaxis / Voronoi geometry (sunflower + rhombs family) ------------
-# Ported from src/tools/gen_sunflower_schemes.py (the verified scheme geometry;
-# PLAN_SHAPES.md: port it into the engine, do not reinvent). Only the GEOMETRY
+# Ported from src/tools/gen_sunflower_schemes.py (the verified scheme
+# geometry). Only the GEOMETRY
 # is ported -- the scheme's per-cell colour (vary/palette) is a scheme-only
 # concern, so preview and render stay a pure function of (w, h, base_s), no RNG.
 _GOLDEN_ANGLE = math.pi * (3.0 - math.sqrt(5.0))   # 137.508 deg
@@ -480,7 +480,7 @@ def _gen_sunflower_rings(engine, target_w, target_h, base_s):
     yield from _emit_cells(pts, target_w, target_h)
 
 
-# --- Uniform Voronoi + canonical phyllotaxis (PLAN_SHAPES S5) ---------------
+# --- Uniform Voronoi + canonical phyllotaxis ------------------------------
 def _shape_seed(base_s, target_w, target_h):
     """Deterministic RNG seed from the render dimensions. The geometry is a
     pure function of (base_s, w, h): identical dims reproduce it exactly, while
@@ -1297,7 +1297,7 @@ def _join_arcs(*arcs):
     """Concatenate polylines into one ring, dropping CONSECUTIVE duplicate
     points at the joints (and the closing point if it repeats the start).
 
-    Sprint P lesson (MEMORY 2026-07-19): Pillow's scanline parity counts a
+    Note: Pillow's scanline parity counts a
     repeated vertex twice, which flips the inside/outside test for that row and
     leaves 1-2 px stripes -- visible even with aa=4. Arc chains ALWAYS produce
     such duplicates, because each arc ends where the next one begins."""
@@ -1423,7 +1423,7 @@ def _gen_nautilus(engine, target_w, target_h, base_s):
     COVERAGE INSTRUMENT: rings carry a per-ring phase (swirl + a half-sector
     brick offset), so a ring arc is cut into sectors differently on its two
     sides — legal T-junctions, the accepted voderberg/sunburst precedent. A
-    FORMAL partition test would therefore be the wrong gate (MEMORY's ladder:
+    FORMAL partition test would therefore be the wrong gate (the ladder:
     non-pairing seams -> FLOAT coverage only). `_arc_pitch(r)` per ring keeps
     every sagitta under 0.35 px and, crucially, gives BOTH sides of a shared
     ring arc the same pitch."""
@@ -1728,9 +1728,8 @@ def _gen_gosper(engine, target_w, target_h, base_s):
 
 
 # --- Archimedean tessellations + sunburst (rebuilt from the scheme PNGs) ----
-# The original Opus scratchpad for these five was lost; only the approved
-# assets/shape_schemes PNGs remained, so the geometry below is a fresh
-# derivation matched visually against those PNGs (orientation, proportions).
+# Only the assets/shape_schemes PNGs of these five existed, so the geometry
+# below is a fresh derivation matched visually against those PNGs (orientation, proportions).
 # Same conventions as the Fable four: image space y-down, tile area ~ base_s^2
 # (keyed to the DOMINANT tile of mixed tilings), pure constructions (no RNG).
 def _gen_trunc_square(engine, target_w, target_h, base_s):
@@ -2267,8 +2266,7 @@ def _gen_weave(engine, target_w, target_h, base_s):
 
 
 # --- Truchet (square + hex) ------------------------------------------------
-# PLAN_SHAPES listed these as "Tier B" needing a curved-mask class; the
-# 2026-07-11 review dropped that (see MEMORY): an arc polygonised with a
+# No curved-mask class is needed: an arc polygonised with a
 # sub-pixel sagitta and aa=4 in _LazyMask rasterises like a true curve, and
 # `_sun_arc` already does exactly that for sunburst/voderberg. So a Truchet
 # tile is an ordinary `polygon` shape: the arcs cut each square/hexagon into
@@ -3616,7 +3614,7 @@ class SmartEngine:
         Steps: shrink toward the polygon centroid by `render_padding`; take the
         bounding box; `_LazyMask` at supersample `aa`; `_sample_masked_sector`.
 
-        Bounding-box strategy is the KITE one (PLAN_SHAPES.md Sprint 2, point 1):
+        Bounding-box strategy is the KITE one:
         the paste origin may be negative at the top/left edge rather than being
         clamped to 0, so edge tiles whose polygon spills off-canvas are placed
         correctly and clipped by the negative-dest alpha_composite.

@@ -1461,7 +1461,7 @@ def test_engine_render_accepts_style_and_color(tmp_path):
 # --- E6: scales (fish scales) ----------------------------------------------
 # Curved seams shared CONSTRUCTIONALLY (each bite arc is literally the
 # neighbour's dome quarter, same _sun_arc call), so per the coverage-instrument
-# ladder (MEMORY 2026-07-19) the gates are: a FORMAL partition test via
+# ladder the gates are: a FORMAL partition test via
 # classify_edges + FLOAT coverage on the engine's own ss=4 + BOX path. A 1:1
 # binary raster would LIE here (whole rows lost on curve chains).
 

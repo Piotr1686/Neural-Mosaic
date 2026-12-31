@@ -1,7 +1,7 @@
 """Golden pixel-regression guard for SmartEngine._do_render.
 
-Sprint 2 (PLAN_SHAPES.md) extracts a shared `_polygon_sector` helper out of the
-kites/spectre branches and introduces the SHAPE_MODES registry. This test locks
+A refactor extracted a shared `_polygon_sector` helper out of the
+kites/spectre branches and introduced the SHAPE_MODES registry. This test locks
 the exact rendered output of four representative shapes (two grid, two polygon)
 BEFORE the refactor so the refactor can be proven byte-for-byte identical.
 
@@ -108,7 +108,7 @@ GOLDEN = {
     ("gosper", False): "48e7296b9c1470b1f61d7a5a4a4088dbc741f44357b3253fbe50b75156ab25b5",
     ("gosper", True): "ca37e1f1f9f88356c3ebbf427a213f14685faea32a0c9b85c6e96a5d26706488",
     # Archimedean tessellations + sunburst (2026-07-11): rebuilt from the
-    # scheme PNGs (original generator code was lost with the Opus scratchpad).
+    # scheme PNGs.
     # Pure constructions (no RNG); hashes lock the first render, verified
     # identical across two separate processes.
     ("trunc_square", False): "b2beed1e02f322458c95ac5285c558d1f4aaf2eaf8ee161d73f9a1a7c55b2260",
