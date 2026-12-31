@@ -14,6 +14,7 @@
 <p align="center"><em>Un loro, miles de fotografías. Bajo la lupa, cada pieza es una foto distinta, recortada con la forma de un <em>spectre</em>.</em></p>
 
 <p align="center">
+  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Descargar para Windows</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Amplía un mosaico 16K</strong></a> &nbsp;·&nbsp;
   <a href="#inicio-rápido"><strong>🚀 Inicio rápido</strong></a> &nbsp;·&nbsp;
   <a href="#49-formas-de-tesela"><strong>🔷 Las 49 formas de tesela</strong></a>
@@ -44,12 +45,22 @@
 **Qué necesitas**
 
 - **Windows 11** de 64 bits. Windows 10 también debería funcionar, pero no se ha probado.
-- **Python 3.10, 3.11 o 3.12.** La versión 3.13 y las posteriores todavía no funcionan. (Está previsto un instalador que no necesite Python.)
 - **8 GB de memoria**; 16 GB para mosaicos 16K con una colección muy grande.
 - **Unos 2 GB de espacio en disco** con el paquete de fotos pequeño, 4,5 GB con el grande.
-- No hace falta tarjeta gráfica. Internet, solo para la descarga.
+- No hacen falta Python ni tarjeta gráfica. Internet, solo para la descarga.
 
-**Instalar y abrir** (la primera orden descarga unos 350 MB: el programa, sus fuentes y la galería en línea)
+**Instalar y abrir**
+
+1. Abre la [página de descarga](https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1) y descarga el archivo que termina en `-Setup.exe` (115 MB).
+2. Ejecútalo. Se instala solo para tu cuenta y no necesita permisos de administrador.
+3. Windows puede mostrar *«Windows protegió su PC»*, porque el programa no tiene una firma de pago. Pulsa **Más información** y luego **Ejecutar de todas formas**.
+
+¿Prefieres no instalar nada? El archivo `-portable.zip` de la misma página funciona desde cualquier carpeta. También sirve si un antivirus retiene el instalador nuevo mientras lo analiza. Es la primera beta del instalador: si algo falla, [avísame](https://github.com/Piotr1686/Neural-Mosaic/issues).
+
+<details>
+<summary>Ejecutar desde el código fuente (Python 3.10, 3.11 o 3.12)</summary>
+
+La versión 3.13 y las posteriores todavía no funcionan. La primera orden descarga unos 350 MB: el programa, sus fuentes y la galería en línea.
 
 ```bash
 git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
@@ -57,6 +68,8 @@ cd Neural-Mosaic
 pip install -r requirements.txt
 python -m src.gui
 ```
+
+</details>
 
 Después, en el programa:
 
@@ -148,7 +161,6 @@ Unas 1000 pruebas automáticas. Sin nube ni telemetría.
 
 ## Próximos pasos
 
-- Instalador para Windows, sin Python
 - Una versión para Linux
 - Formas de tesela propias como complementos
 

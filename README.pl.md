@@ -14,6 +14,7 @@
 <p align="center"><em>Jedna papuga, tysiące zdjęć. Pod lupą widać, że każdy kawałek to osobne zdjęcie, wycięte w kształt kafelka <em>spectre</em>.</em></p>
 
 <p align="center">
+  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Pobierz dla Windows</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Przybliż mozaikę 16K</strong></a> &nbsp;·&nbsp;
   <a href="#szybki-start"><strong>🚀 Szybki start</strong></a> &nbsp;·&nbsp;
   <a href="#49-kształtów-kafelków"><strong>🔷 Wszystkie 49 kształtów</strong></a>
@@ -44,12 +45,22 @@
 **Czego potrzebujesz**
 
 - **Windows 11**, 64-bitowy. Windows 10 też powinien działać, ale nie był sprawdzany.
-- **Python 3.10, 3.11 albo 3.12.** Wersja 3.13 i nowsze jeszcze nie działają. (Planowany jest instalator, który nie wymaga Pythona.)
 - **8 GB pamięci RAM**; 16 GB do mozaik 16K z bardzo dużej kolekcji.
 - **Ok. 2 GB miejsca na dysku** z mniejszym pakietem zdjęć, 4,5 GB z większym.
-- Karta graficzna nie jest potrzebna. Internet tylko do pobrania programu i zdjęć.
+- Python i karta graficzna nie są potrzebne. Internet tylko do pobrania programu i zdjęć.
 
-**Instalacja i uruchomienie** (pierwsze polecenie pobiera ok. 350 MB: program, fonty i galerię internetową)
+**Instalacja i uruchomienie**
+
+1. Otwórz [stronę pobierania](https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1) i pobierz plik z końcówką `-Setup.exe` (115 MB).
+2. Uruchom go. Program instaluje się tylko dla Twojego konta i nie wymaga praw administratora.
+3. Windows może pokazać *„System Windows ochronił ten komputer”*, bo program nie ma płatnego podpisu. Kliknij **Więcej informacji**, a potem **Uruchom mimo to**.
+
+Nie chcesz instalować? Plik `-portable.zip` z tej samej strony działa z dowolnego folderu. Przyda się też, gdy antywirus wstrzyma nowy instalator na czas analizy. To pierwsza wersja beta instalatora: jeśli coś nie zadziała, [daj mi znać](https://github.com/Piotr1686/Neural-Mosaic/issues).
+
+<details>
+<summary>Uruchomienie z kodu źródłowego (Python 3.10, 3.11 albo 3.12)</summary>
+
+Wersja 3.13 i nowsze jeszcze nie działają. Pierwsze polecenie pobiera ok. 350 MB: program, fonty i galerię internetową.
 
 ```bash
 git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
@@ -57,6 +68,8 @@ cd Neural-Mosaic
 pip install -r requirements.txt
 python -m src.gui
 ```
+
+</details>
 
 Potem w programie:
 
@@ -148,7 +161,6 @@ Ok. 1000 automatycznych testów. Bez chmury i bez telemetrii.
 
 ## Co dalej
 
-- Instalator dla Windows, bez Pythona
 - Wersja dla Linuksa
 - Własne kształty kafelków jako wtyczki
 

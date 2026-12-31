@@ -297,11 +297,11 @@ Twórz literackie lub edukacyjne plakaty silnikiem Symbol Mosaic: portret autora
 ## Wymagania
 
 - Windows 11, 64-bitowy (Windows 10 powinien działać, ale nie był sprawdzany)
-- Python 3.10, 3.11 albo 3.12; wymagane wersje NumPy i Pillow nie mają wydań dla 3.13 i nowszych
+- Tylko przy uruchamianiu z kodu źródłowego: Python 3.10, 3.11 albo 3.12; wymagane wersje NumPy i Pillow nie mają wydań dla 3.13 i nowszych
 - Pamięć: 8 GB, a 16 GB do 16K z bardzo dużej biblioteki. Zmierzony szczyt w 8K: 0,7 GB przy 5000 zdjęć, 2,7 GB przy 422 tys.; w 16K 2 GB i do ok. 4 GB
-- Dysk: ok. 0,7 GB na program z historią, 0,3 GB na pakiety Pythona, 0,75 lub 3 GB na pakiet zdjęć; jedna mozaika 16K zajmuje ok. 100 MB
+- Dysk: 0,4 GB na zainstalowany program (z kodu źródłowego ok. 0,7 GB z historią i 0,3 GB na pakiety Pythona), 0,75 lub 3 GB na pakiet zdjęć; jedna mozaika 16K zajmuje ok. 100 MB
 - Karta graficzna nie jest potrzebna
-- `customtkinter`, `Pillow`, `numpy`, `scipy`, `scikit-image`, `scikit-learn`, `opencv-python-headless`, `matplotlib`, `fonttools`, `imagehash`, `requests`, `aiohttp`, `python-dotenv`, `tqdm`
+- Z kodu źródłowego także: `customtkinter`, `Pillow`, `numpy`, `scipy`, `scikit-image`, `scikit-learn`, `opencv-python-headless`, `matplotlib`, `fonttools`, `imagehash`, `requests`, `aiohttp`, `python-dotenv`, `tqdm`
 - PyTorch (opcjonalnie — tylko dla uśpionego modułu głębi)
 
 Pełna lista: `requirements.txt`.

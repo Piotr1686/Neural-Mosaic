@@ -14,6 +14,7 @@
 <p align="center"><em>One parrot, thousands of photographs. Under the magnifying glass every piece is a separate photo, cut to the shape of a <em>spectre</em>.</em></p>
 
 <p align="center">
+  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Download for Windows</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Zoom into a 16K mosaic</strong></a> &nbsp;·&nbsp;
   <a href="#quick-start"><strong>🚀 Quick start</strong></a> &nbsp;·&nbsp;
   <a href="#49-tile-shapes"><strong>🔷 All 49 tile shapes</strong></a>
@@ -44,12 +45,22 @@
 **What you need**
 
 - **Windows 11**, 64-bit. Windows 10 should work too, but it has not been tested.
-- **Python 3.10, 3.11 or 3.12.** Version 3.13 and newer will not work yet. (An installer that needs no Python is planned.)
 - **8 GB of memory**; 16 GB for 16K mosaics from a very large collection.
 - **About 2 GB of disk space** with the smaller photo pack, 4.5 GB with the larger one.
-- No graphics card needed. Internet only for the download.
+- No Python and no graphics card needed. Internet only for the download.
 
-**Install and start** (the first command downloads about 350 MB: the program, its fonts and the online gallery)
+**Install and start**
+
+1. Open the [download page](https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1) and get the file ending in `-Setup.exe` (115 MB).
+2. Run it. It installs for your account only and needs no administrator rights.
+3. Windows may say *"Windows protected your PC"*, because the program has no paid signature. Click **More info**, then **Run anyway**.
+
+Prefer not to install? The `-portable.zip` file on the same page runs from any folder. It also helps when an antivirus program holds the new installer back until it has been analysed. This is the first beta of the installer: if something goes wrong, please [tell me](https://github.com/Piotr1686/Neural-Mosaic/issues).
+
+<details>
+<summary>Run from source (Python 3.10, 3.11 or 3.12)</summary>
+
+Version 3.13 and newer will not work yet. The first command downloads about 350 MB: the program, its fonts and the online gallery.
 
 ```bash
 git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
@@ -57,6 +68,8 @@ cd Neural-Mosaic
 pip install -r requirements.txt
 python -m src.gui
 ```
+
+</details>
 
 Then, in the program:
 
@@ -148,7 +161,6 @@ About 1,000 automated tests. No cloud, no telemetry.
 
 ## What's next
 
-- Installer for Windows, without Python
 - A version for Linux
 - Your own tile shapes as plug-ins
 
