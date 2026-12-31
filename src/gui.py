@@ -10,13 +10,12 @@ Provides three tabs:
 """
 import os
 import pickle
-import subprocess
 import sys
 import shutil
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
-from dotenv import load_dotenv
-load_dotenv()
+from .app_paths import enter_user_dir
+enter_user_dir()     # before any module reads data/ or the environment
 
 import numpy as np
 import customtkinter as ctk
@@ -41,6 +40,7 @@ from .grout_preview import (layout_thumbnail, palette_names, palette_swatch,
 from .shape_groups import layout_titles, resolve_layout
 from .i18n import (current_language, languages, retranslate,
                    to_english, tr)
+from . import indexer_typo
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
 from .library_dirs import PACK_DIR
 from .photo_packs import LICENCE_FILE, PACK_SIZES, PHOTO_KB, PackDownloader
@@ -53,7 +53,6 @@ from .downloader_v2 import DEFAULT_OUTPUT_DIR
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
 
-FONTS_DIR = Path("assets/fonts")
 STARTER_TARGET = 500
 
 # Grout level labels, indexed 1..3 to match src.grout level ids. The wording
@@ -1452,7 +1451,7 @@ class App(ctk.CTk):
                 "the end.\n\n{licences}\n\nThe licence and author's page of each "
                 "photo are saved in {file}.",
                 count=size, gb=size * PHOTO_KB / 1e6, licences=tr(licences),
-                file=PACK_DIR.parent / LICENCE_FILE)):
+                file=(PACK_DIR.parent / LICENCE_FILE).resolve())):
             return
 
         def _progress(done, total):
@@ -1556,8 +1555,12 @@ class App(ctk.CTk):
     def scan_fonts(self):
         def _scan():
             self.log("Starting Font Scan...")
-            subprocess.run([sys.executable, "-m", "src.indexer_typo"], check=False)
-            self.log("Scan Complete! Click 'Load Typo Index'.")
+            # In this process: an installed program has no Python to start.
+            try:
+                indexer_typo.main()
+                self.log("Scan Complete! Click 'Load Typo Index'.")
+            except Exception as e:
+                self.log("Error: {e}", e=e)
         threading.Thread(target=_scan, daemon=True).start()
 
     def select_output_dir(self):

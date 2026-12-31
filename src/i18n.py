@@ -10,6 +10,7 @@ through ``to_english`` first, so the logic never depends on the language.
 """
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -44,15 +45,16 @@ def languages() -> dict:
 
 
 def system_language() -> str:
-    """The language of Windows, if the program has it; otherwise English."""
+    """The language of the system, if the program has it; otherwise English."""
     if sys.platform == "win32":
         import ctypes
         import locale
         code = locale.windows_locale.get(
             ctypes.windll.kernel32.GetUserDefaultUILanguage(), "")[:2]
-        if code in languages():
-            return code
-    return ENGLISH
+    else:
+        code = next((os.environ[v] for v in ("LC_ALL", "LC_MESSAGES", "LANG")
+                     if os.environ.get(v)), "")[:2]
+    return code if code in languages() else ENGLISH
 
 
 def current_language() -> str:

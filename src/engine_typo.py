@@ -15,6 +15,7 @@ import os
 import random
 import unicodedata
 
+from .app_paths import from_stored
 from .font_groups import get_fonts_for_groups, get_font_group, GROUP_LABELS
 from .render_control import RenderCancelled
 
@@ -71,6 +72,7 @@ class TypoEngine:
                 print("Font filter: ALL groups")
 
             self.library = []
+            font_files = {}         # stored path -> path to open
             for item in raw_lib:
                 char = item["char"]
                 font_path = item["font"]
@@ -88,6 +90,9 @@ class TypoEngine:
                 font_ok = (allowed_font_files is None) or (font_filename in allowed_font_files)
 
                 if char_ok and font_ok:
+                    if font_path not in font_files:
+                        font_files[font_path] = from_stored(font_path)
+                    item["font"] = font_files[font_path]
                     self.library.append(item)
 
             if len(self.library) < 50:

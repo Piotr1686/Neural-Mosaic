@@ -121,6 +121,7 @@ Neural-Mosaic/
 │   ├── font_groups.py      # Font group definitions for the typo engine
 │   ├── library_dirs.py     # Single source of truth for tile library paths
 │   ├── i18n.py             # Interface languages (tables in assets/lang/)
+│   ├── app_paths.py        # Folder with the user's data (source, installed, portable)
 │   ├── photo_packs.py      # Ready-made photo packs from COCO
 │   ├── downloader_v2.py    # Polite CC0/PD downloader (museums, NASA, Openverse, Wikimedia)
 │   ├── optimizer.py        # Image normalisation & cleanup

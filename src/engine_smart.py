@@ -42,18 +42,19 @@ from . import shape_groups
 from .indexer_smart import grid_features
 from .spectre_tiling import generate_spectre_tiling
 from .render_control import RenderCancelled
+from .app_paths import USER_DIR
 from .grout import (classify_edges, draw_grout, resolve_color, scale_widths,
                     sub7)
 
 # Hi-res tile overlay directory. When a file with the same basename as a
 # library tile exists here, the assembly loop pastes THIS copy instead of the
-# (downscaled) library original — see _resolve_tile_path. Anchored to the repo
-# root so it is independent of the process working directory. This dir must
+# (downscaled) library original — see _resolve_tile_path. Anchored to the user's
+# folder so it is independent of the process working directory. This dir must
 # NEVER be added to src/library_dirs.LIBRARY_DIRS: the indexer would index the
 # overlay as separate tiles and the optimiser would crush it back to 250 px.
 # When the dir is absent/empty the overlay is a no-op and renders stay bit-
 # identical to the pre-overlay behaviour (golden invariant).
-HIRES_DIR = Path(__file__).resolve().parents[1] / "data" / "tiles_hires"
+HIRES_DIR = USER_DIR / "data" / "tiles_hires"
 
 # Must match EDGE_WEIGHT in indexer_smart.py.
 EDGE_WEIGHT = 2.0

@@ -121,6 +121,7 @@ Neural-Mosaic/
 │   ├── font_groups.py      # Definicje grup fontów dla silnika typo
 │   ├── library_dirs.py     # Jedno źródło prawdy dla ścieżek biblioteki kafelków
 │   ├── i18n.py             # Języki programu (słowniki w assets/lang/)
+│   ├── app_paths.py        # Folder danych użytkownika (z kodu, po instalacji, wersja przenośna)
 │   ├── photo_packs.py      # Gotowe pakiety zdjęć z COCO
 │   ├── downloader_v2.py    # Uprzejmy downloader CC0/PD (muzea, NASA, Openverse, Wikimedia)
 │   ├── optimizer.py        # Normalizacja i czyszczenie obrazów

@@ -22,8 +22,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageStat
 from pathlib import Path
 from tqdm import tqdm
 
+from src.app_paths import RESOURCES, to_stored
+
 # --- CONFIGURATION ---
-FONTS_DIR = Path("assets/fonts")
+FONTS_DIR = RESOURCES / "assets" / "fonts"
 INDEX_FILE = Path("data/typo_index.pkl")
 SAMPLE_SIZE = 40  # Glyph render size (px) used for density analysis.
 
@@ -198,7 +200,7 @@ def analyze_font(font_path, full_scan: bool = False):
 
             chars_data.append({
                 "char":    char,
-                "font":    str(font_path),
+                "font":    to_stored(font_path),
                 "density": mean_brightness,
                 "aspect":  w / h if h > 0 else 1.0,
             })

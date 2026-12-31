@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 PREFS_PATH = Path("data/ui_prefs.json")
 DEFAULTS = {
-    "language": "",              # empty = the language of Windows
+    "language": "",              # empty = the language of the system
     "theme": "embossed",
     "palette": "ocean",
     "colour_groups": False,

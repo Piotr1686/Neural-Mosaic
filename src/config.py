@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from dotenv import load_dotenv
 
+from .app_paths import USER_DIR
+
 load_dotenv()
 
 @dataclass
@@ -21,7 +23,7 @@ class Config:
     """
     
     # --- PATHS ---
-    BASE_DIR: Path = Path(__file__).resolve().parent.parent
+    BASE_DIR: Path = USER_DIR
     INPUT_DIR: Path = BASE_DIR / "input"
     DATA_DIR: Path = BASE_DIR / "data" / "tiles"
     OUTPUT_DIR: Path = BASE_DIR / "output"
