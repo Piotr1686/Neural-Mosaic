@@ -37,10 +37,13 @@
 - [2026-12-30] Spectre jest znakiem programu (user): jedna sekcja „Why the spectre?” w README, bez przesady. Nasz kafel ma proste krawędzie: aperiodyczny bez odbić, więc nie pisać „strictly chiral”, „never repeats” ani „from scratch” (port kodu Kaplana).
 - `docs/` jest publiczne (GitHub Pages): nie trzymać tam notatek. `docs/robots.txt` jest ignorowany.
 
+**Ścieżki** (`src/app_paths.py`)
+- [2026-12-31] Okno programu woła `enter_user_dir()` przed innymi importami: po instalacji przechodzi do folderu użytkownika (`%LOCALAPPDATA%/Neural-Mosaic`, `~/.local/share/neural-mosaic`, `portable.txt` = obok programu, `NEURAL_MOSAIC_HOME` = próby). Z kodu bez zmian. Dane pisać ścieżką względną `data/...` (indeks przetrwa przeniesienie), pliki programu czytać z `RESOURCES`. Nie uruchamiać `sys.executable -m ...`: po instalacji to drugie okno programu.
+
 ## Aktywne TODO (długoterminowe)
 - [2026-12-30] **Pakiety zdjęć WDROŻONE**: 5 i 20 tys. z COCO (`src/photo_packs.py`, listy w `assets/packs/`, cel `data/library_packs/`), domyślnie z licencjami niekomercyjnymi i ostrzeżeniem, przełącznik „tylko wolne”; każde pobieranie przez `new_session()` z `src/net.py`; dobór k-means, nie farthest-point; 1 wycinek na 5 zdjęć i 2 zastępców na wiersz; pakiet 40 tys. zbędny (zysk dają wycinki) → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - [2026-12-30] **Języki GUI**: angielskie teksty w kodzie są kluczami, tłumaczenia w `assets/lang/<kod>.json` (`src/i18n.py`). Zmienny tekst wyświetlać przez `self._say(etykieta, tekst, pole=...)`, wartości z menu czytać przez `to_english(...)`; kompletność pilnuje `tests/test_i18n.py`. Nie używać `CTkTabview.set()` tuż po zmianie nazw: po 100 ms chowa inne zakładki.
-- [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S9, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Zostały posty z S7, S8 (instalator dla Windows 11, z zastępcami zdjęć i kopią pakietu na GitHubie) i S9 (druga lista: Open Images). Po S7 przypomnieć userowi o Google Search Console; backlinki po S8 (`PLAN_SEO.md`).
+- [2026-12-28] **AKTYWNY PLAN: `PLAN_POPRAWKI.md`** (sprinty S0-S9, zaakceptowany) — GUI, style ramek, ciemne kafle brzegowe, grupy penrose, audyt, galeria. Zostały posty z S7, S8 (instalator dla Windows 11; zastępcy i ścieżki gotowe, zostały paczka i kopia pakietu na GitHubie), S8b (AppImage dla Linuksa) i S9 (druga lista: Open Images). Po S7 przypomnieć userowi o Google Search Console; backlinki po S8 (`PLAN_SEO.md`).
 - Odłożone „na później, w razie czego”: gładkie zdjęcia nieba i ponowna kalibracja `freq_tolerance_de` → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
 - Niezatwierdzone: ② kształt widoczny tylko przy 100%, ③ ziarno różne między kształtami, ④ `sierpinski` z komórką 16× mediany → [ksztalty-analiza-8k](memory/ksztalty-analiza-8k.md)
 - `feature/semantic-clip`: branch jest, implementacji brak → [biblioteka-zdjec](memory/biblioteka-zdjec.md)
