@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon/logo.png" width="130" alt="Neural-Mosaic logo: a spectre tile built of small coloured spectres" />
+  <img src="assets/icon/logo.png" width="130" alt="Logotipo de Neural-Mosaic: una tesela spectre formada por pequeños spectres de colores" />
 </p>
 
 <h1 align="center">Neural-Mosaic</h1>
@@ -21,7 +21,7 @@
 
 <p align="center">
   <img src="https://github.com/Piotr1686/Neural-Mosaic/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10–3.12" />
   <img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square" alt="Windows" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT" />
 </p>
@@ -35,9 +35,48 @@
 
 ## Cómo funciona, en 30 segundos
 
-| <img src="assets/readme/step_photo.jpg" alt="" /> | <img src="assets/readme/step_library.jpg" alt="" /> | <img src="assets/readme/step_mosaic.jpg" alt="" /> |
+| <img src="assets/readme/step_photo.jpg" alt="Una foto de un loro" /> | <img src="assets/readme/step_library.jpg" alt="Una cuadrícula de fotos pequeñas de la colección" /> | <img src="assets/readme/step_mosaic.jpg" alt="El mosaico terminado del loro" /> |
 |:---:|:---:|:---:|
 | **1. Eliges una foto** | **2. El programa conoce tu colección**<br>tus fotos o un paquete ya preparado, según los colores de cada zona | **3. Cada tesela recibe la foto que mejor encaja**<br>y la misma no se repite cerca |
+
+## Inicio rápido
+
+**Qué necesitas**
+
+- **Windows 11** de 64 bits. Windows 10 también debería funcionar, pero no se ha probado.
+- **Python 3.10, 3.11 o 3.12.** La versión 3.13 y las posteriores todavía no funcionan. (Está previsto un instalador que no necesite Python.)
+- **8 GB de memoria**; 16 GB para mosaicos 16K con una colección muy grande.
+- **Unos 2 GB de espacio en disco** con el paquete de fotos pequeño, 4,5 GB con el grande.
+- No hace falta tarjeta gráfica. Internet, solo para la descarga.
+
+**Instalar y abrir** (la primera orden descarga unos 400 MB: el programa, sus fuentes y la galería en línea)
+
+```bash
+git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
+cd Neural-Mosaic
+pip install -r requirements.txt
+python -m src.gui
+```
+
+Después, en el programa:
+
+1. Pulsa **Paquete de fotos: 5 000** y espera a la descarga y al índice, unos 5 minutos con una conexión rápida.
+2. Pulsa **Elegir imagen** y abre tu foto.
+3. Elige una **Forma de la tesela**; su patrón aparece al momento. **Crear vista previa** muestra tu foto con ella.
+4. Elige la carpeta de salida y pulsa **CREAR MOSAICO DE FOTOS**.
+
+El programa habla español, inglés, polaco y alemán (*Apariencia e idioma…*). Cerca del 60 % de las fotos de los paquetes tienen licencia **no comercial**; si piensas vender el resultado, marca **Solo licencias libres**. [Más sobre fotos y licencias (en inglés)](docs/GUIDE.md#building-the-tile-library).
+
+<p align="center">
+  <img src="assets/demo.gif" width="90%" alt="El programa en acción: forma, bordes, vista previa, tema e idioma" />
+</p>
+
+## ¿Por qué Neural-Mosaic?
+
+- **Más que cuadrados.** 49 formas de tesela, desde hexágonos y piezas de puzle hasta patrones de Penrose y el spectre.
+- **Dos programas en uno.** Mosaicos de fotos, e imágenes hechas con letras, símbolos y escrituras antiguas.
+- **Tus fotos se quedan contigo.** Todo se calcula en tu propio ordenador, sin cuenta y sin suscripción.
+- **Gratuito y abierto.** Sin marca de agua ni versión de pago; el código tiene licencia MIT.
 
 ## Una foto, muchos mosaicos
 
@@ -64,7 +103,7 @@ Siempre el mismo loro; solo cambia la forma de las teselas. La lupa muestra las 
 
 ### Acércate
 
-| <img src="assets/readme/spectre_far.jpg" alt="" /> | <img src="assets/readme/spectre_near.jpg" alt="" /> | <img src="assets/readme/spectre_tiles.jpg" alt="" /> |
+| <img src="assets/readme/spectre_far.jpg" alt="El mosaico completo del loro" /> | <img src="assets/readme/spectre_near.jpg" alt="Más cerca: aparecen los contornos de las teselas" /> | <img src="assets/readme/spectre_tiles.jpg" alt="De cerca: cada tesela es una foto distinta" /> |
 |:---:|:---:|:---:|
 | La imagen completa | Unos pasos más cerca | Fotografías sueltas |
 
@@ -89,30 +128,6 @@ Desde simples cuadrados hasta fractales y las espirales de un girasol. Cualquier
 
 La mayoría de los fotomosaicos usan una cuadrícula, y el ojo distingue sus filas y columnas. El **spectre**, una tesela de 14 lados [publicada en 2023](https://arxiv.org/abs/2305.17743), llena el plano sin llegar nunca a un patrón que se repita con regularidad, así que la cuadrícula no compite con la imagen. Por eso es el emblema del proyecto: el logotipo es un spectre formado por spectres más pequeños. [La historia completa (en inglés)](docs/posts/aperiodic-monotile-mosaic.md).
 
-## Inicio rápido
-
-Necesitas Windows y Python 3.10 o posterior. (Está previsto un instalador que no necesite Python.)
-
-```bash
-git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
-cd Neural-Mosaic
-pip install -r requirements.txt
-python -m src.gui
-```
-
-Después, en el programa:
-
-1. Pulsa **Paquete de fotos: 5 000** y espera a la descarga y al índice, unos 5 minutos con una conexión rápida.
-2. Pulsa **Elegir imagen** y abre tu foto.
-3. Elige una **Forma de la tesela**; su patrón aparece al momento. **Crear vista previa** muestra tu foto con ella.
-4. Elige la carpeta de salida y pulsa **CREAR MOSAICO DE FOTOS**.
-
-El programa habla español, inglés, polaco y alemán (*Apariencia e idioma…*). Cerca del 60 % de las fotos de los paquetes tienen licencia **no comercial**; si piensas vender el resultado, marca **Solo licencias libres**. [Más sobre fotos y licencias (en inglés)](docs/GUIDE.md#building-the-tile-library).
-
-<p align="center">
-  <img src="assets/demo.gif" width="90%" alt="El programa en acción: forma, bordes, vista previa, tema e idioma" />
-</p>
-
 ## Bajo el capó
 
 Para programadores: Python, NumPy y OpenCV, sin red neuronal en los motores. Cuatro partes que merecen una mirada más de cerca:
@@ -122,7 +137,7 @@ Para programadores: Python, NumPy y OpenCV, sin red neuronal en los motores. Cua
 - **Teselados exactos.** Los patrones de Penrose, girih, hiperbólicos y spectre se calculan, no se dibujan; las pruebas comprueban que no dejan huecos, y sumas de control exactas al píxel protegen los 49.
 - **Variedad sin colores equivocados.** Repetir una foto se penaliza solo dentro de un margen de color fijo, así que un cielo limpio sigue limpio.
 
-Unas 970 pruebas automáticas. Sin nube ni telemetría.
+Unas 1000 pruebas automáticas. Sin nube ni telemetría.
 
 ## Para saber más
 
@@ -134,6 +149,7 @@ Unas 970 pruebas automáticas. Sin nube ni telemetría.
 ## Próximos pasos
 
 - Instalador para Windows, sin Python
+- Una versión para Linux
 - Formas de tesela propias como complementos
 
 ## Agradecimientos

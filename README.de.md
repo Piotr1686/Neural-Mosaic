@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon/logo.png" width="130" alt="Neural-Mosaic logo: a spectre tile built of small coloured spectres" />
+  <img src="assets/icon/logo.png" width="130" alt="Logo von Neural-Mosaic: eine Spectre-Kachel aus kleinen bunten Spectres" />
 </p>
 
 <h1 align="center">Neural-Mosaic</h1>
@@ -21,7 +21,7 @@
 
 <p align="center">
   <img src="https://github.com/Piotr1686/Neural-Mosaic/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10–3.12" />
   <img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square" alt="Windows" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT" />
 </p>
@@ -35,9 +35,48 @@
 
 ## So funktioniert es, in 30 Sekunden
 
-| <img src="assets/readme/step_photo.jpg" alt="" /> | <img src="assets/readme/step_library.jpg" alt="" /> | <img src="assets/readme/step_mosaic.jpg" alt="" /> |
+| <img src="assets/readme/step_photo.jpg" alt="Ein Foto eines Papageis" /> | <img src="assets/readme/step_library.jpg" alt="Ein Raster kleiner Fotos aus der Sammlung" /> | <img src="assets/readme/step_mosaic.jpg" alt="Das fertige Mosaik des Papageis" /> |
 |:---:|:---:|:---:|
 | **1. Du wählst ein Foto** | **2. Das Programm kennt deine Sammlung**<br>eigene Fotos oder ein fertiges Paket, nach den Farben in jedem Bereich | **3. Jede Kachel bekommt das passendste Foto**<br>und dasselbe taucht in der Nähe nicht noch einmal auf |
+
+## Schnellstart
+
+**Was du brauchst**
+
+- **Windows 11**, 64 Bit. Windows 10 sollte auch funktionieren, wurde aber nicht getestet.
+- **Python 3.10, 3.11 oder 3.12.** Version 3.13 und neuere funktionieren noch nicht. (Ein Installationsprogramm ohne Python ist geplant.)
+- **8 GB Arbeitsspeicher**; 16 GB für 16K-Mosaike aus einer sehr großen Sammlung.
+- **Etwa 2 GB Speicherplatz** mit dem kleineren Fotopaket, 4,5 GB mit dem größeren.
+- Eine Grafikkarte ist nicht nötig. Internet nur zum Herunterladen.
+
+**Installieren und starten** (der erste Befehl lädt etwa 400 MB: das Programm, seine Schriften und die Online-Galerie)
+
+```bash
+git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
+cd Neural-Mosaic
+pip install -r requirements.txt
+python -m src.gui
+```
+
+Danach im Programm:
+
+1. Auf **Fotopaket: 5.000** klicken und auf Download und Index warten, etwa 5 Minuten bei schneller Verbindung.
+2. Auf **Bild auswählen** klicken und dein Foto öffnen.
+3. Eine **Kachelform** wählen; ihr Muster erscheint sofort. **Vorschau erstellen** zeigt dein Foto darin.
+4. Zielordner wählen und auf **FOTOMOSAIK ERSTELLEN** klicken.
+
+Das Programm spricht Deutsch, Englisch, Polnisch und Spanisch (*Aussehen & Sprache…*). Etwa 60 % der Fotos in den Paketen sind nur für **nicht kommerzielle** Nutzung lizenziert; wenn du das Ergebnis verkaufen willst, kreuze **Nur freie Lizenzen** an. [Mehr über Fotos und Lizenzen (Englisch)](docs/GUIDE.md#building-the-tile-library).
+
+<p align="center">
+  <img src="assets/demo.gif" width="90%" alt="Das Programm bei der Arbeit: Form, Ränder, Vorschau, Hintergrund und Sprache" />
+</p>
+
+## Warum Neural-Mosaic?
+
+- **Mehr als Quadrate.** 49 Kachelformen, von Sechsecken und Puzzleteilen bis zu Penrose-Mustern und dem Spectre.
+- **Zwei Programme in einem.** Mosaike aus Fotos und Bilder aus Buchstaben, Symbolen und alten Schriften.
+- **Deine Fotos bleiben bei dir.** Alles wird auf deinem eigenen Rechner berechnet, ohne Konto und ohne Abo.
+- **Kostenlos und offen.** Kein Wasserzeichen und keine Bezahlversion; der Code steht unter der MIT-Lizenz.
 
 ## Ein Foto, viele Mosaike
 
@@ -64,7 +103,7 @@ Immer derselbe Papagei; nur die Form der Kacheln ändert sich. Die Lupe zeigt di
 
 ### Geh näher heran
 
-| <img src="assets/readme/spectre_far.jpg" alt="" /> | <img src="assets/readme/spectre_near.jpg" alt="" /> | <img src="assets/readme/spectre_tiles.jpg" alt="" /> |
+| <img src="assets/readme/spectre_far.jpg" alt="Das ganze Mosaik des Papageis" /> | <img src="assets/readme/spectre_near.jpg" alt="Näher: Die Umrisse der Kacheln werden sichtbar" /> | <img src="assets/readme/spectre_tiles.jpg" alt="Ganz nah: Jede Kachel ist ein eigenes Foto" /> |
 |:---:|:---:|:---:|
 | Das ganze Bild | Ein paar Schritte näher | Einzelne Fotos |
 
@@ -89,30 +128,6 @@ Von einfachen Quadraten bis zu Fraktalen und den Spiralen einer Sonnenblume. Jed
 
 Die meisten Fotomosaike liegen auf einem Quadratraster, und das Auge findet seine Reihen und Spalten. Der **Spectre**, eine [2023 veröffentlichte](https://arxiv.org/abs/2305.17743) Kachel mit 14 Seiten, füllt die Ebene, ohne je ein regelmäßig wiederkehrendes Muster zu bilden; das Raster lenkt also nicht vom Bild ab. Deshalb ist er das Zeichen dieses Projekts: Das Logo ist ein Spectre aus kleineren Spectres. [Die ganze Geschichte (Englisch)](docs/posts/aperiodic-monotile-mosaic.md).
 
-## Schnellstart
-
-Du brauchst Windows und Python 3.10 oder neuer. (Ein Installationsprogramm ohne Python ist geplant.)
-
-```bash
-git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
-cd Neural-Mosaic
-pip install -r requirements.txt
-python -m src.gui
-```
-
-Danach im Programm:
-
-1. Auf **Fotopaket: 5.000** klicken und auf Download und Index warten, etwa 5 Minuten bei schneller Verbindung.
-2. Auf **Bild auswählen** klicken und dein Foto öffnen.
-3. Eine **Kachelform** wählen; ihr Muster erscheint sofort. **Vorschau erstellen** zeigt dein Foto darin.
-4. Zielordner wählen und auf **FOTOMOSAIK ERSTELLEN** klicken.
-
-Das Programm spricht Deutsch, Englisch, Polnisch und Spanisch (*Aussehen & Sprache…*). Etwa 60 % der Fotos in den Paketen sind nur für **nicht kommerzielle** Nutzung lizenziert; wenn du das Ergebnis verkaufen willst, kreuze **Nur freie Lizenzen** an. [Mehr über Fotos und Lizenzen (Englisch)](docs/GUIDE.md#building-the-tile-library).
-
-<p align="center">
-  <img src="assets/demo.gif" width="90%" alt="Das Programm bei der Arbeit: Form, Ränder, Vorschau, Hintergrund und Sprache" />
-</p>
-
 ## Unter der Haube
 
 Für Programmierer: Python, NumPy und OpenCV, ohne neuronales Netz in den Engines. Vier Teile, die einen genaueren Blick lohnen:
@@ -122,7 +137,7 @@ Für Programmierer: Python, NumPy und OpenCV, ohne neuronales Netz in den Engine
 - **Exakte Parkettierungen.** Penrose-, Girih-, hyperbolische und Spectre-Muster werden berechnet, nicht gezeichnet; Tests prüfen, dass keine Lücken bleiben, und pixelgenaue Prüfsummen sichern alle 49.
 - **Vielfalt ohne falsche Farben.** Eine Wiederholung wird nur innerhalb eines festen Farbbudgets bestraft; ein klarer Himmel bleibt also klar.
 
-Rund 970 automatische Tests. Keine Cloud, keine Telemetrie.
+Rund 1000 automatische Tests. Keine Cloud, keine Telemetrie.
 
 ## Weiterlesen
 
@@ -134,6 +149,7 @@ Rund 970 automatische Tests. Keine Cloud, keine Telemetrie.
 ## Wie es weitergeht
 
 - Installationsprogramm für Windows, ohne Python
+- Eine Version für Linux
 - Eigene Kachelformen als Plug-ins
 
 ## Dank

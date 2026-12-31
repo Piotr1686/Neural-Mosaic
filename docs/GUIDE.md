@@ -295,7 +295,11 @@ Compose literary or educational posters with the Symbol Mosaic engine: an author
 
 ## Requirements
 
-- Python 3.10+
+- Windows 11, 64-bit (Windows 10 should work, but is untested)
+- Python 3.10, 3.11 or 3.12; the pinned versions of NumPy and Pillow have no builds for 3.13 and newer
+- Memory: 8 GB, or 16 GB for 16K from a very large library. Measured peak at 8K: 0.7 GB with 5,000 photos, 2.7 GB with 422,000; at 16K 2 GB and up to about 4 GB
+- Disk: about 0.8 GB for the program and its history, 0.3 GB for the Python packages, 0.75 or 3 GB for a photo pack; one 16K mosaic takes about 100 MB
+- No graphics card
 - `customtkinter`, `Pillow`, `numpy`, `scipy`, `scikit-image`, `scikit-learn`, `opencv-python-headless`, `matplotlib`, `fonttools`, `imagehash`, `requests`, `aiohttp`, `python-dotenv`, `tqdm`
 - PyTorch (optional — only for the dormant depth module)
 

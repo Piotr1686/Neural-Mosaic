@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon/logo.png" width="130" alt="Neural-Mosaic logo: a spectre tile built of small coloured spectres" />
+  <img src="assets/icon/logo.png" width="130" alt="Logo Neural-Mosaic: kafelek spectre złożony z małych, kolorowych spectre" />
 </p>
 
 <h1 align="center">Neural-Mosaic</h1>
@@ -21,7 +21,7 @@
 
 <p align="center">
   <img src="https://github.com/Piotr1686/Neural-Mosaic/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10–3.12" />
   <img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square" alt="Windows" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT" />
 </p>
@@ -35,9 +35,48 @@
 
 ## Jak to działa, w 30 sekund
 
-| <img src="assets/readme/step_photo.jpg" alt="" /> | <img src="assets/readme/step_library.jpg" alt="" /> | <img src="assets/readme/step_mosaic.jpg" alt="" /> |
+| <img src="assets/readme/step_photo.jpg" alt="Zdjęcie papugi" /> | <img src="assets/readme/step_library.jpg" alt="Siatka małych zdjęć z kolekcji" /> | <img src="assets/readme/step_mosaic.jpg" alt="Gotowa mozaika z papugą" /> |
 |:---:|:---:|:---:|
 | **1. Wybierasz zdjęcie** | **2. Program zna Twoją kolekcję**<br>własne zdjęcia albo gotowy pakiet, według kolorów w każdej części | **3. Każdy kafelek dostaje najlepiej pasujące zdjęcie**<br>i to samo nie pojawia się drugi raz w pobliżu |
+
+## Szybki start
+
+**Czego potrzebujesz**
+
+- **Windows 11**, 64-bitowy. Windows 10 też powinien działać, ale nie był sprawdzany.
+- **Python 3.10, 3.11 albo 3.12.** Wersja 3.13 i nowsze jeszcze nie działają. (Planowany jest instalator, który nie wymaga Pythona.)
+- **8 GB pamięci RAM**; 16 GB do mozaik 16K z bardzo dużej kolekcji.
+- **Ok. 2 GB miejsca na dysku** z mniejszym pakietem zdjęć, 4,5 GB z większym.
+- Karta graficzna nie jest potrzebna. Internet tylko do pobrania programu i zdjęć.
+
+**Instalacja i uruchomienie** (pierwsze polecenie pobiera ok. 400 MB: program, fonty i galerię internetową)
+
+```bash
+git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
+cd Neural-Mosaic
+pip install -r requirements.txt
+python -m src.gui
+```
+
+Potem w programie:
+
+1. Kliknij **Pakiet zdjęć: 5 000** i poczekaj na pobranie i indeks, ok. 5 minut przy szybkim łączu.
+2. Kliknij **Wybierz zdjęcie** i wskaż swoje zdjęcie.
+3. Wybierz **Kształt kafelka**; jego wzór pojawi się od razu. **Pokaż podgląd** pokaże w nim Twoje zdjęcie.
+4. Wybierz folder zapisu i kliknij **UTWÓRZ MOZAIKĘ ZE ZDJĘĆ**.
+
+Program działa po polsku, angielsku, niemiecku i hiszpańsku (*Wygląd i język…*). Ok. 60% zdjęć w pakietach ma licencję **niekomercyjną**; jeśli chcesz sprzedawać wynik, zaznacz **Tylko wolne licencje**. [Więcej o zdjęciach i licencjach](docs/GUIDE.pl.md#budowanie-biblioteki-kafelków).
+
+<p align="center">
+  <img src="assets/demo.gif" width="90%" alt="Program w działaniu: wybór kształtu, ramek, podgląd, motyw i język" />
+</p>
+
+## Dlaczego Neural-Mosaic?
+
+- **Nie tylko kwadraty.** 49 kształtów kafelków, od sześciokątów i puzzli po układy Penrose'a i spectre.
+- **Dwa programy w jednym.** Mozaiki ze zdjęć oraz obrazy z liter, symboli i pism starożytnych.
+- **Twoje zdjęcia zostają u Ciebie.** Wszystko liczy Twój komputer, bez konta i bez abonamentu.
+- **Darmowy i otwarty.** Bez znaku wodnego i bez płatnej wersji; kod na licencji MIT.
 
 ## Jedno zdjęcie, wiele mozaik
 
@@ -64,7 +103,7 @@ Za każdym razem ta sama papuga; zmienia się tylko kształt kafelków. Lupa pok
 
 ### Podejdź bliżej
 
-| <img src="assets/readme/spectre_far.jpg" alt="" /> | <img src="assets/readme/spectre_near.jpg" alt="" /> | <img src="assets/readme/spectre_tiles.jpg" alt="" /> |
+| <img src="assets/readme/spectre_far.jpg" alt="Cała mozaika z papugą" /> | <img src="assets/readme/spectre_near.jpg" alt="Bliżej: widać obrysy kafelków" /> | <img src="assets/readme/spectre_tiles.jpg" alt="Z bliska: każdy kafelek to osobne zdjęcie" /> |
 |:---:|:---:|:---:|
 | Cały obraz | Kilka kroków bliżej | Pojedyncze zdjęcia |
 
@@ -89,30 +128,6 @@ Od zwykłych kwadratów po fraktale i spirale słonecznika. Każdy kształt moż
 
 Większość fotomozaik leży na kwadratowej siatce, a oko wyłapuje jej rzędy i kolumny. **Spectre**, 14-boczny kafelek [opublikowany w 2023 roku](https://arxiv.org/abs/2305.17743), wypełnia płaszczyznę, nigdy nie układając się w regularnie powtarzalny wzór, więc siatka nie konkuruje z obrazem. Dlatego został znakiem tego projektu: logo to spectre złożony z mniejszych spectre. [Przeczytaj całą historię](docs/posts/aperiodic-monotile-mosaic.pl.md).
 
-## Szybki start
-
-Potrzebujesz Windowsa i Pythona 3.10 lub nowszego. (Planowany jest instalator, który nie wymaga Pythona.)
-
-```bash
-git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
-cd Neural-Mosaic
-pip install -r requirements.txt
-python -m src.gui
-```
-
-Potem w programie:
-
-1. Kliknij **Pakiet zdjęć: 5 000** i poczekaj na pobranie i indeks, ok. 5 minut przy szybkim łączu.
-2. Kliknij **Wybierz zdjęcie** i wskaż swoje zdjęcie.
-3. Wybierz **Kształt kafelka**; jego wzór pojawi się od razu. **Pokaż podgląd** pokaże w nim Twoje zdjęcie.
-4. Wybierz folder zapisu i kliknij **UTWÓRZ MOZAIKĘ ZE ZDJĘĆ**.
-
-Program działa po polsku, angielsku, niemiecku i hiszpańsku (*Wygląd i język…*). Ok. 60% zdjęć w pakietach ma licencję **niekomercyjną**; jeśli chcesz sprzedawać wynik, zaznacz **Tylko wolne licencje**. [Więcej o zdjęciach i licencjach](docs/GUIDE.pl.md#budowanie-biblioteki-kafelków).
-
-<p align="center">
-  <img src="assets/demo.gif" width="90%" alt="Program w działaniu: wybór kształtu, ramek, podgląd, motyw i język" />
-</p>
-
 ## Pod maską
 
 Dla programistów: Python, NumPy i OpenCV, bez sieci neuronowej w silnikach. Cztery najciekawsze rozwiązania:
@@ -122,7 +137,7 @@ Dla programistów: Python, NumPy i OpenCV, bez sieci neuronowej w silnikach. Czt
 - **Dokładne kafelkowania.** Układy Penrose'a, girih, hiperboliczne i spectre są obliczane, a nie rysowane; testy sprawdzają, że nie zostawiają dziur, a wszystkich 49 pilnują sumy kontrolne co do piksela.
 - **Różnorodność bez złych kolorów.** Kara za powtórzenie zdjęcia działa tylko w stałym budżecie koloru, więc czyste niebo pozostaje czyste.
 
-Ok. 970 automatycznych testów. Bez chmury i bez telemetrii.
+Ok. 1000 automatycznych testów. Bez chmury i bez telemetrii.
 
 ## Czytaj dalej
 
@@ -134,6 +149,7 @@ Ok. 970 automatycznych testów. Bez chmury i bez telemetrii.
 ## Co dalej
 
 - Instalator dla Windows, bez Pythona
+- Wersja dla Linuksa
 - Własne kształty kafelków jako wtyczki
 
 ## Podziękowania

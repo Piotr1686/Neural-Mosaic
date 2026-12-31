@@ -81,7 +81,7 @@ Benchmarked on: **i5-12500H · 32 GB DDR4** (the engines run on CPU; no GPU is u
 
 > A single "Time" column is intentional — both engines run on CPU, so there is no separate GPU path. 16K with a non-convex shape (kite/spectre) is the heavy extreme; rectangular shapes and lower resolutions are far faster.
 >
-> **Memory:** peak RAM scales with output resolution. 4K/8K renders stay around ~1.5 GB; a 16K render holds the full canvas in memory and peaks at roughly ~4 GB (non-convex shapes are the heaviest). Earlier builds peaked near ~10 GB at 16K; the float32 matching path and lazy tile masks roughly halved that.
+> **Memory:** peak RAM scales with output resolution. An 8K render peaks at 0.7 GB with 5,000 photos and 2.7 GB with 422,000; a 16K render holds the full canvas in memory and peaks at roughly ~4 GB (non-convex shapes are the heaviest). Earlier builds peaked near ~10 GB at 16K; the float32 matching path and lazy tile masks roughly halved that.
 
 ### Performance engineering — taking 16K from ~10 GB to ~4 GB
 

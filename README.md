@@ -21,7 +21,7 @@
 
 <p align="center">
   <img src="https://github.com/Piotr1686/Neural-Mosaic/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10–3.12" />
   <img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square" alt="Windows" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT" />
 </p>
@@ -35,9 +35,48 @@
 
 ## How it works, in 30 seconds
 
-| <img src="assets/readme/step_photo.jpg" alt="" /> | <img src="assets/readme/step_library.jpg" alt="" /> | <img src="assets/readme/step_mosaic.jpg" alt="" /> |
+| <img src="assets/readme/step_photo.jpg" alt="A photo of a parrot" /> | <img src="assets/readme/step_library.jpg" alt="A grid of small photos from the collection" /> | <img src="assets/readme/step_mosaic.jpg" alt="The finished mosaic of the parrot" /> |
 |:---:|:---:|:---:|
 | **1. You choose a photo** | **2. The program knows your collection**<br>your own photos or a ready-made pack, by the colours in each part | **3. Every tile gets the photo that fits best**<br>and the same one is not used again nearby |
+
+## Quick start
+
+**What you need**
+
+- **Windows 11**, 64-bit. Windows 10 should work too, but it has not been tested.
+- **Python 3.10, 3.11 or 3.12.** Version 3.13 and newer will not work yet. (An installer that needs no Python is planned.)
+- **8 GB of memory**; 16 GB for 16K mosaics from a very large collection.
+- **About 2 GB of disk space** with the smaller photo pack, 4.5 GB with the larger one.
+- No graphics card needed. Internet only for the download.
+
+**Install and start** (the first command downloads about 400 MB: the program, its fonts and the online gallery)
+
+```bash
+git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
+cd Neural-Mosaic
+pip install -r requirements.txt
+python -m src.gui
+```
+
+Then, in the program:
+
+1. Click **Photo Pack: 5,000** and wait for the download and the index, about 5 minutes on a fast connection.
+2. Click **Select Input Image** and pick your photo.
+3. Choose a **Tile Shape**; its pattern appears at once. **Generate Preview** shows your photo in it.
+4. Set an output folder and click **RENDER SMART MOSAIC**.
+
+The program speaks English, Polish, German and Spanish (*Appearance & Language…*). About 60% of the photos in the packs are licensed for **non-commercial** use; tick **Free licences only** if you plan to sell the result. [More about photos and licences](docs/GUIDE.md#building-the-tile-library).
+
+<p align="center">
+  <img src="assets/demo.gif" width="90%" alt="The program at work: choosing a shape, borders, a preview, a theme and a language" />
+</p>
+
+## Why Neural-Mosaic?
+
+- **More than squares.** 49 tile shapes, from hexagons and jigsaw pieces to Penrose tilings and the spectre.
+- **Two programs in one.** Mosaics from photos, and pictures drawn with letters, symbols and ancient scripts.
+- **Your photos stay with you.** Everything is computed on your own computer, without an account or a subscription.
+- **Free and open.** No watermark and no paid version; the code is under the MIT licence.
 
 ## One photo, many mosaics
 
@@ -64,7 +103,7 @@ The same parrot every time; only the shape of the tiles changes. The magnifying 
 
 ### Step closer
 
-| <img src="assets/readme/spectre_far.jpg" alt="" /> | <img src="assets/readme/spectre_near.jpg" alt="" /> | <img src="assets/readme/spectre_tiles.jpg" alt="" /> |
+| <img src="assets/readme/spectre_far.jpg" alt="The whole mosaic of the parrot" /> | <img src="assets/readme/spectre_near.jpg" alt="A closer view: the outlines of the tiles appear" /> | <img src="assets/readme/spectre_tiles.jpg" alt="Close up: every tile is a separate photo" /> |
 |:---:|:---:|:---:|
 | The whole picture | A few steps closer | Single photographs |
 
@@ -89,30 +128,6 @@ From plain squares to fractals and the spirals of a sunflower. Any of them can a
 
 Most photomosaics sit on a square grid, and the eye picks out its rows and columns. The **spectre**, a 14-sided tile [published in 2023](https://arxiv.org/abs/2305.17743), fills the plane without ever settling into a regularly repeating pattern, so the grid does not compete with the picture. That is why it became the emblem of this project: the logo is a spectre built of smaller spectres. [Read the full story](docs/posts/aperiodic-monotile-mosaic.md).
 
-## Quick start
-
-You need Windows and Python 3.10 or newer. (An installer that needs no Python is planned.)
-
-```bash
-git clone --depth 1 https://github.com/Piotr1686/Neural-Mosaic.git
-cd Neural-Mosaic
-pip install -r requirements.txt
-python -m src.gui
-```
-
-Then, in the program:
-
-1. Click **Photo Pack: 5,000** and wait for the download and the index, about 5 minutes on a fast connection.
-2. Click **Select Input Image** and pick your photo.
-3. Choose a **Tile Shape**; its pattern appears at once. **Generate Preview** shows your photo in it.
-4. Set an output folder and click **RENDER SMART MOSAIC**.
-
-The program speaks English, Polish, German and Spanish (*Appearance & Language…*). About 60% of the photos in the packs are licensed for **non-commercial** use; tick **Free licences only** if you plan to sell the result. [More about photos and licences](docs/GUIDE.md#building-the-tile-library).
-
-<p align="center">
-  <img src="assets/demo.gif" width="90%" alt="The program at work: choosing a shape, borders, a preview, a theme and a language" />
-</p>
-
 ## Under the hood
 
 For programmers: Python, NumPy and OpenCV, without a neural network in the engines. Four parts worth a closer look:
@@ -122,7 +137,7 @@ For programmers: Python, NumPy and OpenCV, without a neural network in the engin
 - **Exact tilings.** Penrose, girih, hyperbolic and spectre tilings are computed, not drawn; tests check that they leave no gaps, and pixel-exact hashes guard all 49.
 - **Variety without wrong colours.** A repeated photo is penalised only within a fixed colour budget, so a clear sky stays clear.
 
-About 970 automated tests. No cloud, no telemetry.
+About 1,000 automated tests. No cloud, no telemetry.
 
 ## Read more
 
@@ -134,6 +149,7 @@ About 970 automated tests. No cloud, no telemetry.
 ## What's next
 
 - Installer for Windows, without Python
+- A version for Linux
 - Your own tile shapes as plug-ins
 
 ## Thanks

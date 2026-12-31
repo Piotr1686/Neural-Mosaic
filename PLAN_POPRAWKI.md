@@ -210,3 +210,12 @@ Wersje EN, PL, DE, ES mają ten sam układ i obrazy bez napisów; zmiany wprowad
 5. Dla programistów: krótka sekcja „Pod maską” z 4 rozwiązaniami i liczbami, szczegóły (CLI, konfiguracja, struktura, wydajność) do `docs/`.
 6. Galeria z jednego zdjęcia (S7), nowe nagranie GUI z motywami i podglądem.
 7. Po S8: przycisk „Pobierz dla Windows”, wydanie na GitHubie, nowy opis repo bez „cKDTree”.
+
+### Po porównaniu z popularnymi repozytoriami (zaakceptowane 2026-12-31)
+- [x] Szybki start na 25% strony (było 63%), wymagania sprzętowe, rozmiar pobierania, „Dlaczego Neural-Mosaic?”,
+  opisy obrazków, Linux w planach.
+- **Osobno:** animacja przybliżania (cała papuga → kafle → jedno zdjęcie) zamiast trzech obrazków w „Step closer”;
+  nowe nagranie programu: zdjęcie → kształt → gotowa mozaika (obecne: 21 klatek na 24 s).
+- **Przy wydaniu S8:** przycisk pobierania pod głównym obrazem, wymagania bez Pythona, zmierzony czas pobrania
+  pakietu zamiast „ok. 5 minut”, zaproszenie „pokaż swoją mozaikę” (GitHub Discussions), szablon zgłoszenia błędu.
+- **Nie kopiować:** ścian znaczków, sponsorów nad opisem, długich list nowości i funkcji, licznika gwiazdek przy małej liczbie.

@@ -81,7 +81,7 @@ Zmierzone na: **i5-12500H · 32 GB DDR4** (silniki działają na CPU; GPU nie je
 
 > Pojedyncza kolumna „Czas" jest celowa — oba silniki działają na CPU, więc nie ma osobnej ścieżki GPU. 16K z kształtem niewypukłym (kite/spectre) to ciężki skrajny przypadek; kształty prostokątne i niższe rozdzielczości są znacznie szybsze.
 >
-> **Pamięć:** szczytowe zużycie RAM skaluje się z rozdzielczością wyjściową. Rendery 4K/8K trzymają się ~1,5 GB; render 16K trzyma całe płótno w pamięci i osiąga szczyt rzędu ~4 GB (kształty niewypukłe są najcięższe). Wcześniejsze wersje sięgały ~10 GB przy 16K; ścieżka dopasowania w float32 i leniwe maski kafelków zmniejszyły to mniej więcej o połowę.
+> **Pamięć:** szczytowe zużycie RAM skaluje się z rozdzielczością wyjściową. Render 8K osiąga szczyt 0,7 GB przy 5000 zdjęć i 2,7 GB przy 422 tys.; render 16K trzyma całe płótno w pamięci i osiąga szczyt rzędu ~4 GB (kształty niewypukłe są najcięższe). Wcześniejsze wersje sięgały ~10 GB przy 16K; ścieżka dopasowania w float32 i leniwe maski kafelków zmniejszyły to mniej więcej o połowę.
 
 ### Inżynieria wydajności — zejście z ~10 GB do ~4 GB przy 16K
 
