@@ -9,15 +9,19 @@ from COCO's public server. Packs are nested, and files already on disk are
 skipped, so an interrupted or bigger download only fetches what is missing.
 A photo that is gone from the server is replaced by one of its two spares from
 the list; the next run asks for the original again, so nothing has to be noted.
+When the whole server fails, a copy of the small free-licence pack is taken from
+the program's GitHub page (made by ``src/tools/build_photo_backup.py``).
 """
 import csv
 import gzip
+import hashlib
 import io
 import logging
 import re
 import shutil
 import threading
 import time
+import zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -44,6 +48,12 @@ ATTEMPTS = 3
 GONE = ("HTTP 403", "HTTP 404")  # the photo is not on the server any more
 GIVE_UP_AFTER = 30              # failures in a row, with nothing in between
 LICENCE_FILE = "LICENCES.csv"
+
+# The copy for the day COCO's server fails: PACK_SIZES[0] photos, free licences.
+BACKUP_NAME = "neural-mosaic-photos-5000-free.zip"
+BACKUP_URL = ("https://github.com/Piotr1686/Neural-Mosaic/releases/download/"
+              f"photos-1/{BACKUP_NAME}")
+BACKUP_SHA256 = "0027777509fc03c564bc01d2b61963b31b8d902e833838dd9fc55e5b44247b95"
 
 
 def crop_box(crop: str, width: int, height: int) -> tuple:
@@ -157,6 +167,7 @@ class PackDownloader:
         self.on_message(f"Photo pack: downloading {len(jobs)} photos "
                         f"(about {need / 1e9:.1f} GB)...")
         saved, replaced, failed, in_a_row, done = 0, 0, Counter(), 0, 0
+        gave_up = False
         with ThreadPoolExecutor(WORKERS) as pool:
             futures = [pool.submit(self._fetch, *job) for job in jobs]
             for future in as_completed(futures):
@@ -173,12 +184,15 @@ class PackDownloader:
                     in_a_row = 0
                 if in_a_row >= GIVE_UP_AFTER and not self.stopped:
                     self.on_message("Photo pack: too many failures in a row, giving up.")
+                    gave_up = True
                     self.stop()
                 if self.stopped:
                     for waiting in futures:
                         waiting.cancel()
                 if self.on_progress:
                     self.on_progress(done, len(jobs))
+        if gave_up:
+            saved += self._from_backup()
         self._write_licences()
         if replaced:
             self.on_message(f"Photo pack: {replaced} files come from similar photos, "
@@ -244,6 +258,71 @@ class PackDownloader:
                     partial.write_bytes(content)
                 partial.replace(target)
         return len(rows)
+
+    # --- copy on GitHub -------------------------------------------------------
+
+    def _from_backup(self) -> int:
+        """Take the missing photos from the copy. Returns the number of files.
+
+        ``stopped`` stays set when the copy could not be used either.
+        """
+        self.on_message(f"The photo server does not answer. Trying the copy on GitHub: "
+                        f"{PACK_SIZES[0]} photos, free licences only.")
+        archive = self.dest.parent / (BACKUP_NAME + ".part")
+        self._stop.clear()
+        try:
+            if self._fetch_backup(archive):
+                saved = self._unpack(archive)
+                archive.unlink()
+                self.on_message(f"Photo pack: {saved} files from the copy. Start the pack "
+                                "again another day to get the rest.")
+                return saved
+        except (requests.RequestException, OSError, zipfile.BadZipFile) as exc:
+            logger.warning("Photo copy: %s", exc)
+            self.on_message(f"The copy cannot be downloaded ({type(exc).__name__}).")
+        self.stop()
+        return 0
+
+    def _fetch_backup(self, archive: Path) -> bool:
+        """Download the copy, going on from a part left by an earlier try."""
+        here = archive.stat().st_size if archive.is_file() else 0
+        with self.session.get(BACKUP_URL, stream=True, timeout=30,
+                              headers={"Range": f"bytes={here}-"} if here else {}) as reply:
+            if reply.status_code != 416:            # 416: the part is the whole file
+                reply.raise_for_status()
+                if reply.status_code != 206:        # the server starts from the beginning
+                    here = 0
+                total = here + int(reply.headers.get("Content-Length", 0))
+                with open(archive, "ab" if here else "wb") as out:
+                    for chunk in reply.iter_content(1 << 20):
+                        if self.stopped:
+                            return False
+                        out.write(chunk)
+                        here += len(chunk)
+                        if self.on_progress and total:
+                            self.on_progress(min(here, total), total)
+        digest = hashlib.sha256()
+        with open(archive, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                digest.update(chunk)
+        if digest.hexdigest() != BACKUP_SHA256:
+            archive.unlink()
+            raise OSError("wrong checksum")
+        return True
+
+    def _unpack(self, archive: Path) -> int:
+        """Copy the photos not on disk yet out of the archive."""
+        have = {p.name for p in self.dest.glob("*.jpg")} | self._have
+        saved = 0
+        with zipfile.ZipFile(archive) as pack:
+            for member in pack.namelist():
+                name = Path(member).name
+                if name.endswith(".jpg") and name not in have:
+                    partial = self.dest / (name + ".part")
+                    partial.write_bytes(pack.read(member))
+                    partial.replace(self.dest / name)
+                    saved += 1
+        return saved
 
     # --- licences -------------------------------------------------------------
 

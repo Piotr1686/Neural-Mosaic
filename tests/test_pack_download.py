@@ -1,8 +1,10 @@
 """Downloading ready-made photo packs (src/photo_packs.py), without a network."""
 import csv
+import hashlib
 import io
 import time
 import types
+import zipfile
 
 import pytest
 import requests
@@ -35,6 +37,8 @@ def make(tmp_path, monkeypatch):
         pack.urls, pack.messages = [], []
 
         def get(url, **_kwargs):
+            if url == pp.BACKUP_URL:            # see the ``backup`` fixture
+                raise requests.ConnectionError
             pack.urls.append(url)
             if answer:
                 return answer(url)
@@ -256,3 +260,80 @@ def test_indexer_skips_excluded_tiles(tmp_path, capsys):
     with open(index, "rb") as fh:
         assert [p[-8:] for p in pickle.load(fh)["paths"]] == ["good.jpg"]
     assert "(1 excluded)" in capsys.readouterr().out
+
+
+# --- the copy on GitHub -------------------------------------------------------
+
+@pytest.fixture
+def backup(make, monkeypatch):
+    """COCO's server is down; ``data`` is what the copy's address returns."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as pack:
+        pack.writestr("LICENCES.csv", "file")
+        for n in range(3):
+            pack.writestr(f"tiles/coco_{n:012d}.jpg", _jpeg())
+    data = buf.getvalue()
+    monkeypatch.setattr(pp, "BACKUP_SHA256", hashlib.sha256(data).hexdigest())
+
+    def build(data=data, status=200):
+        pack = make([_row(n) for n in range(60)])
+        pack.ranges = []
+
+        def get(url, headers=None, **_kwargs):
+            if url != pp.BACKUP_URL:
+                raise requests.ConnectionError
+            reply = requests.Response()
+            start = int((headers or {}).get("Range", "bytes=0-")[6:-1])
+            pack.ranges.append(start)
+            reply.status_code = 206 if start and status == 200 else status
+            if start >= len(data):
+                reply.status_code = 416
+            reply.raw = io.BytesIO(data[start:])
+            reply.headers["Content-Length"] = str(len(data) - start)
+            return reply
+
+        pack.session.get = get
+        return pack
+    build.data = data
+    return build
+
+
+def _tiles(pack):
+    return sorted(p.name for p in pack.dest.iterdir())
+
+
+def test_copy_is_used_when_the_server_is_down(backup):
+    pack = backup()
+    pack.dest.mkdir(parents=True)
+    mine = pack.dest / "coco_000000000001.jpg"
+    mine.write_bytes(b"mine")
+    assert pack.run() == 2
+    assert _tiles(pack) == [f"coco_{n:012d}.jpg" for n in range(3)]
+    assert mine.read_bytes() == b"mine"
+    assert not pack.stopped                     # so the window goes on to the index
+    assert sorted(p.name for p in pack.dest.parent.iterdir()) == [pp.LICENCE_FILE, "tiles"]
+
+
+@pytest.mark.parametrize("have", [100, None])
+def test_copy_goes_on_from_a_part(backup, have):
+    pack = backup()
+    pack.dest.mkdir(parents=True)
+    part = pack.dest.parent / (pp.BACKUP_NAME + ".part")
+    part.write_bytes(backup.data[:have])
+    assert pack.run() == 3
+    assert pack.ranges == [len(backup.data[:have])]
+
+
+@pytest.mark.parametrize("answer", [{"status": 404}, {"data": b"something else"}])
+def test_unusable_copy_is_reported_and_leaves_nothing(backup, answer):
+    pack = backup(**answer)
+    assert pack.run() == 0
+    assert pack.stopped and _tiles(pack) == []
+    assert any("copy cannot be downloaded" in m for m in pack.messages)
+    assert not list(pack.dest.parent.glob("*.part"))
+
+
+def test_copy_is_not_fetched_after_the_user_stops(backup):
+    pack = backup()
+    pack.stop()
+    assert pack.run() == 0 and pack.ranges == []
