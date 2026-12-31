@@ -16,7 +16,7 @@ import random
 import unicodedata
 
 from .app_paths import from_stored
-from .font_groups import get_fonts_for_groups, get_font_group, GROUP_LABELS
+from .font_groups import get_font_group, GROUP_LABELS, OWN_GROUP
 from .render_control import RenderCancelled
 
 # Font groups rendered with Latin/ASCII glyphs. For these we keep a curated
@@ -38,9 +38,9 @@ def _is_native(char, group, font_filename=""):
     It made up 14-55% of those groups, so hieroglyph mosaics were full of plain
     letters. Dropping it leaves the density range and its largest gap unchanged.
     The symbol group keeps signs such as + = % and loses only letters and digits.
-    Fonts outside the groups (added by the user) are never filtered.
+    Fonts added by the user are never filtered.
     """
-    if (group is None or ord(char[0]) >= _LATIN_END
+    if (group == OWN_GROUP or ord(char[0]) >= _LATIN_END
             or font_filename.startswith(_PICTURE_FONT_PREFIXES)):
         return True
     return group == "C_symbols" and unicodedata.category(char[0])[0] not in "LN"
@@ -64,11 +64,11 @@ class TypoEngine:
 
             # Step 2: filter by font group membership
             if selected_groups and "all" not in selected_groups:
-                allowed_font_files = get_fonts_for_groups(selected_groups)
+                allowed_groups = set(selected_groups)
                 active_labels = [GROUP_LABELS.get(g, g) for g in selected_groups]
                 print(f"Font filter: {', '.join(active_labels)}")
             else:
-                allowed_font_files = None  # None = accept all fonts
+                allowed_groups = None  # None = accept all fonts
                 print("Font filter: ALL groups")
 
             self.library = []
@@ -87,7 +87,7 @@ class TypoEngine:
                     char_ok = _is_native(char, group, font_filename)
 
                 # Font-level check (group filter)
-                font_ok = (allowed_font_files is None) or (font_filename in allowed_font_files)
+                font_ok = allowed_groups is None or group in allowed_groups
 
                 if char_ok and font_ok:
                     if font_path not in font_files:

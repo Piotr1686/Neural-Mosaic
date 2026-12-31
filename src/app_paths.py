@@ -19,6 +19,7 @@ they all mean USER_DIR, and a moved or renamed folder keeps working. Command
 line tools stay in the current folder, where their arguments point.
 """
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -59,6 +60,14 @@ def enter_user_dir() -> None:
         USER_DIR.mkdir(parents=True, exist_ok=True)
         os.chdir(USER_DIR)
     load_dotenv(USER_DIR / ".env")
+
+
+def open_folder(folder: Path) -> None:
+    """Show a folder in the system's file manager."""
+    if sys.platform == "win32":
+        os.startfile(folder)
+    else:
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(folder)])
 
 
 def to_stored(path) -> str:

@@ -30,14 +30,12 @@ _SMART_SHAPES = _shape_names()
 _GROUT_PRESETS = ["thin", "medium", "thick"]   # mirrors src.grout.PRESETS
 from .grout import color_names as _grout_color_names
 from .grout import style_names as _grout_style_names
+from .font_groups import GROUP_LABELS
 from .shape_groups import CLASSIC, layout_titles, resolve_layout
 _GROUT_STYLES = _grout_style_names()
 _GROUT_COLORS = _grout_color_names()
 _TYPO_MODES = ["black_on_white", "white_on_black"]
-_FONT_GROUPS = [
-    "A_cjk", "B_ancient", "C_symbols",
-    "D_latin_clean", "E_decorative", "F_handwriting", "G_uncategorized",
-]
+_FONT_GROUPS = list(GROUP_LABELS)
 
 
 # ---------------------------------------------------------------------------

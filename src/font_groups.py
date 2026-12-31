@@ -13,8 +13,8 @@ Groups were chosen based on visual family, not just language:
   F = Handwriting / Script (calligraphy, casual — romantic aesthetic)
 
 The filter is applied in TypoEngine.__init__() based on the groups
-selected in the GUI. Files not listed here are silently skipped
-(allows adding new fonts without breaking the app).
+selected in the GUI. A font not listed here was added by the user and
+belongs to OWN_GROUP.
 """
 
 FONT_GROUPS = {
@@ -161,6 +161,8 @@ FONT_GROUPS = {
     ],
 }
 
+OWN_GROUP = "H_own"      # every font missing from the lists above
+
 # Human-readable labels for GUI
 GROUP_LABELS = {
     "A_cjk":           "CJK (Chinese/Japanese/Korean)",
@@ -170,30 +172,13 @@ GROUP_LABELS = {
     "E_decorative":    "Decorative / Display",
     "F_handwriting":   "Handwriting / Script",
     "G_uncategorized": "Other (Arabic, Bengali, Sinhala)",
+    OWN_GROUP:         "Your fonts",
 }
 
 
-def get_font_group(font_filename: str) -> str | None:
-    """Return the group key for a given font filename, or None if unmapped."""
+def get_font_group(font_filename: str) -> str:
+    """Return the group key for a given font filename (OWN_GROUP if unlisted)."""
     for group_key, files in FONT_GROUPS.items():
         if font_filename in files:
             return group_key
-    return None
-
-
-def get_fonts_for_groups(selected_groups: list[str]) -> set[str]:
-    """Return a set of font filenames belonging to any of the selected groups.
-
-    If selected_groups is empty or contains "all", return all mapped fonts.
-    """
-    if not selected_groups or "all" in selected_groups:
-        all_fonts = set()
-        for files in FONT_GROUPS.values():
-            all_fonts.update(files)
-        return all_fonts
-
-    result = set()
-    for group_key in selected_groups:
-        if group_key in FONT_GROUPS:
-            result.update(FONT_GROUPS[group_key])
-    return result
+    return OWN_GROUP

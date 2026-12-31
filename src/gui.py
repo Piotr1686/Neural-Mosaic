@@ -14,7 +14,7 @@ import sys
 import shutil
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
-from .app_paths import enter_user_dir
+from .app_paths import USER_DIR, enter_user_dir, open_folder
 enter_user_dir()     # before any module reads data/ or the environment
 
 import numpy as np
@@ -849,6 +849,9 @@ class App(ctk.CTk):
         self.btn_scan_fonts = ctk.CTkButton(frame, text="Update Database (Scan Assets)", width=200, command=self.scan_fonts)
         self.btn_scan_fonts.pack(pady=5)
 
+        self.btn_add_fonts = ctk.CTkButton(frame, text="Add Your Fonts...", width=200, command=self.add_fonts)
+        self.btn_add_fonts.pack(pady=5)
+
         ctk.CTkLabel(frame, text="--------------------------------").pack(pady=10)
 
         self.btn_input_t = ctk.CTkButton(frame, text="Select Input Image", command=self.select_input_t)
@@ -1540,6 +1543,7 @@ class App(ctk.CTk):
             self.log("Loading Font Index from disk...")
             try:
                 self.typo_engine = TypoEngine()
+                self._typo_preview_key = None       # its engine has the old index
                 if self.typo_engine.library:
                     count = len(self.typo_engine.library)
                     self.log("SUCCESS: Loaded {count} symbols.", count=count)
@@ -1558,10 +1562,33 @@ class App(ctk.CTk):
             # In this process: an installed program has no Python to start.
             try:
                 indexer_typo.main()
-                self.log("Scan Complete! Click 'Load Typo Index'.")
+                self.log("Font scan complete.")
+                self.load_typo_index()
             except Exception as e:
                 self.log("Error: {e}", e=e)
         threading.Thread(target=_scan, daemon=True).start()
+
+    def add_fonts(self):
+        paths = filedialog.askopenfilenames(
+            filetypes=[(tr("Fonts"), "*.ttf *.otf"), (tr("All files"), "*.*")])
+        if not paths:
+            return
+        try:
+            added = indexer_typo.add_own_fonts(paths)
+        except OSError as e:
+            self.log("Error: {e}", e=e)
+            return
+        self.log("Your fonts added: {n}", n=added)
+        if added:
+            self.scan_fonts()
+
+    def _open_data_folder(self):
+        folder = USER_DIR / "data"
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            open_folder(folder)
+        except OSError as e:
+            self.log("Error: {e}", e=e)
 
     def select_output_dir(self):
         self.output_dir = filedialog.askdirectory()
@@ -1855,6 +1882,11 @@ class App(ctk.CTk):
             header, text="Refresh", width=90,
             command=self._lib_refresh,
         ).grid(row=0, column=3, sticky="e")
+
+        ctk.CTkButton(
+            header, text="Open Data Folder", width=140,
+            command=self._open_data_folder,
+        ).grid(row=0, column=4, sticky="e", padx=(8, 0))
 
         # Filter bar — row 0: filename + sort / row 1: lightness + texture
         filter_frame = ctk.CTkFrame(outer, fg_color="#3d4147", corner_radius=6)

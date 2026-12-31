@@ -83,6 +83,7 @@ Skanowanie fontów to jedno kliknięcie w GUI (lub `python -m src.indexer_typo`)
 | **Dekoracyjne / display** | `E_decorative` | Creepster, Monoton, Matemasie, Bitcount, Danfo, Splash |
 | **Odręczne / pismo ozdobne** | `F_handwriting` | Dancing Script, Sacramento, Tangerine, Allura, Pinyon |
 | **Inne** | `G_uncategorized` | Arabski, bengalski, syngaleski |
+| **Własne fonty** | `H_own` | Fonty dodane przez Ciebie |
 
 Grupy CJK, starożytne, symbole i inne używają tylko własnych znaków: zwykłe litery łacińskie i cyfry, które te fonty też zawierają, są pomijane.
 
@@ -150,7 +151,7 @@ Zmniejszenie za dużych zdjęć i usunięcie uszkodzonych (**nadpisuje** pliki w
 
 ### Symbol Mosaic (Typo)
 
-1. **Zakładka: Symbol Mosaic → „Update Database (Scan Assets)"** — indeksuje każdy font w `assets/fonts/`. Uruchom raz po dodaniu fontów.
+1. **Zakładka: Symbol Mosaic → „Update Database (Scan Assets)"** — indeksuje wszystkie dołączone fonty i Twoje własne. **„Add Your Fonts..."** kopiuje pliki `.ttf`/`.otf` do `data/fonts/` i od razu je indeksuje.
 2. **„Load Typo Index (Fast)"** — wczytuje indeks fontów; etykieta statusu pokazuje, ile symboli jest gotowych.
 3. Wybierz obraz wejściowy, rozdzielczość, rozmiar symbolu, grupy fontów i tryb stylu. Na starcie żadna grupa nie jest zaznaczona; po zaznaczeniu widać losowe znaki z jej fontów. Kliknij **Generate Preview**, aby zobaczyć podgląd.
 4. Kliknij **RENDER SYMBOL MOSAIC**. Plik zapisuje się jako `<ProjectName>_Symbol_<timestamp>.png`.

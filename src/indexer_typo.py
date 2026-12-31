@@ -3,7 +3,7 @@ src/indexer_typo.py
 -------------------
 Builds the TypoEngine glyph density index from a folder of font files.
 
-Scans every .ttf/.otf file in FONTS_DIR, renders each supported glyph at
+Scans every .ttf/.otf file in FONTS_DIR and OWN_FONTS_DIR, renders each supported glyph at
 SAMPLE_SIZE pixels, measures its ink density, and writes the resulting
 library to INDEX_FILE as a pickle so TypoEngine can load it at runtime.
 
@@ -17,16 +17,20 @@ many blocks is cheap: unsupported codepoints are skipped via an O(1) lookup.
 import argparse
 import os
 import pickle
+import shutil
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageStat
 from pathlib import Path
 from tqdm import tqdm
 
 from src.app_paths import RESOURCES, to_stored
+from src.font_groups import OWN_GROUP, get_font_group
 
 # --- CONFIGURATION ---
 FONTS_DIR = RESOURCES / "assets" / "fonts"
+OWN_FONTS_DIR = Path("data/fonts")     # the user's, in a folder that can be written to
 INDEX_FILE = Path("data/typo_index.pkl")
+FONT_TYPES = (".ttf", ".otf")
 SAMPLE_SIZE = 40  # Glyph render size (px) used for density analysis.
 
 # Blocks scanned in full. (first, last, name) — inclusive bounds. Listing a
@@ -211,6 +215,31 @@ def analyze_font(font_path, full_scan: bool = False):
     return chars_data
 
 
+def own_fonts() -> list:
+    """The user's font files; copies of bundled fonts are left out."""
+    if not OWN_FONTS_DIR.is_dir():
+        return []
+    return sorted(p for p in OWN_FONTS_DIR.iterdir()
+                  if p.suffix.lower() in FONT_TYPES and get_font_group(p.name) == OWN_GROUP)
+
+
+def add_own_fonts(paths) -> int:
+    """Copy font files into OWN_FONTS_DIR; return how many can be used."""
+    OWN_FONTS_DIR.mkdir(parents=True, exist_ok=True)
+    added = 0
+    for path in map(Path, paths):
+        try:
+            ImageFont.truetype(str(path), SAMPLE_SIZE)
+        except OSError:
+            print(f"Not a usable font: {path.name}")
+            continue
+        target = OWN_FONTS_DIR / path.name
+        if not target.exists():
+            shutil.copyfile(path, target)
+        added += 1
+    return added
+
+
 def main(full_scan: bool = False):
     """Entry point — scan all fonts and write the typo index to disk.
 
@@ -230,7 +259,7 @@ def main(full_scan: bool = False):
         return
 
     # Collect both TTF and OTF font files.
-    font_files = list(FONTS_DIR.glob("*.ttf")) + list(FONTS_DIR.glob("*.otf"))
+    font_files = list(FONTS_DIR.glob("*.ttf")) + list(FONTS_DIR.glob("*.otf")) + own_fonts()
     print(f"Found {len(font_files)} font files. Scanning glyphs...")
 
     global_library = []

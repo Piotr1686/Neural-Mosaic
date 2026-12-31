@@ -83,6 +83,7 @@ Font scanning is one click in the GUI (or `python -m src.indexer_typo`). All bun
 | **Decorative / Display** | `E_decorative` | Creepster, Monoton, Matemasie, Bitcount, Danfo, Splash |
 | **Handwriting / Script** | `F_handwriting` | Dancing Script, Sacramento, Tangerine, Allura, Pinyon |
 | **Other** | `G_uncategorized` | Arabic, Bengali, Sinhala |
+| **Your fonts** | `H_own` | Fonts you add yourself |
 
 The CJK, Ancient, Symbols and Other groups use only their own characters: the plain Latin letters and digits those fonts also carry are left out.
 
@@ -150,7 +151,7 @@ To shrink oversized photos and drop corrupt files (this **overwrites** the files
 
 ### Symbol Mosaic (Typo)
 
-1. **Tab: Symbol Mosaic → "Update Database (Scan Assets)"** — indexes every font in `assets/fonts/`. Run once after adding fonts.
+1. **Tab: Symbol Mosaic → "Update Database (Scan Assets)"** — indexes every bundled font and your own. **"Add Your Fonts..."** copies `.ttf`/`.otf` files to `data/fonts/` and indexes them at once.
 2. **"Load Typo Index (Fast)"** — loads the font index; the status label shows how many symbols are ready.
 3. Select the input image, choose resolution, symbol size, font groups and style mode. No group is ticked at start; ticking one shows random glyphs from it. Click **Generate Preview** for a proof.
 4. Click **RENDER SYMBOL MOSAIC**. The file is saved as `<ProjectName>_Symbol_<timestamp>.png`.

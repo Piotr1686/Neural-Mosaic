@@ -55,6 +55,27 @@ def test_own_fonts_are_stored_without_the_program_folder(tmp_path):
     assert ap.to_stored(foreign) == ap.from_stored(foreign) == foreign
 
 
+def test_own_fonts_get_their_own_group(tmp_path, monkeypatch):
+    from src import indexer_typo
+    from src.engine_typo import TypoEngine
+    monkeypatch.chdir(tmp_path)
+    bundled = sorted((REPO / "assets" / "fonts").glob("*.ttf"))[0]
+    mine, broken = tmp_path / "Mine.TTF", tmp_path / "broken.ttf"
+    mine.write_bytes(bundled.read_bytes())
+    broken.write_bytes(b"not a font")
+    assert indexer_typo.add_own_fonts([mine, broken, bundled]) == 2
+    # The copy of a bundled font is not indexed a second time.
+    assert [p.name for p in indexer_typo.own_fonts()] == ["Mine.TTF"]
+
+    (tmp_path / "bundled").mkdir()
+    (tmp_path / "bundled" / bundled.name).write_bytes(bundled.read_bytes())
+    monkeypatch.setattr(indexer_typo, "FONTS_DIR", tmp_path / "bundled")
+    indexer_typo.main()
+    fonts = {Path(i["font"]) for i in TypoEngine(selected_groups=["H_own"]).library}
+    assert fonts == {Path("data/fonts/Mine.TTF")}
+    assert len({i["font"] for i in TypoEngine().library}) == 2
+
+
 def test_language_of_a_linux_system(monkeypatch):
     monkeypatch.setattr(i18n.sys, "platform", "linux")
     for name in ("LC_ALL", "LC_MESSAGES", "LANG"):

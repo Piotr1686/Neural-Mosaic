@@ -1,0 +1,79 @@
+name: Windows program
+
+# A version tag builds the installer and the portable ZIP and puts them in a
+# DRAFT release. A manual run only keeps them as artifacts of the run.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+
+      - name: Version
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0"; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+
+      - name: Build the program
+        run: |
+          pip install -r requirements.txt pyinstaller==6.22.3
+          pyinstaller installer/neural_mosaic.spec --noconfirm
+
+      - name: Self-test
+        shell: bash
+        run: |
+          mkdir -p check/tiles
+          python - <<'EOF'
+          import numpy as np
+          from PIL import Image
+          rng = np.random.default_rng(0)
+          for i in range(200):
+              Image.new("RGB", (90, 90), tuple(rng.integers(0, 255, 3).tolist())).save(f"check/tiles/{i}.png")
+          Image.open("assets/readme/step_photo.jpg").convert("RGB").save("check/input.jpg")
+          EOF
+          export NEURAL_MOSAIC_HOME="$PWD/check/home"
+          code=0
+          dist/Neural-Mosaic/Neural-Mosaic.exe --self-test check || code=$?
+          cat check/result.json
+          exit $code
+
+      - name: Installer and portable ZIP
+        shell: bash
+        run: |
+          choco install innosetup --version=6.7.4 -y --no-progress || choco install innosetup -y --no-progress
+          MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" /Qp "/DAppVersion=$VERSION" 'installer\neural_mosaic.iss'
+          touch dist/Neural-Mosaic/portable.txt
+          cd dist
+          7z a -tzip -mx=7 "Neural-Mosaic-$VERSION-portable.zip" Neural-Mosaic > /dev/null
+          sha256sum "Neural-Mosaic-$VERSION-Setup.exe" "Neural-Mosaic-$VERSION-portable.zip" | tee SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Neural-Mosaic-windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
+
+      - name: Draft release
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --prerelease --title "Neural-Mosaic $VERSION" --generate-notes \
+            dist/*-Setup.exe dist/*-portable.zip dist/SHA256SUMS.txt
