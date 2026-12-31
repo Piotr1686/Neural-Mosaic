@@ -66,16 +66,56 @@ def test_no_derivatives_licences_are_never_offered():
     assert set(bp.FREE) <= set(bp.LICENCES)
 
 
+def _spots(owner, seed=8):
+    """Four crops per photo: corners of a square photo, so none overlap."""
+    corner = np.arange(len(owner)) % 4
+    detail = np.random.default_rng(seed).random(len(owner)) * 12
+    return np.stack([corner % 2 * .5, corner // 2 * .5, detail], 1)
+
+
 def test_crops_are_nested_limited_per_photo_and_from_photos_of_the_pack():
     sizes = [100] * 100 + [300] * 200
     owner = np.repeat(np.arange(300), 4)
-    D = _points(3000, 5)
-    chosen = bp.pick_crops(D, _points(300, 6), sizes, _points(1200, 7), owner)
+    chosen = bp.pick_crops(_points(3000, 5), _points(300, 6), sizes, _points(1200, 7),
+                           owner, _spots(owner))
     rows = [i for i, _ in chosen]
-    assert len(rows) == len(set(rows)) == 30
-    assert [size for _, size in chosen] == [100] * 10 + [300] * 20
+    assert len(rows) == len(set(rows)) == 60
+    assert [size for _, size in chosen] == [100] * 20 + [300] * 40
     assert all(sizes[owner[i]] <= size for i, size in chosen)
     assert np.bincount(owner[rows]).max() <= bp.CROPS_PER_PHOTO
+
+
+def test_overlapping_crops_of_one_photo_are_never_both_taken():
+    owner = np.repeat(np.arange(100), 4)
+    spots = _spots(owner)
+    spots[:, :2] *= .5                              # now all four overlap
+    chosen = bp.pick_crops(_points(3000, 5), _points(100, 6), [100] * 100,
+                           _points(400, 7), owner, spots)
+    assert len(chosen) == 20
+    assert np.bincount(owner[[i for i, _ in chosen]]).max() == 1
+
+
+def test_crop_with_a_motif_wins_over_an_equally_coloured_flat_one():
+    C = _points(100, 7).repeat_interleave(2, 0)     # pairs of the same colours
+    owner = np.arange(200)
+    spots = np.zeros((200, 3))
+    spots[1::2, 2] = 9
+    chosen = bp.pick_crops(_points(3000, 5), _points(200, 6), [200] * 200, C, owner, spots)
+    assert len(chosen) == 40
+    order = [i for i, _ in chosen]
+    # A flat crop only gets its turn once its twin with a motif is taken.
+    assert all(i % 2 or i + 1 in order[:n] for n, i in enumerate(order))
+
+
+def test_detail_tells_a_wall_from_a_pattern(tmp_path):
+    img = Image.new("RGB", (160, 80), (200, 40, 40))
+    img.paste(Image.fromarray(np.random.default_rng(0).integers(0, 255, (80, 80, 3), np.uint8)),
+              (80, 0))
+    img.save(tmp_path / "a.png")
+    spots = bp.crop_spots(tmp_path / "a.png", ["0.0000 0.0000 0.5", "0.7500 0.5000 0.5"])
+    assert spots[0].tolist() == [0, 0, 0]
+    assert spots[1, :2].tolist() == [1.5, .5] and spots[1, 2] > bp.CROP_DETAIL
+    assert bp.crop_spots(tmp_path / "a.png", []).shape == (0, 3)
 
 
 def test_crop_cell_marks_the_same_place_at_every_photo_size(tmp_path):

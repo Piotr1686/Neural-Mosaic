@@ -14,6 +14,7 @@ import csv
 import gzip
 import io
 import logging
+import re
 import shutil
 import threading
 import time
@@ -248,10 +249,13 @@ class PackDownloader:
 
     def _write_licences(self):
         """Licence and author's page of every downloaded file, next to them."""
-        rows = {photo_name(r): r for free in (False, True)
-                for row in pack_rows(max(PACK_SIZES), free)
-                for r in (row, *row["spares"])}
-        names = sorted(p.name for p in self.dest.glob("*.jpg") if p.name in rows)
+        # By photo, so crops from an older version of the list are covered too.
+        photos = {photo_name({**r, "crop": ""}): r for free in (False, True)
+                  for row in pack_rows(max(PACK_SIZES), free)
+                  for r in (row, *row["spares"])}
+        rows = {p.name: photos.get(re.sub(r"_crop_\d+_\d+", "", p.name))
+                for p in self.dest.glob("*.jpg")}
+        names = sorted(n for n, r in rows.items() if r)
         with open(self.dest.parent / LICENCE_FILE, "w", newline="",
                   encoding="utf-8") as fh:
             out = csv.writer(fh)

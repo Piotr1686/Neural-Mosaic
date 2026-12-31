@@ -66,3 +66,17 @@
 - Dobór: `python -m src.tools.build_photo_packs output/pakiety_zdjec --spares-only` (ok. 4 min) zostawia listy bez zmian i dobiera samych zastępców. Tylko dla pakietów do 20 tys.; przy 40 tys. na wolnych licencjach zabrakłoby zdjęć (pula 63 tys.).
 - Odległość 5x5 LAB, mediana, 1. / 2. zastępca: zdjęcia wszystkie 0,515 / 0,589, wolne 0,658 / 0,882; wycinki 0,301 / 0,337 i 0,377 / 0,450. Na podglądzie 40 par wycinki bardzo podobne, całe zdjęcia podobne ogólnie (jasność, główne kolory).
 - Zastępca tylko przy 403/404, nie przy kłopotach z siecią. Bez zapisywania stanu: następne uruchomienie pyta o oryginał jeszcze raz, a zastępcy z dysku nie pobiera ponownie.
+
+[2026-12-31] **Czy brak pakietu 40 tys. szkodzi w 16K? Trochę, ale głównie przez WYCINKI, nie zdjęcia.** Pomiar przy liczbie kafli jak w 16K (13,5-18 tys., kwadraty), wszystkie licencje, mediana dE papuga / krajobraz / las / brama:
+- 5 tys.: 8,80 / 8,42 / 7,79 / 5,55; 20 tys.: 7,67 / 7,56 / 6,89 / 5,29; 40 tys.: 7,19 / 7,07 / 6,71 / 5,22
+- 20 tys. zdjęć + wszystkie 4000 wycinków z listy 40 tys.: 7,19 / 7,23 / 6,85 / 5,26 (ok. 70% zysku; część tych wycinków pochodzi ze zdjęć spoza 20 tys.)
+- drobne kafle (0.5, 54 tys. kafli), papuga: 8,28 → 7,69; `brick_wall`, krajobraz (37 tys. kafli): 6,63 → 6,05; wolne licencje, papuga / krajobraz: 8,13 → 7,66 / 7,69 → 7,17
+- Obrazy: `output/porownanie_40k/`. Dawniejsza uwaga „40 tys. prawie nic nie daje” była z pomiaru bez wycinków.
+- **Próba: 20 tys. zdjęć + 4000 wycinków z TYCH SAMYCH zdjęć, bez nakładania, najwyżej 2 z jednego** (skrypty: `output/porownanie_40k/skrypty/`). Mediana dE papuga / krajobraz / las / brama:
+  - bez pierwszeństwa motywu: 7,10 / 6,95 / 6,87 / 5,28 (27% wycinków gładkich)
+  - z motywem w paśmie 0,15 (3 ΔE): 7,16 / 6,99 / 6,88 / 5,27 (9% gładkich; obecnie 32%); papuga i krajobraz w prawdziwym 16K
+  - pasmo 0,30: 7,26 / 7,33 na papudze i krajobrazie (5% gładkich): za drogo
+  - „gładki" = średnia różnica jasności sąsiednich pikseli wycinka 40 px poniżej 4
+- **WDROŻONE 2026-12-31 (decyzja usera): 1 wycinek na 5 zdjęć (1000 / 4000), bez nakładania, z pierwszeństwem motywu (`CROP_BAND` 0,15, `crop_spots`).** Pakietu 40 tys. nie dodajemy. Zdjęcia w listach te same; poprzednie listy: `output/pakiety_zdjec/stare_listy/*_20261231.csv`.
+  - Mediana dE papuga / krajobraz przed → po: wszystkie 20 tys. 7,67→7,15 / 7,56→7,10; wolne 20 tys. 8,13→7,64 / 7,69→7,23; wszystkie 5 tys. 8,80→8,35 / 8,42→8,41.
+  - `build_photo_packs ... --keep-photos` dobiera na nowo wycinki i zastępców (ok. 6,5 min), `--spares-only` samych zastępców. Pełne budowanie zmienia ok. 6% listy (k-means na GPU).

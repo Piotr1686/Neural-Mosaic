@@ -9,10 +9,12 @@ over patches of real photos gives the colour patterns mosaics ask for, then
 each pattern takes the nearest unused photo. The packs are nested, so moving
 to a bigger one only adds photos.
 
-Each pack also gets CROPS of its own photos (one per ten photos). In a whole
+Each pack also gets CROPS of its own photos (one per five photos). In a whole
 photo a strong colour rarely fills the frame, so saturated places of the target
 have nothing to match; a crop of the same photo does, with nothing extra to
-download. A crop row repeats the photo's number and fills the `crop` column.
+download. Crops of one photo never overlap, and among crops of a similar colour
+the one that shows something wins over a bare wall or sky. A crop row repeats
+the photo's number and fills the `crop` column.
 
 Photos can disappear from COCO's server, so every row the program offers is
 followed by its SPARES: the photos (or crops) with the most similar colours
@@ -24,8 +26,11 @@ Left out: photos whose licence forbids derivatives, and near-duplicates.
 Needs the author's own library index (COCO photos already in library_public)
 and COCO's annotation archives in DATA_DIR. Uses CUDA when available.
 
-Usage:  python -m src.tools.build_photo_packs DATA_DIR [INDEX.pkl] [--spares-only]
-        --spares-only keeps the lists in DATA_DIR and chooses only the spares
+Usage:  python -m src.tools.build_photo_packs DATA_DIR [INDEX.pkl]
+                                                  [--keep-photos | --spares-only]
+        --keep-photos  keeps the photos listed in DATA_DIR, chooses crops and spares
+        --spares-only  keeps the photos and crops, chooses only the spares
+        (k-means on the GPU never repeats exactly: a full run changes ~6% of a list)
 Output: DATA_DIR/pack_all.csv   every licence that allows derivatives
         DATA_DIR/pack_free.csv  only licences that also allow commercial use
         assets/packs/*.csv.gz   the same, up to the biggest pack the program offers
@@ -39,6 +44,7 @@ import re
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
@@ -49,7 +55,7 @@ from PIL import Image
 from skimage.color import rgb2lab
 
 from src.engine_smart import SmartEngine
-from src.photo_packs import LIST_DIR, PACK_SIZES
+from src.photo_packs import LIST_DIR, PACK_SIZES, crop_box
 
 SIZES = (5000, 20000, 40000)
 # COCO licence id -> short name. 3 and 6 are NoDerivs: a mosaic crops and tints.
@@ -67,10 +73,12 @@ DEMAND_PHOTOS = 2500
 DEMAND_PATCHES = 500_000
 SAME_COLOURS = 0.20          # feature distance under which two photos are compared
 SAME_PICTURE = 0.97          # correlation of 32 px greyscale thumbnails
-CROP_SHARE = 10              # one crop per this many photos of the pack
+CROP_SHARE = 5               # one crop per this many photos of the pack
 CROPS_PER_PHOTO = 2
 CROP_CHROMA = 25             # mean LAB chroma below which a crop is no help
 CROP_DEMAND = 60_000         # patches the crops are chosen for: the worst served
+CROP_BAND = 0.15             # feature distance (3 dE) a crop may lose for its motif
+CROP_DETAIL = 8.0            # detail (see crop_spots) above which more is no better
 SPARES = 2                   # replacements for each row the program offers
 COLUMNS = ["pack", "split", "id", "licence", "page", "crop", "spare"]
 
@@ -189,6 +197,7 @@ def pick(centres, X):
     return chosen
 
 
+@lru_cache(maxsize=None)         # the two lists share most photos
 def crop_candidates(path):
     """Colourful half-size squares of a photo: ``(crop cells, features)``."""
     with Image.open(path) as im:
@@ -207,14 +216,40 @@ def crop_candidates(path):
     return cells, lab[good].reshape(-1, 75)
 
 
-def pick_crops(D, X, sizes, C, owner):
+def crop_spots(path, cells) -> np.ndarray:
+    """``(left, top, detail)`` of each crop: place in units of the photo's shorter
+    side, detail = mean brightness step between neighbouring pixels at 40 px."""
+    if not cells:
+        return np.zeros((0, 3))
+    out = []
+    with Image.open(path) as im:
+        im = im.convert("L")
+        short = min(im.size)
+        for cell in cells:
+            left, top, _ = map(float, cell.split())
+            part = np.asarray(im.crop(crop_box(cell, *im.size)).resize((40, 40), Image.BOX),
+                              np.float32)
+            detail = np.mean([np.abs(np.diff(part, axis=k)).mean() for k in (0, 1)])
+            out.append((left * im.width / short, top * im.height / short, detail))
+    return np.array(out)
+
+
+def pick_crops(D, X, sizes, C, owner, spots):
     """Nested choice of crops: ``[(row of C, pack size)]``.
 
     X, sizes: features and pack size of the chosen photos; C: features of the
-    candidate crops; owner: for each crop, its photo's row in X.
+    candidate crops; owner: for each crop, its photo's row in X; spots: see
+    crop_spots.
     """
     sizes, owner = np.asarray(sizes), np.asarray(owner)
-    chosen, per_photo = [], {}
+    chosen, by_photo = [], {}
+
+    def allowed(i):
+        """Not taken, and clear of the crops already cut from its photo."""
+        same = by_photo.get(owner[i], ())
+        return len(same) < CROPS_PER_PHOTO and all(
+            np.abs(spots[i, :2] - spots[j, :2]).max() >= 0.499 for j in same)
+
     for size in sorted(set(sizes.tolist())):
         want = int((sizes <= size).sum()) // CROP_SHARE - len(chosen)
         taken = [i for i, _ in chosen]
@@ -226,27 +261,37 @@ def pick_crops(D, X, sizes, C, owner):
         pool = C[torch.from_numpy(free).to(C.device)]
         gain = nearest(D, have)[0][:, 0] - nearest(D, pool)[0][:, 0]
         worst = D[gain.argsort(descending=True)[:CROP_DEMAND]]
-        # Twice the patterns needed, because the limit per photo drops some.
-        for row, _ in pick([kmeans(worst, min(2 * want, len(pool), len(worst)))], pool):
-            photo = int(owner[free[row]])
-            if want and per_photo.get(photo, 0) < CROPS_PER_PHOTO:
-                per_photo[photo] = per_photo.get(photo, 0) + 1
-                chosen.append((int(free[row]), size))
+        # Twice the patterns needed, because the rules above leave some empty.
+        patterns = kmeans(worst, min(2 * want, len(pool), len(worst)))
+        dist, idx = nearest(patterns, pool, k=min(256, len(pool)), step=1000)
+        for far, options in zip(dist.cpu().numpy(), free[idx.cpu().numpy()]):
+            if not want:
+                break
+            good = [(d, i) for d, i in zip(far, options.tolist()) if allowed(i)]
+            if good:
+                near = [i for d, i in good if d <= good[0][0] + CROP_BAND]
+                best = max(near, key=lambda i: min(spots[i, 2], CROP_DETAIL))
+                by_photo.setdefault(owner[best], []).append(best)
+                chosen.append((best, size))
                 want -= 1
     return chosen
 
 
-def write_list(path: Path, D, centres, photos: list, records: list, X):
-    """Choose the photos and crops of all packs and write them without spares."""
-    chosen = pick(centres, X)
+def write_list(path: Path, D, chosen: list, photos: list, records: list, X):
+    """Choose crops of the chosen photos and write both, without spares.
+
+    chosen: ``[(row of X, pack size)]``, see `pick`.
+    """
+    files = [photos[i] for i, _ in chosen]
     with ThreadPoolExecutor(8) as threads:
-        found = list(threads.map(crop_candidates, [photos[i] for i, _ in chosen]))
+        found = list(threads.map(crop_candidates, files))
+        spots = list(threads.map(crop_spots, files, [cs for cs, _ in found]))
     cells = [c for cs, _ in found for c in cs]
     owner = np.repeat(np.arange(len(found)), [len(cs) for cs, _ in found])
     crops = pick_crops(D, X[torch.tensor([i for i, _ in chosen], device=X.device)],
                        [size for _, size in chosen],
                        torch.from_numpy(np.concatenate([f for _, f in found])).to(X.device),
-                       owner)
+                       owner, np.concatenate(spots))
     lines = [(size, records[i], "") for i, size in chosen]
     lines += [(size, records[chosen[owner[c]][0]], cells[c]) for c, size in crops]
     with open(path, "w", newline="", encoding="utf-8") as fh:
@@ -256,6 +301,14 @@ def write_list(path: Path, D, centres, photos: list, records: list, X):
                       for size, r, crop in lines)
     print(f"{path.stem}: {len(chosen)} photos, {len(crops)} crops "
           f"of {len(cells)} candidates")
+
+
+def listed_photos(path: Path, records: list) -> list:
+    """The photos of an existing list as ``[(row of records, pack size)]``."""
+    where = {(r["split"], r["id"]): i for i, r in enumerate(records)}
+    with open(path, encoding="utf-8", newline="") as fh:
+        return [(where[r["split"], int(r["id"])], int(r["pack"]))
+                for r in csv.DictReader(fh) if not r["crop"] and not r.get("spare")]
 
 
 def pick_spares(A, B, source, count=SPARES):
@@ -356,8 +409,11 @@ def main():
     parser = argparse.ArgumentParser(description="Choose photos for the tile packs")
     parser.add_argument("data_dir", type=Path)
     parser.add_argument("index", nargs="?")
-    parser.add_argument("--spares-only", action="store_true",
-                        help="keep the lists in DATA_DIR, choose only the spares")
+    keep_what = parser.add_mutually_exclusive_group()
+    keep_what.add_argument("--keep-photos", action="store_true",
+                           help="keep the photos listed in DATA_DIR, choose crops and spares")
+    keep_what.add_argument("--spares-only", action="store_true",
+                           help="keep the lists in DATA_DIR, choose only the spares")
     args = parser.parse_args()
     data_dir, t0 = args.data_dir, time.time()
     records = coco_records(data_dir)
@@ -374,18 +430,20 @@ def main():
         rng = np.random.default_rng(5)
         sample = rng.choice(len(rows), DEMAND_PHOTOS, replace=False)
         D = torch.from_numpy(demand([engine.paths[i] for i in sample], rng)).to(device)
-        centres = [kmeans(D, n) for n in SIZES]
+        centres = [] if args.keep_photos else [kmeans(D, n) for n in SIZES]
         print(f"patterns ready at {time.time() - t0:.0f}s")
 
     licence = np.array([rows[i]["licence"] for i in allowed])
     for name, ok in (("all", np.ones(len(allowed), bool)), ("free", np.isin(licence, FREE))):
         path, pool = data_dir / f"pack_{name}.csv", allowed[ok]
+        photos, about = [engine.paths[i] for i in pool], [rows[i] for i in pool]
         pool_x = X[torch.from_numpy(ok).to(device)]
         if not args.spares_only:
-            write_list(path, D, centres, [engine.paths[i] for i in pool],
-                       [rows[i] for i in pool], pool_x)
+            chosen = (listed_photos(path, about) if args.keep_photos
+                      else pick(centres, pool_x))
+            write_list(path, D, chosen, photos, about, pool_x)
         print(f"pack_{name}: pool of {len(pool)} at {time.time() - t0:.0f}s")
-        add_spares(path, [engine.paths[i] for i in pool], [rows[i] for i in pool], pool_x)
+        add_spares(path, photos, about, pool_x)
         ship(path, LIST_DIR / f"photos_{name}.csv.gz")
         print(f"pack_{name}: done at {time.time() - t0:.0f}s")
 

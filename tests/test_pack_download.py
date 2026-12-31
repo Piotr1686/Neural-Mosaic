@@ -52,7 +52,7 @@ def test_shipped_lists_are_complete(free):
     small, big = (pp.pack_rows(n, free) for n in pp.PACK_SIZES)
     for size, rows in zip(pp.PACK_SIZES, (small, big)):
         names = {pp.photo_name(r) for r in rows}
-        assert len(names) == len(rows) == size * 1.1         # one crop per ten photos
+        assert len(names) == len(rows) == size * 1.2         # one crop per five photos
         assert sum(not r["crop"] for r in rows) == size
         assert all(r["licence"] and r["page"].startswith("https://") for r in rows)
         assert not any("ND" in r["licence"] for r in rows)
@@ -145,6 +145,25 @@ def test_gives_up_when_the_whole_server_refuses(make):
     pack = make(rows, refuse)
     assert pack.run() == 0
     assert pack.stopped and len(pack.urls) < 500
+
+
+@pytest.mark.parametrize("free", [False, True])
+def test_shipped_photo_has_at_most_two_different_crops(free):
+    by_photo = {}
+    for r in pp.pack_rows(max(pp.PACK_SIZES), free):
+        if r["crop"]:
+            by_photo.setdefault((r["split"], r["id"]), []).append(r["crop"])
+    assert all(len(set(c)) == len(c) <= 2 for c in by_photo.values())
+
+
+def test_crop_from_an_older_list_keeps_its_licence(make):
+    pack = make([_row(1), _row(2)])
+    pack.dest.mkdir(parents=True)
+    (pack.dest / "coco_000000000001_crop_9999_0000.jpg").write_bytes(_jpeg())
+    pack.run()
+    with open(pack.dest.parent / pp.LICENCE_FILE, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert [r["page"][-1] for r in rows] == ["1", "1", "2"]
 
 
 def test_pack_folder_is_part_of_the_library():
