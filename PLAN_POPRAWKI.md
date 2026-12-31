@@ -159,7 +159,7 @@ Zaakceptowane przez usera 2026-12-30. Po S7, przed postami i backlinkami.
   (dziś `GIVE_UP_AFTER` = 30 błędów z rzędu i koniec, bez drugiego źródła). Sprawdzić: przerwane
   pobieranie, komunikat dla kogoś, kto wybrał 20 tys. lub zwykłe licencje. Zdjęcie usunąć z kopii na
   prośbę autora.
-- **Zastępcy brakujących zdjęć** (zaakceptowane przez usera 2026-12-31): przy budowaniu listy
+- [x] **Zastępcy brakujących zdjęć** (zaakceptowane i zrobione 2026-12-31): przy budowaniu listy
   (`build_photo_packs.py`, wtedy znane są cechy) każde zdjęcie dostaje 2 zastępców najbliższych w 5x5 LAB,
   spoza listy, bez powtórzeń, z tej samej puli licencji; wycinek dostaje zastępczy wycinek. Program sięga
   po nich przy każdym braku (403/404), bez progu; ich licencje i autorzy też do `LICENCES.csv`.

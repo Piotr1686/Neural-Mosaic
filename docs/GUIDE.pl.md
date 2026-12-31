@@ -122,7 +122,7 @@ python -m src.photo_packs 5000               # albo 20000
 python -m src.photo_packs 5000 --free-only   # tylko licencje pozwalające na użytek komercyjny
 ```
 
-Pakiety to listy zdjęć z publicznego zbioru [COCO](https://cocodataset.org/), dobranych tak, by ich kolory odpowiadały temu, co naprawdę występuje na zdjęciach; pliki pobierają się z serwera COCO (ok. 0,75 GB dla 5000 zdjęć, 3 GB dla 20 000) do `data/library_packs/`. Zdjęcia, które już masz, są pomijane, a GUI na końcu tworzy indeks.
+Pakiety to listy zdjęć z publicznego zbioru [COCO](https://cocodataset.org/), dobranych tak, by ich kolory odpowiadały temu, co naprawdę występuje na zdjęciach; pliki pobierają się z serwera COCO (ok. 0,75 GB dla 5000 zdjęć, 3 GB dla 20 000) do `data/library_packs/`. Zdjęcia, które już masz, są pomijane, a GUI na końcu tworzy indeks. Jeśli jakiegoś zdjęcia nie ma już na serwerze, program bierze w zamian inne o podobnych kolorach: każde zdjęcie z listy ma dwóch takich zastępców.
 
 > **Licencje.** Domyślnie ok. 60% zdjęć w pakiecie ma *niekomercyjne* licencje Creative Commons: nadają się do prywatnych wydruków, ale nie do niczego na sprzedaż ani do reklamy. **Tylko wolne licencje** (`--free-only`) je pomija. Plik `data/library_packs/LICENCES.csv` podaje licencję i stronę autora każdego zdjęcia.
 

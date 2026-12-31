@@ -1,4 +1,5 @@
 """Choosing photos for the ready-made packs (src/tools/build_photo_packs.py)."""
+import csv
 import json
 import zipfile
 
@@ -97,3 +98,47 @@ def test_grey_photo_offers_no_crops(tmp_path):
     Image.new("RGB", (100, 80), (90, 90, 90)).save(tmp_path / "g.png")
     cells, features = bp.crop_candidates(tmp_path / "g.png")
     assert cells == [] and features.shape == (0, 75)
+
+
+def test_spares_are_nearest_and_never_share_a_photo():
+    A, B = _points(40, 1), _points(300, 2)
+    source = np.repeat(np.arange(150), 2)
+    found = bp.pick_spares(A, B, source)
+    assert (found >= 0).all()
+    assert len(set(source[found].ravel().tolist())) == found.size
+    assert found[0, 0] == int((B - A[0]).norm(dim=1).argmin())    # first in line
+
+
+def test_spares_end_with_the_pool():
+    found = bp.pick_spares(_points(40, 1), _points(50, 2), np.arange(50))
+    assert (found[:, 0] >= 0).all() and (found[:, 1] >= 0).sum() == 10
+    assert len(set(found[found >= 0].tolist())) == 50
+
+
+def test_list_gets_spares_only_for_offered_rows_and_can_be_redone(tmp_path):
+    rng = np.random.default_rng(4)
+    photos, records = [], []
+    for i in range(12):
+        colour = rng.integers(0, 255, 3)
+        colour[i % 3] = 255
+        colour[(i + 1) % 3] = 0
+        photos.append(tmp_path / f"{i}.png")
+        Image.new("RGB", (80, 60), tuple(int(c) for c in colour)).save(photos[-1])
+        records.append({"id": i, "split": "train2017", "licence": 4, "page": f"p{i}"})
+    path = tmp_path / "pack.csv"
+    crop = bp.crop_candidates(photos[0])[0][0]
+    listed = [[5, "train2017", 0, "CC BY 2.0", "p0", ""], [5, "train2017", 1, "CC BY 2.0", "p1", ""],
+              [9, "train2017", 2, "CC BY 2.0", "p2", ""], [5, "train2017", 0, "CC BY 2.0", "p0", crop]]
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        csv.writer(fh).writerows([bp.COLUMNS[:-1], *listed])
+    X = _points(12, 8)
+    bp.add_spares(path, photos, records, X, largest=5)
+    first = path.read_bytes()
+    with open(path, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert [r["spare"] for r in rows] == ["", "1", "2"] * 2 + ["", "", "1", "2"]
+    spares = [r for r in rows if r["spare"]]
+    assert not {r["id"] for r in spares} & {"0", "1"}
+    assert [bool(r["crop"]) for r in spares] == [False] * 4 + [True] * 2
+    bp.add_spares(path, photos, records, X, largest=5)
+    assert path.read_bytes() == first

@@ -7,6 +7,8 @@ The lists (``assets/packs/``) are chosen by ``src/tools/build_photo_packs.py``.
 They hold photo numbers, licences and links, not photos: each picture comes
 from COCO's public server. Packs are nested, and files already on disk are
 skipped, so an interrupted or bigger download only fetches what is missing.
+A photo that is gone from the server is replaced by one of its two spares from
+the list; the next run asks for the original again, so nothing has to be noted.
 """
 import csv
 import gzip
@@ -38,6 +40,7 @@ NON_COMMERCIAL = "-NC"
 PHOTO_KB = 150                  # average photo, for size estimates
 WORKERS = 6
 ATTEMPTS = 3
+GONE = ("HTTP 403", "HTTP 404")  # the photo is not on the server any more
 GIVE_UP_AFTER = 30              # failures in a row, with nothing in between
 LICENCE_FILE = "LICENCES.csv"
 
@@ -64,12 +67,24 @@ def photo_name(row: dict) -> str:
 
 
 def pack_rows(size: int, free_only: bool = False) -> list:
-    """The list rows of a pack: whole photos and crops."""
+    """The list rows of a pack: whole photos and crops.
+
+    The key ``spares`` of a row holds the rows to use when its photo is gone,
+    best first.
+    """
     if size not in PACK_SIZES:
         raise ValueError(f"Unknown pack size {size}. Choose from: {PACK_SIZES}")
     path = LIST_DIR / f"photos_{'free' if free_only else 'all'}.csv.gz"
     with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
-        return [r for r in csv.DictReader(fh) if int(r["pack"]) <= size]
+        rows = []
+        for row in csv.DictReader(fh):
+            if int(row["pack"]) > size:
+                continue
+            if row["spare"]:            # spares follow the row they stand in for
+                rows[-1]["spares"].append(row)
+            else:
+                rows.append({**row, "spares": []})
+        return rows
 
 
 class PackDownloader:
@@ -90,6 +105,8 @@ class PackDownloader:
         self.on_progress: Optional[Callable[[int, int], None]] = None
         self.on_message: Callable[[str], None] = print
         self._stop = threading.Event()
+        self._here: set = set()         # files in dest, set by jobs()
+        self._have: set = set()         # the same and the rest of the library
 
     def stop(self):
         self._stop.set()
@@ -106,16 +123,19 @@ class PackDownloader:
         A crop is always cut from COCO's original: a copy the user already has
         may have been shrunk.
         """
-        here = {p.name for p in self.dest.glob("*.jpg")}
-        have = set(here)
+        self._here = {p.name for p in self.dest.glob("*.jpg")}
+        self._have = set(self._here)
         for folder in self.library:
             if folder.is_dir():
-                have.update(p.name for p in folder.glob("coco_*.jpg"))
+                self._have.update(p.name for p in folder.glob("coco_*.jpg"))
         wanted: dict = {}
         for row in pack_rows(self.size, self.free_only):
-            if photo_name(row) not in (here if row["crop"] else have):
+            if not self._on_disk(row):
                 wanted.setdefault((row["split"], row["id"]), []).append(row)
         return [(split, number, rows) for (split, number), rows in wanted.items()]
+
+    def _on_disk(self, row: dict) -> bool:
+        return photo_name(row) in (self._here if row["crop"] else self._have)
 
     # --- download -------------------------------------------------------------
 
@@ -135,15 +155,16 @@ class PackDownloader:
                           f"{free / 1e9:.1f} GB free")
         self.on_message(f"Photo pack: downloading {len(jobs)} photos "
                         f"(about {need / 1e9:.1f} GB)...")
-        saved, failed, in_a_row, done = 0, Counter(), 0, 0
+        saved, replaced, failed, in_a_row, done = 0, 0, Counter(), 0, 0
         with ThreadPoolExecutor(WORKERS) as pool:
             futures = [pool.submit(self._fetch, *job) for job in jobs]
             for future in as_completed(futures):
                 if future.cancelled():
                     continue
-                count, problem = future.result()
+                count, spares, problem = future.result()
                 done += 1
                 saved += count
+                replaced += spares
                 if problem:
                     failed[problem] += 1
                     in_a_row += 1
@@ -158,6 +179,9 @@ class PackDownloader:
                 if self.on_progress:
                     self.on_progress(done, len(jobs))
         self._write_licences()
+        if replaced:
+            self.on_message(f"Photo pack: {replaced} files come from similar photos, "
+                            "because the originals are gone from the server.")
         if failed:
             self.on_message("Not downloaded: " + ", ".join(
                 f"{n} ({reason})" for reason, n in failed.most_common())
@@ -165,6 +189,25 @@ class PackDownloader:
         return saved
 
     def _fetch(self, split: str, number: str, rows: list) -> tuple:
+        """``(files saved, spares among them, problem)`` for one photo's rows."""
+        saved, gone = self._download(split, number, rows)
+        if gone not in GONE:
+            return saved, 0, gone
+        unsolved = ""
+        for row in rows:
+            problem = gone
+            for spare in row["spares"]:
+                if self._on_disk(spare):            # from an earlier run
+                    problem = ""
+                    break
+                count, problem = self._download(spare["split"], spare["id"], [spare])
+                saved += count
+                if problem not in GONE:
+                    break
+            unsolved = unsolved or problem
+        return saved, saved, unsolved
+
+    def _download(self, split: str, number: str, rows: list) -> tuple:
         """``(files saved, problem)`` for one photo and the crops cut from it."""
         url = f"{SERVER}/{split}/{int(number):012d}.jpg"
         problem = ""
@@ -176,7 +219,7 @@ class PackDownloader:
                 if reply.ok:
                     return self._save(reply.content, rows), ""
                 problem = f"HTTP {reply.status_code}"
-                if reply.status_code in (403, 404):
+                if problem in GONE:
                     break
             except requests.exceptions.SSLError:
                 return 0, "certificate not trusted"
@@ -206,7 +249,8 @@ class PackDownloader:
     def _write_licences(self):
         """Licence and author's page of every downloaded file, next to them."""
         rows = {photo_name(r): r for free in (False, True)
-                for r in pack_rows(max(PACK_SIZES), free)}
+                for row in pack_rows(max(PACK_SIZES), free)
+                for r in (row, *row["spares"])}
         names = sorted(p.name for p in self.dest.glob("*.jpg") if p.name in rows)
         with open(self.dest.parent / LICENCE_FILE, "w", newline="",
                   encoding="utf-8") as fh:

@@ -61,3 +61,8 @@
 - Decyzja architektoniczna do podjęcia: rozszerzyć SmartEngine czy nowy SemanticEngine?
 
 [2026-12-31] **Gdy zdjęcia z listy znikną** (decyzje usera): 2 zastępców na zdjęcie z COCO, kopia 5000 zdjęć na wolnych licencjach w wydaniu na GitHubie (S8), potem druga lista z Open Images (S9). Dziś 403/404 = zdjęcie pominięte, 30 błędów z rzędu = koniec. Flickr nie jest potrzebny do pobierania: pliki idą z serwera COCO. Przycisk „Sztuka z muzeów” usunięty z GUI: 500 zdjęć to za mało na dobrą mozaikę, a większość była z Openverse, nie z muzeów.
+
+[2026-12-31] **Zastępcy brakujących zdjęć WDROŻENI** (S8, część 1). W `assets/packs/*.csv.gz` po każdym wierszu stoją 2 wiersze zastępców (kolumna `spare` = 1 lub 2, pusta = zdjęcie z pakietu); `pack_rows()` oddaje je w `row["spares"]`.
+- Dobór: `python -m src.tools.build_photo_packs output/pakiety_zdjec --spares-only` (ok. 4 min) zostawia listy bez zmian i dobiera samych zastępców. Tylko dla pakietów do 20 tys.; przy 40 tys. na wolnych licencjach zabrakłoby zdjęć (pula 63 tys.).
+- Odległość 5x5 LAB, mediana, 1. / 2. zastępca: zdjęcia wszystkie 0,515 / 0,589, wolne 0,658 / 0,882; wycinki 0,301 / 0,337 i 0,377 / 0,450. Na podglądzie 40 par wycinki bardzo podobne, całe zdjęcia podobne ogólnie (jasność, główne kolory).
+- Zastępca tylko przy 403/404, nie przy kłopotach z siecią. Bez zapisywania stanu: następne uruchomienie pyta o oryginał jeszcze raz, a zastępcy z dysku nie pobiera ponownie.

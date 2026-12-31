@@ -14,22 +14,28 @@ photo a strong colour rarely fills the frame, so saturated places of the target
 have nothing to match; a crop of the same photo does, with nothing extra to
 download. A crop row repeats the photo's number and fills the `crop` column.
 
+Photos can disappear from COCO's server, so every row the program offers is
+followed by its SPARES: the photos (or crops) with the most similar colours
+among those the list leaves out, from the same licences. Their `spare` column
+says 1 or 2; it is empty in the rows of the pack itself.
+
 Left out: photos whose licence forbids derivatives, and near-duplicates.
 
 Needs the author's own library index (COCO photos already in library_public)
 and COCO's annotation archives in DATA_DIR. Uses CUDA when available.
 
-Usage:  python -m src.tools.build_photo_packs DATA_DIR [INDEX.pkl]
+Usage:  python -m src.tools.build_photo_packs DATA_DIR [INDEX.pkl] [--spares-only]
+        --spares-only keeps the lists in DATA_DIR and chooses only the spares
 Output: DATA_DIR/pack_all.csv   every licence that allows derivatives
         DATA_DIR/pack_free.csv  only licences that also allow commercial use
         assets/packs/*.csv.gz   the same, up to the biggest pack the program offers
 """
+import argparse
 import csv
 import gzip
 import json
 import os
 import re
-import sys
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -65,6 +71,8 @@ CROP_SHARE = 10              # one crop per this many photos of the pack
 CROPS_PER_PHOTO = 2
 CROP_CHROMA = 25             # mean LAB chroma below which a crop is no help
 CROP_DEMAND = 60_000         # patches the crops are chosen for: the worst served
+SPARES = 2                   # replacements for each row the program offers
+COLUMNS = ["pack", "split", "id", "licence", "page", "crop", "spare"]
 
 
 def coco_records(data_dir: Path) -> dict:
@@ -228,6 +236,110 @@ def pick_crops(D, X, sizes, C, owner):
     return chosen
 
 
+def write_list(path: Path, D, centres, photos: list, records: list, X):
+    """Choose the photos and crops of all packs and write them without spares."""
+    chosen = pick(centres, X)
+    with ThreadPoolExecutor(8) as threads:
+        found = list(threads.map(crop_candidates, [photos[i] for i, _ in chosen]))
+    cells = [c for cs, _ in found for c in cs]
+    owner = np.repeat(np.arange(len(found)), [len(cs) for cs, _ in found])
+    crops = pick_crops(D, X[torch.tensor([i for i, _ in chosen], device=X.device)],
+                       [size for _, size in chosen],
+                       torch.from_numpy(np.concatenate([f for _, f in found])).to(X.device),
+                       owner)
+    lines = [(size, records[i], "") for i, size in chosen]
+    lines += [(size, records[chosen[owner[c]][0]], cells[c]) for c, size in crops]
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        out = csv.writer(fh)
+        out.writerow(COLUMNS)
+        out.writerows([size, r["split"], r["id"], LICENCES[r["licence"]], r["page"], crop, ""]
+                      for size, r, crop in lines)
+    print(f"{path.stem}: {len(chosen)} photos, {len(crops)} crops "
+          f"of {len(cells)} candidates")
+
+
+def pick_spares(A, B, source, count=SPARES):
+    """Rows of B closest to each row of A: array (len(A), count), -1 = none left.
+
+    source: the photo each row of B comes from. A photo is used only once, so
+    one more missing photo never takes away two spares.
+    """
+    source = torch.as_tensor(source, device=B.device)
+    used = torch.zeros(len(B), dtype=torch.bool, device=B.device)
+    out = np.full((len(A), count), -1)
+    for rank in range(count):            # everyone's first spare before any second
+        todo = np.arange(len(A))
+        while len(todo) and not bool(used.all()):
+            dist, idx = nearest(A[torch.from_numpy(todo).to(A.device)], B,
+                                k=min(64, len(B)), step=1000, exclude=used)
+            photos = source[idx].cpu().numpy()
+            dist, idx = dist.cpu().numpy(), idx.cpu().numpy()
+            taken, missed = set(), []
+            for row, options, owners, far in zip(todo, idx, photos, dist):
+                got = next((j for j, o in enumerate(owners.tolist())
+                            if o not in taken and np.isfinite(far[j])), None)
+                if got is None:
+                    missed.append(row)
+                else:
+                    taken.add(int(owners[got]))
+                    out[row, rank] = options[got]
+            used |= torch.isin(source, torch.tensor(sorted(taken), device=B.device))
+            todo = np.array(missed, dtype=int)
+    return out
+
+
+def add_spares(path: Path, photos: list, records: list, X, largest=max(PACK_SIZES)):
+    """Rewrite a list with spares after every row of the packs up to `largest`.
+
+    photos, records, X: files, COCO records and features of the whole pool.
+    """
+    with open(path, encoding="utf-8", newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if not r.get("spare")]
+    where = {(r["split"], r["id"]): i for i, r in enumerate(records)}
+    offered = [r for r in rows if int(r["pack"]) <= largest]
+    at = [where[r["split"], int(r["id"])] for r in offered]
+    outside = np.setdiff1d(np.arange(len(photos)), at)
+    whole = [n for n, r in enumerate(offered) if not r["crop"]]
+    cut = [n for n, r in enumerate(offered) if r["crop"]]
+    spares = {}
+
+    def choose(numbers, A, B, source, cells):
+        found = pick_spares(A, B, source)
+        for rank in range(SPARES):
+            ok = found[:, rank] >= 0
+            d = (A[torch.from_numpy(ok).to(A.device)]
+                 - B[torch.from_numpy(found[ok, rank]).to(B.device)]).norm(dim=1).cpu()
+            q = np.percentile(d, (50, 95, 100)) if len(d) else (0, 0, 0)
+            print(f"  {'crops' if cells else 'photos'}, spare {rank + 1}: {ok.sum()} of "
+                  f"{len(ok)}, distance median {q[0]:.3f}, 95% {q[1]:.3f}, max {q[2]:.3f}")
+        for n, options in zip(numbers, found):
+            spares[n] = [(records[source[i]], cells[i] if cells else "")
+                         for i in options if i >= 0]
+
+    choose(whole, X[torch.tensor([at[n] for n in whole], device=X.device)],
+           X[torch.from_numpy(outside).to(X.device)], outside, None)
+    if cut:
+        with ThreadPoolExecutor(8) as threads:
+            own = list(threads.map(crop_candidates, [photos[at[n]] for n in cut]))
+            other = list(threads.map(crop_candidates, [photos[i] for i in outside]))
+        A = np.stack([f[cells.index(offered[n]["crop"])]
+                      for n, (cells, f) in zip(cut, own)])
+        choose(cut, torch.from_numpy(A).to(X.device),
+               torch.from_numpy(np.concatenate([f for _, f in other])).to(X.device),
+               np.repeat(outside, [len(cells) for cells, _ in other]),
+               [c for cells, _ in other for c in cells])
+
+    number = {id(r): n for n, r in enumerate(offered)}
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        out = csv.writer(fh)
+        out.writerow(COLUMNS)
+        for r in rows:
+            out.writerow([r[c] for c in COLUMNS[:-1]] + [""])
+            for rank, (s, crop) in enumerate(spares.get(number.get(id(r)), ()), 1):
+                out.writerow([r["pack"], s["split"], s["id"], LICENCES[s["licence"]],
+                              s["page"], crop, rank])
+
+
 def ship(source: Path, target: Path, largest: int = max(PACK_SIZES)) -> int:
     """Copy the rows of the packs the program offers. Returns their number."""
     with open(source, encoding="utf-8", newline="") as fh:
@@ -241,53 +353,41 @@ def ship(source: Path, target: Path, largest: int = max(PACK_SIZES)) -> int:
 
 
 def main():
-    data_dir, t0 = Path(sys.argv[1]), time.time()
+    parser = argparse.ArgumentParser(description="Choose photos for the tile packs")
+    parser.add_argument("data_dir", type=Path)
+    parser.add_argument("index", nargs="?")
+    parser.add_argument("--spares-only", action="store_true",
+                        help="keep the lists in DATA_DIR, choose only the spares")
+    args = parser.parse_args()
+    data_dir, t0 = args.data_dir, time.time()
     records = coco_records(data_dir)
-    engine = SmartEngine(*sys.argv[2:3])
+    engine = SmartEngine(*[args.index] if args.index else [])
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    rng = np.random.default_rng(5)
     rows = [records.get(record_key(p)) for p in engine.paths]
-    sample = rng.choice(len(rows), DEMAND_PHOTOS, replace=False)
-    D = torch.from_numpy(demand([engine.paths[i] for i in sample], rng)).to(device)
-    print(f"demand: {tuple(D.shape)} at {time.time() - t0:.0f}s")
-
     allowed = np.array([i for i, r in enumerate(rows) if r and r["licence"] in LICENCES])
     known = sum(r is not None for r in rows)
     print(f"COCO photos in the library: {known}, licence allows use: {len(allowed)}")
     X = torch.from_numpy(np.asarray(engine.features, np.float32)[allowed, :75]).to(device)
     keep = drop_duplicates([engine.paths[i] for i in allowed], X)
     allowed, X = allowed[keep], X[torch.from_numpy(keep).to(device)]
-    centres = [kmeans(D, n) for n in SIZES]
-    print(f"patterns ready at {time.time() - t0:.0f}s")
+    if not args.spares_only:
+        rng = np.random.default_rng(5)
+        sample = rng.choice(len(rows), DEMAND_PHOTOS, replace=False)
+        D = torch.from_numpy(demand([engine.paths[i] for i in sample], rng)).to(device)
+        centres = [kmeans(D, n) for n in SIZES]
+        print(f"patterns ready at {time.time() - t0:.0f}s")
 
     licence = np.array([rows[i]["licence"] for i in allowed])
     for name, ok in (("all", np.ones(len(allowed), bool)), ("free", np.isin(licence, FREE))):
-        chosen = pick(centres, X[torch.from_numpy(ok).to(device)])
-        pool = allowed[ok]
-        photos = [engine.paths[pool[i]] for i, _ in chosen]
-        with ThreadPoolExecutor(8) as threads:
-            found = list(threads.map(crop_candidates, photos))
-        cells = [c for cs, _ in found for c in cs]
-        owner = np.repeat(np.arange(len(found)), [len(cs) for cs, _ in found])
-        rows_x = torch.tensor([i for i, _ in chosen], device=device)
-        crops = pick_crops(D, X[torch.from_numpy(ok).to(device)][rows_x],
-                           [size for _, size in chosen],
-                           torch.from_numpy(np.concatenate([f for _, f in found])).to(device),
-                           owner)
-        with open(data_dir / f"pack_{name}.csv", "w", newline="", encoding="utf-8") as fh:
-            out = csv.writer(fh)
-            out.writerow(["pack", "split", "id", "licence", "page", "crop"])
-            for i, size in chosen:
-                r = rows[pool[i]]
-                out.writerow([size, r["split"], r["id"], LICENCES[r["licence"]], r["page"], ""])
-            for c, size in crops:
-                r = rows[pool[chosen[owner[c]][0]]]
-                out.writerow([size, r["split"], r["id"], LICENCES[r["licence"]], r["page"],
-                              cells[c]])
-        ship(data_dir / f"pack_{name}.csv", LIST_DIR / f"photos_{name}.csv.gz")
-        print(f"pack_{name}: {len(chosen)} photos of a pool of {len(pool)}, "
-              f"{len(crops)} crops of {len(cells)} candidates "
-              f"at {time.time() - t0:.0f}s")
+        path, pool = data_dir / f"pack_{name}.csv", allowed[ok]
+        pool_x = X[torch.from_numpy(ok).to(device)]
+        if not args.spares_only:
+            write_list(path, D, centres, [engine.paths[i] for i in pool],
+                       [rows[i] for i in pool], pool_x)
+        print(f"pack_{name}: pool of {len(pool)} at {time.time() - t0:.0f}s")
+        add_spares(path, [engine.paths[i] for i in pool], [rows[i] for i in pool], pool_x)
+        ship(path, LIST_DIR / f"photos_{name}.csv.gz")
+        print(f"pack_{name}: done at {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":

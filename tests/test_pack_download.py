@@ -13,9 +13,10 @@ from src.indexer_smart import SmartIndexer
 from src.library_dirs import LIBRARY_DIRS, PACK_DIR
 
 
-def _row(number, crop="", split="unlabeled2017", licence="CC BY 2.0", pack=5000):
+def _row(number, crop="", split="unlabeled2017", licence="CC BY 2.0", pack=5000,
+         spares=()):
     return {"pack": str(pack), "split": split, "id": str(number), "licence": licence,
-            "page": f"https://example.org/{number}", "crop": crop}
+            "page": f"https://example.org/{number}", "crop": crop, "spares": list(spares)}
 
 
 def _jpeg(size=(64, 48)):
@@ -58,6 +59,92 @@ def test_shipped_lists_are_complete(free):
     assert {pp.photo_name(r) for r in small} <= {pp.photo_name(r) for r in big}
     if free:
         assert not any(pp.NON_COMMERCIAL in r["licence"] for r in big)
+
+
+@pytest.mark.parametrize("free", [False, True])
+def test_every_shipped_row_has_two_spares_from_outside_the_list(free):
+    rows = pp.pack_rows(max(pp.PACK_SIZES), free)
+    listed = {(r["split"], r["id"]) for r in rows}
+    spares = [s for r in rows for s in r["spares"]]
+    assert all(len(r["spares"]) == 2 for r in rows)
+    assert len({pp.photo_name(s) for s in spares}) == len(spares)
+    assert not listed & {(s["split"], s["id"]) for s in spares}
+    assert all(bool(s["crop"]) == bool(r["crop"]) for r in rows for s in r["spares"])
+    assert all(s["licence"] and s["page"].startswith("https://") for s in spares)
+    assert not any("ND" in s["licence"] for s in spares)
+    if free:
+        assert not any(pp.NON_COMMERCIAL in s["licence"] for s in spares)
+
+
+def _gone(*numbers, status=404):
+    """An answer without the given photos."""
+    def answer(url):
+        lost = int(url[-16:-4]) in numbers
+        return types.SimpleNamespace(ok=not lost, status_code=status if lost else 200,
+                                     content=_jpeg())
+    return answer
+
+
+@pytest.mark.parametrize("status", [403, 404])
+def test_missing_photo_and_its_crop_get_their_own_spares(make, status):
+    crop = "0.0000 0.0000 0.5"
+    rows = [_row(7, spares=[_row(21, licence="CC BY-SA 2.0"), _row(22)]),
+            _row(7, crop, spares=[_row(31, crop), _row(32, crop)])]
+    pack = make(rows, _gone(7, status=status))
+    assert pack.run() == 2
+    assert sorted(f.name for f in pack.dest.glob("*")) == [
+        "coco_000000000021.jpg", "coco_000000000031_crop_0000_0000.jpg"]
+    assert "2 files come from similar photos" in pack.messages[-1]
+    with open(pack.dest.parent / pp.LICENCE_FILE, encoding="utf-8", newline="") as fh:
+        first = next(csv.DictReader(fh))
+    assert first["licence"] == "CC BY-SA 2.0" and first["page"].endswith("/21")
+
+
+def test_second_spare_is_used_when_the_first_is_gone_too(make):
+    pack = make([_row(7, spares=[_row(21), _row(22)])], _gone(7, 21))
+    assert pack.run() == 1
+    assert [f.name for f in pack.dest.glob("*")] == ["coco_000000000022.jpg"]
+
+
+def test_photo_without_any_working_spare_is_reported(make):
+    pack = make([_row(7, spares=[_row(21), _row(22)])], _gone(7, 21, 22))
+    assert pack.run() == 0
+    assert "Not downloaded: 1 (HTTP 404)" in pack.messages[-1]
+
+
+def test_row_without_spares_is_reported_next_to_a_replaced_one(make):
+    pack = make([_row(7, spares=[_row(21)]), _row(7, "0.0000 0.0000 0.5")], _gone(7))
+    assert pack.run() == 1
+    assert "Not downloaded: 1 (HTTP 404)" in pack.messages[-1]
+
+
+def test_next_run_does_not_fetch_the_spare_again(make):
+    rows = [_row(7, spares=[_row(21), _row(22)])]
+    make(rows, _gone(7)).run()
+    again = make(rows, _gone(7))
+    assert again.run() == 0
+    assert [u[-6:] for u in again.urls] == ["07.jpg"]        # only the original
+    assert not any("Not downloaded" in m for m in again.messages)
+
+
+def test_connection_trouble_does_not_use_spares(make):
+    def fail(_url):
+        raise requests.exceptions.ConnectionError("offline")
+
+    pack = make([_row(7, spares=[_row(21), _row(22)])], fail)
+    assert pack.run() == 0
+    assert {u[-6:] for u in pack.urls} == {"07.jpg"}
+
+
+def test_gives_up_when_the_whole_server_refuses(make):
+    def refuse(_url):
+        time.sleep(.002)
+        return types.SimpleNamespace(ok=False, status_code=403, content=b"")
+
+    rows = [_row(i, spares=[_row(1000 + i), _row(2000 + i)]) for i in range(500)]
+    pack = make(rows, refuse)
+    assert pack.run() == 0
+    assert pack.stopped and len(pack.urls) < 500
 
 
 def test_pack_folder_is_part_of_the_library():
