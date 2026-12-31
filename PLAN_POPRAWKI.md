@@ -146,9 +146,11 @@ od nowa. Wszystkie trzy w jednym commicie = jedna regeneracja goldenów.
 ## S8 - instalator dla Windows 11 (GitHub Releases)
 Zaakceptowane przez usera 2026-12-30. Po S7, przed postami i backlinkami.
 - **Warunki wstępne:** pobieranie pakietów zdjęć w GUI działa (także przy AVG); galeria gotowa.
-- **Dane użytkownika:** biblioteka, indeksy, ustawienia i miniatury poza folderem programu
+- [x] (2026-12-31, `src/app_paths.py`, Windows i Linux) **Dane użytkownika:** biblioteka, indeksy, ustawienia i miniatury poza folderem programu
   (np. `%LOCALAPPDATA%`), bo w `Program Files` nie ma prawa zapisu. Dziś ścieżki są względne
   (`data/`, `assets/`). Uruchomienie z kodu źródłowego ma działać jak dotąd.
+  Do zrobienia przy paczce: przycisk otwierający folder danych oraz miejsce na własne fonty użytkownika
+  (dziś tylko `assets/fonts`, w zainstalowanym programie bez prawa zapisu).
 - **Paczka:** PyInstaller bez PyTorch (`ai_core` nieużywany w silnikach), potem Inno Setup
   (skrót, `assets/icon/app.ico`, odinstalowanie) i wersja przenośna ZIP. Bez zdjęć;
   dołączyć licencje fontów. Rozmiar niezmierzony.
@@ -169,6 +171,16 @@ Zaakceptowane przez usera 2026-12-30. Po S7, przed postami i backlinkami.
   (Windows 11 Home nie ma Windows Sandbox).
 - **Gotowe, gdy:** na czystym systemie da się zainstalować program, pobrać pakiet, zrobić
   mozaikę i odinstalować program.
+
+## S8b - AppImage dla Linuksa (po wydaniu dla Windows)
+Zaakceptowane przez usera 2026-12-31. Jeden plik do pobrania zamiast paczek `.deb`/`.rpm`.
+- **Najpierw:** sprawdzić okno programu na Linuksie (na początek WSL na Windows 11): fonty, ikona
+  (`app_icon.py` ustawia ją tylko na Windows), okna wyboru plików, skalowanie, skan fontów.
+- **Ścieżki:** gotowe w S8 (`~/.local/share/neural-mosaic`); fonty w indeksie zapisane względnie, bo
+  AppImage przy każdym starcie ma inną ścieżkę.
+- **Budowanie:** GitHub Actions po tym samym tagu co Windows, suma SHA-256, jako beta.
+- **Do tego czasu:** w README krótka instrukcja uruchomienia z kodu na Linuksie (sprawdzić ją przed dodaniem).
+- **Gotowe, gdy:** na czystym Linuksie z pulpitem plik uruchamia się, pobiera pakiet i tworzy mozaikę.
 
 ## S9 - druga lista zdjęć: Open Images (po S8)
 Zaakceptowane przez usera 2026-12-31. Nie jest warunkiem wydania instalatora.
