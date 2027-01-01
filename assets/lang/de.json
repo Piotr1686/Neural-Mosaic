@@ -15,6 +15,8 @@
  "Photo Pack: {count} (~{gb} GB)": "Fotopaket: {count} (~{gb} GB)",
  "Free licences only": "Nur freie Lizenzen",
  "Import Your Photos...": "Eigene Fotos importieren...",
+ "Import a Whole Folder...": "Ganzen Ordner importieren...",
+ "No photos in this folder.": "In diesem Ordner sind keine Fotos.",
  "Stop Download": "Download stoppen",
  "OUTPUT SETTINGS": "AUSGABE",
  "Set Output Folder": "Zielordner wählen",

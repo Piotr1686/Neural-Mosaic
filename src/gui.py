@@ -42,7 +42,7 @@ from .i18n import (current_language, languages, retranslate,
 from . import indexer_typo
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
 from .library_dirs import PACK_DIR
-from .photo_io import PhotoImporter, upright
+from .photo_io import PHOTO_TYPES, PhotoImporter, photos_in, upright
 from .photo_packs import LICENCE_FILE, PACK_SIZES, PHOTO_KB, PackDownloader
 from .font_groups import GROUP_LABELS
 from .theme_apply import ThemeApplier, set_role
@@ -427,11 +427,18 @@ class App(ctk.CTk):
             checkbox_width=18, checkbox_height=18)
         self.check_free_packs.pack(pady=(4, 0))
 
+        import_box = ctk.CTkFrame(self.sidebar, fg_color="transparent")
+        import_box.grid(row=8, column=0, padx=15, pady=(2, 6))
         self.btn_import = ctk.CTkButton(
-            self.sidebar, text="Import Your Photos...",
+            import_box, text="Import Your Photos...",
             width=220, command=self.import_photos,
         )
-        self.btn_import.grid(row=8, column=0, padx=15, pady=(2, 6))
+        self.btn_import.pack(pady=2)
+        self.btn_import_folder = ctk.CTkButton(
+            import_box, text="Import a Whole Folder...",
+            width=220, command=self.import_folder,
+        )
+        self.btn_import_folder.pack(pady=2)
 
         self.progress_dl = ctk.CTkProgressBar(self.sidebar, width=220)
         self.progress_dl.set(0)
@@ -1420,7 +1427,7 @@ class App(ctk.CTk):
 
         One download at a time: the buttons are off until it ends.
         """
-        buttons = [*self._pack_btns, self.btn_import]
+        buttons = [*self._pack_btns, self.btn_import, self.btn_import_folder]
 
         def _begin():
             for btn in buttons:
@@ -1500,11 +1507,20 @@ class App(ctk.CTk):
 
     def import_photos(self):
         paths = filedialog.askopenfilenames(
-            filetypes=[(tr("Images"), "*.jpg *.jpeg *.png *.webp *.bmp"), (tr("All files"), "*.*")]
+            filetypes=[(tr("Images"), " ".join("*" + t for t in PHOTO_TYPES)),
+                       (tr("All files"), "*.*")]
         )
-        if not paths:
-            return
+        if paths:
+            self._import(lambda: paths)
 
+    def import_folder(self):
+        """Add every photo of a folder and its subfolders."""
+        folder = filedialog.askdirectory()
+        if folder:
+            self._import(lambda: photos_in(folder))
+
+    def _import(self, find):
+        """Add the photos that *find* returns; it runs off the Tk thread."""
         def _progress(done, total):
             self.after(0, lambda: self.progress_dl.set(done / total))
 
@@ -1514,6 +1530,10 @@ class App(ctk.CTk):
             self.progress_dl.set(0)
 
         def _work():
+            paths = find()
+            if not paths:
+                self.log("No photos in this folder.")
+                return
             job = PhotoImporter(paths)
             job.on_progress = _progress
             self._active_dl = job

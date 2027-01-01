@@ -78,7 +78,7 @@ Then, in the program:
 3. Choose a **Tile Shape**; its pattern appears at once. **Generate Preview** shows your photo in it.
 4. Set an output folder and click **RENDER SMART MOSAIC**.
 
-**A mosaic of your own photos only:** click **Import Your Photos…**, then **Update / Create Index**, and set **Photos in the Mosaic** to **My own photos only**. The program keeps smaller copies and never changes your originals. A few thousand photos give the best result; with fewer, the same ones come back more often.
+**A mosaic of your own photos only:** click **Import Your Photos…** or **Import a Whole Folder…**, then **Update / Create Index**, and set **Photos in the Mosaic** to **My own photos only**. The program keeps smaller copies and never changes your originals. A few thousand photos give the best result; with fewer, the same ones come back more often.
 
 The program speaks English, Polish, German and Spanish (*Appearance & Language…*). About 60% of the photos in the packs are licensed for **non-commercial** use; tick **Free licences only** if you plan to sell the result. [More about photos and licences](docs/GUIDE.md#building-the-tile-library).
 

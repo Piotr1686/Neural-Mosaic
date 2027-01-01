@@ -8,7 +8,7 @@ from PIL import Image
 from src.engine_smart import SmartEngine
 from src.indexer_smart import SmartIndexer, colour_grid
 from src.library_dirs import is_own
-from src.photo_io import ORIENTATION, OWN_SHORT_SIDE, PhotoImporter, open_photo
+from src.photo_io import ORIENTATION, OWN_SHORT_SIDE, PhotoImporter, open_photo, photos_in
 
 RED, BLUE = (220, 20, 20), (20, 20, 220)
 
@@ -108,6 +108,17 @@ def test_import_goes_on_after_a_bad_file(tmp_path):
     assert job.run() == 1 and job.failed == ["bad.heic"] and seen == [(1, 2), (2, 2)]
     copy, = (tmp_path / "own").iterdir()
     assert _near(open_photo(copy).getpixel((5, 5)), (255, 255, 255))
+
+
+def test_folder_import_takes_subfolders_but_not_the_library(tmp_path):
+    own = tmp_path / "own"
+    for name in ("b.JPG", "a.png", "album/c.jpeg", "album/2024/d.heic",
+                 "notes.txt", "._b.jpg", "own/copy.jpg"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes(b"")
+    found = [p.relative_to(tmp_path).as_posix() for p in photos_in(tmp_path, skip=own)]
+    assert found == ["a.png", "b.JPG", "album/c.jpeg", "album/2024/d.heic"]
+    assert photos_in(own, skip=own) == []
 
 
 def test_stopped_import_adds_nothing(tmp_path):

@@ -9,6 +9,7 @@ on how to turn it. Pillow does not follow that note by itself.
 import hashlib
 import io
 import logging
+import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -23,6 +24,9 @@ logger = logging.getLogger(__name__)
 ORIENTATION = 0x0112            # EXIF tag; 1 = already upright
 OWN_SHORT_SIDE = 640            # px; the photo packs have about 480
 WORKERS = 4
+PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp", ".bmp")
+# Not readable here, but named in the report instead of silently left out.
+PHONE_TYPES = (".heic", ".heif")
 
 
 def upright(img: Image.Image) -> Image.Image:
@@ -58,6 +62,23 @@ def library_copy(content: bytes, short_side: int = OWN_SHORT_SIDE) -> Image.Imag
             img = img.resize([max(1, round(side * scale)) for side in img.size],
                              Image.Resampling.LANCZOS)
         return img
+
+
+def photos_in(folder, skip: Path = OWN_DIR) -> list:
+    """All photos in a folder and its subfolders, by name.
+
+    ``skip`` is left out: copies already in the library would come in twice.
+    """
+    skip, found = Path(skip).resolve(), []
+    for root, dirs, files in os.walk(folder):
+        if Path(root).resolve() == skip:
+            dirs.clear()
+            continue
+        dirs.sort()
+        found += [Path(root) / name for name in sorted(files)
+                  if name.lower().endswith(PHOTO_TYPES + PHONE_TYPES)
+                  and not name.startswith(".")]
+    return found
 
 
 class PhotoImporter:

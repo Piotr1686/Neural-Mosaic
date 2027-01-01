@@ -78,7 +78,7 @@ Danach im Programm:
 3. Eine **Kachelform** wählen; ihr Muster erscheint sofort. **Vorschau erstellen** zeigt dein Foto darin.
 4. Zielordner wählen und auf **FOTOMOSAIK ERSTELLEN** klicken.
 
-**Ein Mosaik nur aus eigenen Fotos:** auf **Eigene Fotos importieren…** klicken, dann auf **Index neu erstellen**, und bei **Fotos im Mosaik** die Option **Nur meine eigenen Fotos** wählen. Das Programm speichert kleinere Kopien und verändert deine Originale nicht. Am besten sind einige tausend Fotos; bei weniger wiederholen sich dieselben öfter.
+**Ein Mosaik nur aus eigenen Fotos:** auf **Eigene Fotos importieren…** oder **Ganzen Ordner importieren…** klicken, dann auf **Index neu erstellen**, und bei **Fotos im Mosaik** die Option **Nur meine eigenen Fotos** wählen. Das Programm speichert kleinere Kopien und verändert deine Originale nicht. Am besten sind einige tausend Fotos; bei weniger wiederholen sich dieselben öfter.
 
 Das Programm spricht Deutsch, Englisch, Polnisch und Spanisch (*Aussehen & Sprache…*). Etwa 60 % der Fotos in den Paketen sind nur für **nicht kommerzielle** Nutzung lizenziert; wenn du das Ergebnis verkaufen willst, kreuze **Nur freie Lizenzen** an. [Mehr über Fotos und Lizenzen (Englisch)](docs/GUIDE.md#building-the-tile-library).
 

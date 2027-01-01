@@ -128,7 +128,7 @@ The packs are lists of photos from the public [COCO](https://cocodataset.org/) d
 
 > **Licences.** By default about 60% of the photos in a pack have *non-commercial* Creative Commons licences: fine for private prints, not for anything you sell or advertise with. **Free licences only** (`--free-only`) leaves them out. `data/library_packs/LICENCES.csv` lists the licence and the author's page of every photo.
 
-**Your own photos.** Click **Import Your Photos…**, then **Update / Create Index**. The program puts copies in `data/library_private/tiles/`: turned the right way up, at most 640 px on the short side, without the place and date stored in the original. Originals are never changed, and a photo that is already there is not added twice. Files dropped into that folder by hand work too, but keep their full size. iPhone HEIC files cannot be read; save them as JPEG first.
+**Your own photos.** Click **Import Your Photos…** to pick single files, or **Import a Whole Folder…** to take a folder with all its subfolders, then **Update / Create Index**. The program puts copies in `data/library_private/tiles/`: turned the right way up, at most 640 px on the short side, without the place and date stored in the original. Originals are never changed, and a photo that is already there is not added twice. Files dropped into that folder by hand work too, but keep their full size. iPhone HEIC files cannot be read; save them as JPEG first.
 
 **Which photos to use.** **Photos in the Mosaic** (`--photos`) limits a mosaic to **My own photos only** (the folder above) or **Downloaded photos only** (everything else). One index covers all of them, so switching needs no new index.
 

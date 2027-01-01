@@ -78,7 +78,7 @@ Después, en el programa:
 3. Elige una **Forma de la tesela**; su patrón aparece al momento. **Crear vista previa** muestra tu foto con ella.
 4. Elige la carpeta de salida y pulsa **CREAR MOSAICO DE FOTOS**.
 
-**Un mosaico solo con tus fotos:** pulsa **Importar tus fotos…**, después **Crear / actualizar índice**, y en **Fotos en el mosaico** elige **Solo mis fotos**. El programa guarda copias más pequeñas y no modifica los originales. Lo ideal son unos miles de fotos; con menos, las mismas se repiten más a menudo.
+**Un mosaico solo con tus fotos:** pulsa **Importar tus fotos…** o **Importar una carpeta entera…**, después **Crear / actualizar índice**, y en **Fotos en el mosaico** elige **Solo mis fotos**. El programa guarda copias más pequeñas y no modifica los originales. Lo ideal son unos miles de fotos; con menos, las mismas se repiten más a menudo.
 
 El programa habla español, inglés, polaco y alemán (*Apariencia e idioma…*). Cerca del 60 % de las fotos de los paquetes tienen licencia **no comercial**; si piensas vender el resultado, marca **Solo licencias libres**. [Más sobre fotos y licencias (en inglés)](docs/GUIDE.md#building-the-tile-library).
 

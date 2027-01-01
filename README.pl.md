@@ -78,7 +78,7 @@ Potem w programie:
 3. Wybierz **Kształt kafelka**; jego wzór pojawi się od razu. **Pokaż podgląd** pokaże w nim Twoje zdjęcie.
 4. Wybierz folder zapisu i kliknij **UTWÓRZ MOZAIKĘ ZE ZDJĘĆ**.
 
-**Mozaika tylko z własnych zdjęć:** kliknij **Dodaj własne zdjęcia…**, potem **Utwórz / odśwież indeks**, a w polu **Zdjęcia w mozaice** wybierz **Tylko moje zdjęcia**. Program przechowuje mniejsze kopie i nie zmienia oryginałów. Najlepiej dodać kilka tysięcy zdjęć; przy mniejszej liczbie te same częściej się powtarzają.
+**Mozaika tylko z własnych zdjęć:** kliknij **Dodaj własne zdjęcia…** albo **Dodaj cały folder zdjęć…**, potem **Utwórz / odśwież indeks**, a w polu **Zdjęcia w mozaice** wybierz **Tylko moje zdjęcia**. Program przechowuje mniejsze kopie i nie zmienia oryginałów. Najlepiej dodać kilka tysięcy zdjęć; przy mniejszej liczbie te same częściej się powtarzają.
 
 Program działa po polsku, angielsku, niemiecku i hiszpańsku (*Wygląd i język…*). Ok. 60% zdjęć w pakietach ma licencję **niekomercyjną**; jeśli chcesz sprzedawać wynik, zaznacz **Tylko wolne licencje**. [Więcej o zdjęciach i licencjach](docs/GUIDE.pl.md#budowanie-biblioteki-kafelków).
 
