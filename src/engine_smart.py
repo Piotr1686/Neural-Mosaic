@@ -19,6 +19,7 @@ because an elongated tile shows a different part of the photo than a square one
 the grids; they still render, only with a poorer colour match.
 """
 import numpy as np
+import copy
 import pickle
 import math
 import cmath
@@ -40,6 +41,8 @@ from skimage.measure import find_contours, approximate_polygon
 
 from . import shape_groups
 from .indexer_smart import grid_features
+from .library_dirs import PHOTO_CHOICES, is_own
+from .photo_io import open_photo, upright
 from .spectre_tiling import generate_spectre_tiling
 from .render_control import RenderCancelled
 from .app_paths import USER_DIR
@@ -373,23 +376,20 @@ def _poly_centroid(cl):
     return (cx / (3 * a), cy / (3 * a))
 
 
-def _lloyd_relax(pts, iters, clip=1.6, freeze_r=None):
+def _lloyd_relax(pts, iters, clip, freeze_r):
     """Lloyd relaxation: move each generator to its Voronoi-cell centroid.
-    Rounds seeds toward even 'pebbles' while the phyllotaxis spiral arms
-    survive. Unbounded cells stay put.
+    Unbounded cells stay put.
 
-    ``freeze_r`` (None to disable): points with max(|x|, |y|) >= freeze_r are
-    held fixed. Used by the uniform-Voronoi shape to anchor its outer ring so
-    frame-edge cells stay covered while the interior relaxes evenly. When None
-    (the sunflower callers) the loop is bit-for-bit the original."""
+    ``freeze_r``: points with max(|x|, |y|) >= freeze_r are held fixed. The
+    uniform-Voronoi shape anchors its outer ring this way, so frame-edge cells
+    stay covered while the interior relaxes evenly."""
     pts = np.asarray(pts, dtype=np.float64)
-    frozen = (np.max(np.abs(pts), axis=1) >= freeze_r
-              if freeze_r is not None else None)
+    frozen = np.max(np.abs(pts), axis=1) >= freeze_r
     for _ in range(iters):
         vor = Voronoi(pts)
         new = pts.copy()
         for i in range(len(pts)):
-            if frozen is not None and frozen[i]:
+            if frozen[i]:
                 continue
             reg = vor.regions[vor.point_region[i]]
             if not reg or -1 in reg:
@@ -431,16 +431,12 @@ def _emit_cells(pts, target_w, target_h, R=1.0):
         yield [((x + R) * sx, (R - y) * sy) for x, y in cl]
 
 
-def _graded_sunflower(target_w, target_h, base_s, power, lloyd_iters=0,
-                      angle=_GOLDEN_ANGLE):
-    """Shared body of the Vogel-lattice sunflowers: r = c*n^power seeds
-    (optionally Lloyd-relaxed) -> Voronoi cells mapped to the frame. Fully
-    deterministic (no RNG) so preview and render agree for equal dimensions."""
+def _graded_sunflower(target_w, target_h, base_s, power, angle=_GOLDEN_ANGLE):
+    """Shared body of the Vogel-lattice sunflowers: r = c*n^power seeds ->
+    Voronoi cells mapped to the frame. Fully deterministic (no RNG) so preview and render agree for equal dimensions."""
     n = _sunflower_n_seeds(target_w, target_h, base_s)
     c = (math.sqrt(2.0) + 0.45) / (n ** power)
     pts = _vogel_points(n, c, power=power, angle=angle)
-    if lloyd_iters:
-        pts = _lloyd_relax(pts, lloyd_iters)
     yield from _emit_cells(pts, target_w, target_h)
 
 
@@ -453,31 +449,6 @@ def _gen_sunflower_grande_inverse(engine, target_w, target_h, base_s):
     """Reversed gradient r = c*n^0.40: large centre seeds shrinking to a
     fine rim."""
     yield from _graded_sunflower(target_w, target_h, base_s, power=0.40)
-
-
-def _gen_sunflower_soft(engine, target_w, target_h, base_s):
-    """Classic uniform head (r = c*sqrt(n)) after 2 Lloyd passes: rounder,
-    even 'pebble' seeds with the spiral arms preserved."""
-    yield from _graded_sunflower(target_w, target_h, base_s, power=0.5,
-                                 lloyd_iters=2)
-
-
-def _gen_sunflower_rings(engine, target_w, target_h, base_s):
-    """Classic head with seed radii softly snapped into concentric courses,
-    so the seeds line up in circular rows (reference photo look)."""
-    n = _sunflower_n_seeds(target_w, target_h, base_s)
-    c = (math.sqrt(2.0) + 0.45) / math.sqrt(n)
-    d = 1.9 * c                                  # course (row) spacing
-    pts = []
-    for k in range(1, n + 1):
-        rr = c * math.sqrt(k)
-        row = int(rr / d)
-        # 70% snap toward the row centre keeps courses visible without making
-        # generators exactly co-circular (Voronoi stays numerically stable).
-        rr = 0.7 * (d * (row + 0.5)) + 0.3 * rr
-        aa = k * _GOLDEN_ANGLE
-        pts.append((rr * math.cos(aa), rr * math.sin(aa)))
-    yield from _emit_cells(pts, target_w, target_h)
 
 
 # --- Uniform Voronoi + canonical phyllotaxis ------------------------------
@@ -578,7 +549,7 @@ def _gen_pebbles(engine, target_w, target_h, base_s):
 def _gen_phyllotaxis(engine, target_w, target_h, base_s):
     """Canonical golden-angle phyllotaxis: Voronoi of r = c*sqrt(n) Vogel seeds
     (area-uniform cells) with no relaxation, so the raw spiral courses stay
-    crisp -- distinct from sunflower_soft (Lloyd-rounded) and _rings (snapped)."""
+    crisp."""
     yield from _graded_sunflower(target_w, target_h, base_s, power=0.5)
 
 
@@ -3113,8 +3084,6 @@ SHAPE_MODES = {
     "stagger_tri":              ShapeSpec("polygon", _gen_stagger_tri, aa=4),
     "sunflower_grande":         ShapeSpec("polygon", _gen_sunflower_grande, aa=4),
     "sunflower_grande_inverse": ShapeSpec("polygon", _gen_sunflower_grande_inverse, aa=4),
-    "sunflower_rings":          ShapeSpec("polygon", _gen_sunflower_rings, aa=4),
-    "sunflower_soft":           ShapeSpec("polygon", _gen_sunflower_soft, aa=4),
     "triangle":                 ShapeSpec("grid"),
     "truchet":                  ShapeSpec("polygon", _gen_truchet, aa=4),
     "truchet_hex":              ShapeSpec("polygon", _gen_truchet_hex, aa=4),
@@ -3157,6 +3126,9 @@ class SmartEngine:
                 print(f"WARNING: Index schema '{schema}', expected '5x5_edge_aspects'.")
             self.grids = data.get("grids")          # (N, aspects, 5, 5, 3) uint8
             self.aspects = data.get("aspects")
+            # Older indexes measured photos lying as stored; those must be
+            # pasted the same way, or the colours would not fit.
+            self.upright = data.get("upright", False)
 
             self.settings = {
                 "allow_mirror": True,
@@ -3172,6 +3144,30 @@ class SmartEngine:
             print("Error: Smart Index not found. Run 'Update / Create Index' in GUI.")
             self.paths = []
             self.features = []
+
+    def with_photos(self, choice):
+        """This engine limited to some of its photos: "all", "own" or "downloaded".
+
+        Returns a light copy with the same settings, so a render already running
+        keeps its library. The last copy is kept for the next preview; its
+        ``paths`` are empty when the index has no such photos.
+        """
+        if choice not in PHOTO_CHOICES:
+            raise ValueError(f"Unknown photo choice '{choice}'. Choose from: {PHOTO_CHOICES}")
+        if choice == "all" or not self.paths:
+            return self
+        kept = getattr(self, "_limited", None)
+        if kept is None or kept[0] != choice:
+            own = np.fromiter((is_own(p) for p in self.paths), bool, len(self.paths))
+            rows = np.flatnonzero(own == (choice == "own"))
+            part = copy.copy(self)
+            part._limited = part._bank_cache = None
+            part.paths = [self.paths[i] for i in rows]
+            part.features = self.features[rows]
+            grids = getattr(self, "grids", None)
+            part.grids = None if grids is None else grids[rows]
+            kept = self._limited = (choice, part)
+        return kept[1]
 
     def _feature_banks(self, sizes, edge_aware):
         """Library features for the proportions of the given tiles.
@@ -3446,7 +3442,7 @@ class SmartEngine:
             return
         res_map = {"2K": 1920, "4K": 3840, "8K": 7680, "16K": 15360}
         target_long = res_map.get(resolution_key, 3840)
-        target = Image.open(target_path).convert("RGB")
+        target = open_photo(target_path)
         img_w, img_h = target.size
         scale_res = target_long / max(img_w, img_h)
         target = target.resize((int(img_w * scale_res), int(img_h * scale_res)), Image.Resampling.LANCZOS)
@@ -3469,7 +3465,7 @@ class SmartEngine:
         """Return a PIL Image preview at ~short_edge px short side — no file I/O."""
         if not self.paths:
             raise RuntimeError("Index not loaded.")
-        target = Image.open(target_path).convert("RGB")
+        target = open_photo(target_path)
         img_w, img_h = target.size
         scale = short_edge / min(img_w, img_h)
         prev_w = max(1, int(img_w * scale))
@@ -4506,6 +4502,8 @@ class SmartEngine:
                 try:
                     tile_path = self._resolve_tile_path(self.paths[best_idx], hires_names)
                     with Image.open(tile_path) as img:
+                        if getattr(self, "upright", False):
+                            img = upright(img)
                         img = img.convert("RGBA")
                         if should_mirror: img = ImageOps.mirror(img)
 

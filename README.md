@@ -17,7 +17,7 @@
   <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Download for Windows</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Zoom into a 16K mosaic</strong></a> &nbsp;·&nbsp;
   <a href="#quick-start"><strong>🚀 Quick start</strong></a> &nbsp;·&nbsp;
-  <a href="#49-tile-shapes"><strong>🔷 All 49 tile shapes</strong></a>
+  <a href="#47-tile-shapes"><strong>🔷 All 47 tile shapes</strong></a>
 </p>
 
 <p align="center">
@@ -78,6 +78,8 @@ Then, in the program:
 3. Choose a **Tile Shape**; its pattern appears at once. **Generate Preview** shows your photo in it.
 4. Set an output folder and click **RENDER SMART MOSAIC**.
 
+**A mosaic of your own photos only:** click **Import Your Photos…**, then **Update / Create Index**, and set **Photos in the Mosaic** to **My own photos only**. The program keeps smaller copies and never changes your originals. A few thousand photos give the best result; with fewer, the same ones come back more often.
+
 The program speaks English, Polish, German and Spanish (*Appearance & Language…*). About 60% of the photos in the packs are licensed for **non-commercial** use; tick **Free licences only** if you plan to sell the result. [More about photos and licences](docs/GUIDE.md#building-the-tile-library).
 
 <p align="center">
@@ -86,7 +88,7 @@ The program speaks English, Polish, German and Spanish (*Appearance & Language�
 
 ## Why Neural-Mosaic?
 
-- **More than squares.** 49 tile shapes, from hexagons and jigsaw pieces to Penrose tilings and the spectre.
+- **More than squares.** 47 tile shapes, from hexagons and jigsaw pieces to Penrose tilings and the spectre.
 - **Two programs in one.** Mosaics from photos, and pictures drawn with letters, symbols and ancient scripts.
 - **Your photos stay with you.** Everything is computed on your own computer, without an account or a subscription.
 - **Free and open.** No watermark and no paid version; the code is under the MIT licence.
@@ -139,12 +141,12 @@ The second engine uses characters instead of photos: dense ones for the shadows,
 </p>
 <p align="center"><em>Left: the whole picture. Right: the characters up close. From the top: ancient scripts in white on black, symbols, handwriting.</em></p>
 
-## 49 tile shapes
+## 47 tile shapes
 
 From plain squares to fractals and the spirals of a sunflower. Any of them can also be gathered into larger groups and outlined with grout in 12 styles, from a thin line to neon and gold-filled cracks.
 
 <p align="center">
-  <img src="assets/readme/shapes.png" width="100%" alt="All 49 tile shapes with their names" />
+  <img src="assets/readme/shapes.png" width="100%" alt="All 47 tile shapes with their names" />
 </p>
 
 ### Why the spectre?
@@ -157,7 +159,7 @@ For programmers: Python, NumPy and OpenCV, without a neural network in the engin
 
 - **Every tile is compared with the whole library.** 455,000 photos, 75 colour features each, as one float32 matrix product on the CPU. A 16K mosaic takes 4.7 minutes on a laptop.
 - **Memory cut from 10 GB to 4 GB** in 16K without changing a single pixel, by measuring first and fixing under an invariant. [The case study](docs/ENGINEERING.md#performance-engineering--taking-16k-from-10-gb-to-4-gb).
-- **Exact tilings.** Penrose, girih, hyperbolic and spectre tilings are computed, not drawn; tests check that they leave no gaps, and pixel-exact hashes guard all 49.
+- **Exact tilings.** Penrose, girih, hyperbolic and spectre tilings are computed, not drawn; tests check that they leave no gaps, and pixel-exact hashes guard all 47.
 - **Variety without wrong colours.** A repeated photo is penalised only within a fixed colour budget, so a clear sky stays clear.
 
 About 1,000 automated tests. No cloud, no telemetry.

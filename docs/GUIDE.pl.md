@@ -28,8 +28,9 @@ Odtwarza obraz docelowy, kafelkując go zdjęciami z Twojej biblioteki. Dopasowa
 | Kontrolka | Opcje |
 |---|---|
 | Rozdzielczość wyjściowa | 2K · 4K · 8K · **16K** |
+| Zdjęcia w mozaice | Wszystkie · tylko moje · tylko pobrane — zobacz [Budowanie biblioteki kafelków](#budowanie-biblioteki-kafelków) |
 | Mnożnik rozmiaru kafelka | 0.5 · 0.75 · 1.0 · 1.75 · 2.0 |
-| Kształt kafelka | **49 kafelkowań** — zobacz [pełną listę](#kształty-kafelków) poniżej |
+| Kształt kafelka | **47 kafelkowań** — zobacz [pełną listę](#kształty-kafelków) poniżej |
 | Zezwól na odbicia (Mirroring) | W locie odbija kafelki w poziomie, podwajając efektywną bibliotekę bez dodatkowego miejsca na dysku |
 | Ramki kafelków (Tile Borders) | Brak · równa przerwa · linie fugi (`thin` / `medium` / `thick`) w 12 stylach i kilku kolorach |
 | Poziom obrysu | Każdy kafelek · Grupy · Supergrupy — zobacz [Grupy kafelków](#grupy-kafelków) |
@@ -40,7 +41,7 @@ Kształt **`kites`** dzieli każdy spłaszczony heksagon na 6 latawców i render
 
 #### Kształty kafelków
 
-Wszystkie **49 kafelkowań** dzieli kadr dokładnie — bez dziur i bez nakładek — a każde jest przypięte złotymi testami co do piksela. Jedynym źródłem prawdy jest `SHAPE_MODES` w `src/engine_smart.py`; listę wypiszesz w locie: `python -c "from src.engine_smart import shape_names; print(shape_names())"`.
+Wszystkie **47 kafelkowań** dzieli kadr dokładnie — bez dziur i bez nakładek — a każde jest przypięte złotymi testami co do piksela. Jedynym źródłem prawdy jest `SHAPE_MODES` w `src/engine_smart.py`; listę wypiszesz w locie: `python -c "from src.engine_smart import shape_names; print(shape_names())"`.
 
 | Rodzina | Kształty |
 |---|---|
@@ -48,11 +49,11 @@ Wszystkie **49 kafelkowań** dzieli kadr dokładnie — bez dziur i bez nakłade
 | **Klasyczne teselacje** (15) | `cairo` · `floret` · `pinwheel` · `trunc_hex` · `trunc_square` · `rhombitrihex` · `pythagorean` · `kites` · `truchet` · `truchet_hex` · `voderberg` · `escher_hex` · `puzzle_classic` · `puzzle_hex` · `puzzle_ribbon` |
 | **Aperiodyczne / kwazikryształy** (6) | `spectre` · `penrose` · `penrose_p2` · `ammann_beenker` · `girih` · `gereh` |
 | **Fraktalne** (6) | `sierpinski` · `koch_island` · `koch_snowflake` · `dragon` · `gosper` · `rosette_fractal` |
-| **Promieniste i organiczne** (10) | `voronoi` · `pebbles` · `phyllotaxis` · `nautilus` · `rosette` · `poincare` · `sunflower_grande` · `sunflower_grande_inverse` · `sunflower_rings` · `sunflower_soft` |
+| **Promieniste i organiczne** (8) | `voronoi` · `pebbles` · `phyllotaxis` · `nautilus` · `rosette` · `poincare` · `sunflower_grande` · `sunflower_grande_inverse` |
 
 #### Grupy kafelków
 
-Fuga nie musi obrysowywać każdego kafelka. W **każdym z 49 kształtów** kafelki można zebrać w **grupy** i **supergrupy**, a fugą obrysować tylko je: kwiaty z siedmiu w `hexagon`, superkafle w `spectre`, ramiona spirali w słonecznikach.
+Fuga nie musi obrysowywać każdego kafelka. W **każdym z 47 kształtów** kafelki można zebrać w **grupy** i **supergrupy**, a fugą obrysować tylko je: kwiaty z siedmiu w `hexagon`, superkafle w `spectre`, ramiona spirali w słonecznikach.
 
 - **Układy.** Każdy kształt ma trzy sposoby grupowania kafelków; `square`, `triangle`, `hexagon`, `kites`, `poincare` i `penrose` zachowują też układ klasyczny. GUI pokazuje je jako klikalne miniatury i pamięta wybór osobno dla każdego kształtu.
 - **Podgląd.** Schemat kształtu oddala się wraz z rozmiarem kafelka, dzięki czemu widać całe supergrupy. **Colour groups** koloruje grupy zamiast pojedynczych kafelków, a do wyboru jest pięć palet.
@@ -127,7 +128,9 @@ Pakiety to listy zdjęć z publicznego zbioru [COCO](https://cocodataset.org/), 
 
 > **Licencje.** Domyślnie ok. 60% zdjęć w pakiecie ma *niekomercyjne* licencje Creative Commons: nadają się do prywatnych wydruków, ale nie do niczego na sprzedaż ani do reklamy. **Tylko wolne licencje** (`--free-only`) je pomija. Plik `data/library_packs/LICENCES.csv` podaje licencję i stronę autora każdego zdjęcia.
 
-**Własne zdjęcia.** Kliknij **Dodaj własne zdjęcia…** (**Import Your Photos…**) albo wrzuć je do `data/library_private/tiles/`, a potem utwórz indeks (**Update / Create Index**).
+**Własne zdjęcia.** Kliknij **Dodaj własne zdjęcia…** (**Import Your Photos…**), a potem utwórz indeks (**Update / Create Index**). Program zapisuje kopie w `data/library_private/tiles/`: obrócone jak trzeba, najwyżej 640 px na krótszym boku, bez miejsca i daty zapisanych w oryginale. Oryginałów nigdy nie zmienia, a zdjęcia, które już tam jest, nie dodaje drugi raz. Pliki wrzucone do tego folderu ręcznie też działają, ale zachowują pełny rozmiar. Plików HEIC z iPhone'a program nie odczyta; najpierw zapisz je jako JPEG.
+
+**Których zdjęć użyć.** **Zdjęcia w mozaice** (**Photos in the Mosaic**, `--photos`) ogranicza mozaikę do **Tylko moje zdjęcia** (folder powyżej) albo **Tylko pobrane zdjęcia** (cała reszta). Jeden indeks obejmuje wszystkie, więc zmiana nie wymaga nowego indeksu.
 
 **Sztuka z muzeów.** Uprzejmy downloader obrazów CC0 i z domeny publicznej z Openverse, Metropolitan Museum, Art Institute of Chicago, NASA, Cleveland Museum of Art i Wikimedia Commons, w rozmiarach `starter` / `public` / `extended`. Tylko z wiersza poleceń. Klucz Openverse (opcjonalny, podnosi limity) trafia do `.env`.
 
@@ -226,7 +229,8 @@ python -m src.cli dzi output/mosaic.jpg ./moja_strona/tiles
 | `--engine {smart,typo}` | oba | wymagane | Którego renderera użyć |
 | `--res {2K,4K,8K,16K}` | oba | `8K` | Rozdzielczość wyjściowa |
 | `--index PATH` | oba | `data/<engine>_index.pkl` | Nadpisanie lokalizacji indeksu |
-| `--shape SHAPE` | smart | `square` | Dowolne z [49 kafelkowań](#kształty-kafelków) |
+| `--shape SHAPE` | smart | `square` | Dowolne z [47 kafelkowań](#kształty-kafelków) |
+| `--photos {all,own,downloaded}` | smart | `all` | Wszystkie zdjęcia, tylko własne albo tylko pobrane |
 | `--scale FLOAT` | oba | `1.0` | Mnożnik rozmiaru kafelka/glifu (0.5–2.0) |
 | `--blend FLOAT` | smart | `0.0` | Blend oryginału na mozaikę, 0.0–0.4 |
 | `--tint FLOAT` | smart | `0.0` | Barwienie kafelka ku kolorowi sektora, 0.0–0.4 |

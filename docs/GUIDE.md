@@ -28,8 +28,9 @@ Reconstructs the target image by tiling it with photographs from your library. M
 | Control | Options |
 |---|---|
 | Output resolution | 2K · 4K · 8K · **16K** |
+| Photos in the Mosaic | All · my own only · downloaded only — see [Building the Tile Library](#building-the-tile-library) |
 | Tile size multiplier | 0.5 · 0.75 · 1.0 · 1.75 · 2.0 |
-| Tile shape | **49 tilings** — see [the full list](#tile-shapes) below |
+| Tile shape | **47 tilings** — see [the full list](#tile-shapes) below |
 | Allow Mirroring | Horizontally flips tiles on the fly, doubling the effective library without using extra disk |
 | Tile Borders | Off · uniform gap · grout lines (`thin` / `medium` / `thick`) in 12 stroke styles and a choice of colours |
 | Outline level | Each tile · Groups · Super-groups — see [Tile groups](#tile-groups) |
@@ -40,7 +41,7 @@ The **`kites`** shape splits each flat-topped hexagon into 6 kites and renders e
 
 #### Tile shapes
 
-All **49 tilings** partition the frame exactly — no gaps, no overlaps — and each is pinned by pixel-exact golden tests. The single source of truth is `SHAPE_MODES` in `src/engine_smart.py`; list them at runtime with `python -c "from src.engine_smart import shape_names; print(shape_names())"`.
+All **47 tilings** partition the frame exactly — no gaps, no overlaps — and each is pinned by pixel-exact golden tests. The single source of truth is `SHAPE_MODES` in `src/engine_smart.py`; list them at runtime with `python -c "from src.engine_smart import shape_names; print(shape_names())"`.
 
 | Family | Shapes |
 |---|---|
@@ -48,11 +49,11 @@ All **49 tilings** partition the frame exactly — no gaps, no overlaps — and 
 | **Classical tessellations** (15) | `cairo` · `floret` · `pinwheel` · `trunc_hex` · `trunc_square` · `rhombitrihex` · `pythagorean` · `kites` · `truchet` · `truchet_hex` · `voderberg` · `escher_hex` · `puzzle_classic` · `puzzle_hex` · `puzzle_ribbon` |
 | **Aperiodic / quasicrystal** (6) | `spectre` · `penrose` · `penrose_p2` · `ammann_beenker` · `girih` · `gereh` |
 | **Fractal** (6) | `sierpinski` · `koch_island` · `koch_snowflake` · `dragon` · `gosper` · `rosette_fractal` |
-| **Radial & organic** (10) | `voronoi` · `pebbles` · `phyllotaxis` · `nautilus` · `rosette` · `poincare` · `sunflower_grande` · `sunflower_grande_inverse` · `sunflower_rings` · `sunflower_soft` |
+| **Radial & organic** (8) | `voronoi` · `pebbles` · `phyllotaxis` · `nautilus` · `rosette` · `poincare` · `sunflower_grande` · `sunflower_grande_inverse` |
 
 #### Tile groups
 
-Grout does not have to follow every tile. In **every one of the 49 shapes** the tiles can be gathered into **groups** and **super-groups**, and the grout can outline just those: flowers of seven in `hexagon`, supertiles in `spectre`, spiral arms in the sunflowers.
+Grout does not have to follow every tile. In **every one of the 47 shapes** the tiles can be gathered into **groups** and **super-groups**, and the grout can outline just those: flowers of seven in `hexagon`, supertiles in `spectre`, spiral arms in the sunflowers.
 
 - **Layouts.** Each shape offers three ways of grouping its tiles; `square`, `triangle`, `hexagon`, `kites`, `poincare` and `penrose` also keep their classic one. The GUI shows them as clickable miniatures and remembers your choice for each shape.
 - **Preview.** The shape scheme zooms with the tile size, so whole super-groups fit in view. **Colour groups** paints groups instead of single tiles, and five colour palettes are available.
@@ -127,7 +128,9 @@ The packs are lists of photos from the public [COCO](https://cocodataset.org/) d
 
 > **Licences.** By default about 60% of the photos in a pack have *non-commercial* Creative Commons licences: fine for private prints, not for anything you sell or advertise with. **Free licences only** (`--free-only`) leaves them out. `data/library_packs/LICENCES.csv` lists the licence and the author's page of every photo.
 
-**Your own photos.** Click **Import Your Photos…**, or drop them into `data/library_private/tiles/`, then click **Update / Create Index**.
+**Your own photos.** Click **Import Your Photos…**, then **Update / Create Index**. The program puts copies in `data/library_private/tiles/`: turned the right way up, at most 640 px on the short side, without the place and date stored in the original. Originals are never changed, and a photo that is already there is not added twice. Files dropped into that folder by hand work too, but keep their full size. iPhone HEIC files cannot be read; save them as JPEG first.
+
+**Which photos to use.** **Photos in the Mosaic** (`--photos`) limits a mosaic to **My own photos only** (the folder above) or **Downloaded photos only** (everything else). One index covers all of them, so switching needs no new index.
 
 **Museum & open art.** A polite downloader for CC0 and public-domain images from Openverse, the Metropolitan Museum, the Art Institute of Chicago, NASA, the Cleveland Museum of Art and Wikimedia Commons, in `starter` / `public` / `extended` sizes. Command line only. An Openverse key (optional, raises rate limits) goes in `.env`.
 
@@ -226,7 +229,8 @@ python -m src.cli dzi output/mosaic.jpg ./my_site/tiles
 | `--engine {smart,typo}` | both | required | Which renderer to use |
 | `--res {2K,4K,8K,16K}` | both | `8K` | Output resolution |
 | `--index PATH` | both | `data/<engine>_index.pkl` | Override index location |
-| `--shape SHAPE` | smart | `square` | Any of the [49 tilings](#tile-shapes) |
+| `--shape SHAPE` | smart | `square` | Any of the [47 tilings](#tile-shapes) |
+| `--photos {all,own,downloaded}` | smart | `all` | Use all photos, only your own, or only the downloaded ones |
 | `--scale FLOAT` | both | `1.0` | Tile/glyph size multiplier (0.5–2.0) |
 | `--blend FLOAT` | smart | `0.0` | Original-over-mosaic blend, 0.0–0.4 |
 | `--tint FLOAT` | smart | `0.0` | Tile tint toward sector colour, 0.0–0.4 |

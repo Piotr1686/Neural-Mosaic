@@ -31,6 +31,7 @@ from PIL import Image
 from tqdm import tqdm
 
 from src.library_dirs import LIBRARY_DIRS  # single source of truth (re-exported)
+from src.photo_io import open_photo
 
 # Must match EDGE_WEIGHT in engine_smart.py.
 EDGE_WEIGHT = 2.0
@@ -58,11 +59,10 @@ def centre_box(width: int, height: int, aspect: float = 1.0) -> tuple:
 
 def colour_grids(path, aspects=ASPECTS) -> np.ndarray:
     """Mean RGB of the 5×5 fields of each centre crop, as uint8 (aspects, 5, 5, 3)."""
-    with Image.open(path) as img:
-        img = img.convert("RGB")
-        return np.stack([np.asarray(img.resize((5, 5), Image.Resampling.BOX,
-                                               box=centre_box(*img.size, aspect)))
-                         for aspect in aspects])
+    img = open_photo(path)
+    return np.stack([np.asarray(img.resize((5, 5), Image.Resampling.BOX,
+                                           box=centre_box(*img.size, aspect)))
+                     for aspect in aspects])
 
 
 def colour_grid(path) -> np.ndarray:
@@ -178,6 +178,7 @@ class SmartIndexer:
                 "aspects": ASPECTS,
                 "schema_version": SCHEMA_VERSION,
                 "feature_dim": 79,
+                "upright": True,        # measured after turning by EXIF
             }
             # Swap in only a complete file: an interrupted write must not cost
             # the user the index that worked.

@@ -17,7 +17,7 @@
   <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Für Windows herunterladen</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 In ein 16K-Mosaik zoomen</strong></a> &nbsp;·&nbsp;
   <a href="#schnellstart"><strong>🚀 Schnellstart</strong></a> &nbsp;·&nbsp;
-  <a href="#49-kachelformen"><strong>🔷 Alle 49 Kachelformen</strong></a>
+  <a href="#47-kachelformen"><strong>🔷 Alle 47 Kachelformen</strong></a>
 </p>
 
 <p align="center">
@@ -78,6 +78,8 @@ Danach im Programm:
 3. Eine **Kachelform** wählen; ihr Muster erscheint sofort. **Vorschau erstellen** zeigt dein Foto darin.
 4. Zielordner wählen und auf **FOTOMOSAIK ERSTELLEN** klicken.
 
+**Ein Mosaik nur aus eigenen Fotos:** auf **Eigene Fotos importieren…** klicken, dann auf **Index neu erstellen**, und bei **Fotos im Mosaik** die Option **Nur meine eigenen Fotos** wählen. Das Programm speichert kleinere Kopien und verändert deine Originale nicht. Am besten sind einige tausend Fotos; bei weniger wiederholen sich dieselben öfter.
+
 Das Programm spricht Deutsch, Englisch, Polnisch und Spanisch (*Aussehen & Sprache…*). Etwa 60 % der Fotos in den Paketen sind nur für **nicht kommerzielle** Nutzung lizenziert; wenn du das Ergebnis verkaufen willst, kreuze **Nur freie Lizenzen** an. [Mehr über Fotos und Lizenzen (Englisch)](docs/GUIDE.md#building-the-tile-library).
 
 <p align="center">
@@ -86,7 +88,7 @@ Das Programm spricht Deutsch, Englisch, Polnisch und Spanisch (*Aussehen & Sprac
 
 ## Warum Neural-Mosaic?
 
-- **Mehr als Quadrate.** 49 Kachelformen, von Sechsecken und Puzzleteilen bis zu Penrose-Mustern und dem Spectre.
+- **Mehr als Quadrate.** 47 Kachelformen, von Sechsecken und Puzzleteilen bis zu Penrose-Mustern und dem Spectre.
 - **Zwei Programme in einem.** Mosaike aus Fotos und Bilder aus Buchstaben, Symbolen und alten Schriften.
 - **Deine Fotos bleiben bei dir.** Alles wird auf deinem eigenen Rechner berechnet, ohne Konto und ohne Abo.
 - **Kostenlos und offen.** Kein Wasserzeichen und keine Bezahlversion; der Code steht unter der MIT-Lizenz.
@@ -139,12 +141,12 @@ Die zweite Engine nutzt Zeichen statt Fotos: dichte für die Schatten, leichte f
 </p>
 <p align="center"><em>Links das ganze Bild, rechts die Zeichen aus der Nähe. Von oben: alte Schriften in Weiß auf Schwarz, Symbole, Handschrift.</em></p>
 
-## 49 Kachelformen
+## 47 Kachelformen
 
 Von einfachen Quadraten bis zu Fraktalen und den Spiralen einer Sonnenblume. Jede Form lässt sich auch zu größeren Gruppen zusammenfassen und mit Fugen in 12 Stilen umranden, von der dünnen Linie bis zu Neon und goldgefüllten Rissen.
 
 <p align="center">
-  <img src="assets/readme/shapes.png" width="100%" alt="Alle 49 Kachelformen mit Namen" />
+  <img src="assets/readme/shapes.png" width="100%" alt="Alle 47 Kachelformen mit Namen" />
 </p>
 
 ### Warum der Spectre?
@@ -157,7 +159,7 @@ Für Programmierer: Python, NumPy und OpenCV, ohne neuronales Netz in den Engine
 
 - **Jede Kachel wird mit der ganzen Bibliothek verglichen.** 455.000 Fotos mit je 75 Farbmerkmalen, als ein float32-Matrixprodukt auf der CPU. Ein 16K-Mosaik dauert auf einem Laptop 4,7 Minuten.
 - **Speicherbedarf von 10 GB auf 4 GB gesenkt**, bei 16K und ohne ein einziges Pixel zu ändern: erst messen, dann unter einer Invariante verbessern. [Die Fallstudie (Englisch)](docs/ENGINEERING.md#performance-engineering--taking-16k-from-10-gb-to-4-gb).
-- **Exakte Parkettierungen.** Penrose-, Girih-, hyperbolische und Spectre-Muster werden berechnet, nicht gezeichnet; Tests prüfen, dass keine Lücken bleiben, und pixelgenaue Prüfsummen sichern alle 49.
+- **Exakte Parkettierungen.** Penrose-, Girih-, hyperbolische und Spectre-Muster werden berechnet, nicht gezeichnet; Tests prüfen, dass keine Lücken bleiben, und pixelgenaue Prüfsummen sichern alle 47.
 - **Vielfalt ohne falsche Farben.** Eine Wiederholung wird nur innerhalb eines festen Farbbudgets bestraft; ein klarer Himmel bleibt also klar.
 
 Rund 1000 automatische Tests. Keine Cloud, keine Telemetrie.

@@ -17,6 +17,7 @@ import unicodedata
 
 from .app_paths import from_stored
 from .font_groups import get_font_group, GROUP_LABELS, OWN_GROUP
+from .photo_io import open_photo
 from .render_control import RenderCancelled
 
 # Font groups rendered with Latin/ASCII glyphs. For these we keep a curated
@@ -140,7 +141,7 @@ class TypoEngine:
         if res_key == "16K": base_cell_w = 35
         cell_w = max(6, int(base_cell_w * scale))
         cell_h = int(cell_w * 1.6)
-        original = Image.open(input_path).convert("RGB")
+        original = open_photo(input_path)
         w, h = original.size
         out_w = target_res
         out_h = int(target_res * h / w)
@@ -152,7 +153,7 @@ class TypoEngine:
         """Return a PIL Image preview at ~short_edge px short side — no file I/O."""
         if not self.library:
             raise RuntimeError("Typo index not loaded.")
-        original = Image.open(input_path).convert("RGB")
+        original = open_photo(input_path)
         img_w, img_h = original.size
         sc = short_edge / min(img_w, img_h)
         out_w = max(1, int(img_w * sc))

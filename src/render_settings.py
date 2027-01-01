@@ -36,6 +36,7 @@ def write_render_settings(
     blend_strength: float,
     tint_strength: float,
     grout_layout: int | None = None,
+    photos: str = "all",
 ) -> Path:
     """Write the sidecar JSON for one render and return its path.
 
@@ -61,6 +62,7 @@ def write_render_settings(
         "resolution": resolution,
         "tile_size_multiplier": tile_scale,
         "shape": shape,
+        "photos": photos,
         "allow_mirror": mirror,
         "edge_aware": edge_aware,
         "borders": borders,

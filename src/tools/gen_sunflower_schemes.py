@@ -10,13 +10,15 @@ Verdict rev 4 (user, 2026-07-06): 10 schemes ACCEPTED - rendered straight
 into assets/shape_schemes/ like every other shape scheme:
 
   classic-family (uniform seeds, structurally distinct from `phyllotaxis`):
-  1. sunflower_soft   - Vogel Voronoi after 2 Lloyd relaxations: rounder,
+  1. sunflower_soft   - (removed 2027-01: looks like phyllotaxis in a mosaic)
+                        Vogel Voronoi after 2 Lloyd relaxations: rounder,
                         more even "pebble" seeds, spiral arms preserved
   2. sunflower_disc   - two-zone head like a real flower: fine disc florets
                         in the centre, coarser seeds outside; single gold
                         palette per verdict rev 4 (photos replace tiles, so
                         the geometry alone carries the two zones)
-  3. sunflower_rings  - seed radii softly snapped to concentric rows: seeds
+  3. sunflower_rings  - (removed 2027-01: looks like phyllotaxis in a mosaic)
+                        seed radii softly snapped to concentric rows: seeds
                         line up in circular courses (reference photo 1)
 
   grande-family (growth-graded):
@@ -136,22 +138,6 @@ def lloyd_relax(pts, iters=1, clip=1.6):
 
 
 # ---------------------------------------------------------------------------
-# 1. soft: Lloyd-relaxed classic head
-# ---------------------------------------------------------------------------
-def gen_sunflower_soft():
-    rng = np.random.default_rng(51)
-    N = 1400
-    c = (math.sqrt(2.0) + 0.45) / math.sqrt(N)
-    pts = lloyd_relax(vogel_points(N, c), iters=2)
-    polys = []
-    for i, cl in voronoi_cells(pts):
-        arm = (i + 1) % 21
-        base = HONEY if arm % 3 == 0 else GOLD
-        polys.append((cl, vary(rng, base, 12)))
-    return polys, (-R, -R, R, R)
-
-
-# ---------------------------------------------------------------------------
 # 2. disc: fine centre florets, coarser rim (real head anatomy); one palette -
 # the size contrast alone separates the zones (photos replace tile colors)
 # ---------------------------------------------------------------------------
@@ -174,32 +160,6 @@ def gen_sunflower_disc():
     polys = []
     for i, cl in voronoi_cells(pts):
         polys.append((cl, vary(rng, GOLD, 12)))
-    return polys, (-R, -R, R, R)
-
-
-# ---------------------------------------------------------------------------
-# 3. rings: seed radii softly snapped into concentric courses
-# ---------------------------------------------------------------------------
-def gen_sunflower_rings():
-    rng = np.random.default_rng(56)
-    N = 1400
-    c = (math.sqrt(2.0) + 0.45) / math.sqrt(N)
-    d = 1.9 * c                            # course (row) spacing
-    pts = np.empty((N, 2))
-    rows = np.empty(N, dtype=int)
-    for n in range(1, N + 1):
-        rr = c * math.sqrt(n)
-        row = int(rr / d)
-        rows[n - 1] = row
-        # 70% snap toward the row centre keeps courses visible without
-        # making the generators exactly co-circular (Voronoi stays stable)
-        rr = 0.7 * (d * (row + 0.5)) + 0.3 * rr
-        aa = n * GOLDEN
-        pts[n - 1] = (rr * math.cos(aa), rr * math.sin(aa))
-    polys = []
-    for i, cl in voronoi_cells(pts):
-        base = HONEY if rows[i] % 2 == 0 else OCHRE
-        polys.append((cl, vary(rng, base, 10)))
     return polys, (-R, -R, R, R)
 
 
@@ -496,8 +456,6 @@ def coverage_report(polys, world, res=600):
 # like every other shape scheme. The hand-built rhombs meshes also get the
 # raster gap/overlap report (Voronoi = partition by construction).
 ACCEPTED = [
-    ("sunflower_soft", gen_sunflower_soft),
-    ("sunflower_rings", gen_sunflower_rings),
     ("sunflower_grande", gen_sunflower_grande),
     ("sunflower_grande_inverse", gen_sunflower_grande_inverse),
 ]

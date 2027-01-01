@@ -86,6 +86,6 @@ def test_layout_changes_group_outlines_but_not_tile_outlines():
 
 
 def test_labels_are_reproducible():
-    for shape in ("voronoi", "spectre", "girih", "sunflower_soft"):
+    for shape in ("voronoi", "spectre", "girih", "sunflower_grande"):
         a, b = (_engine()._group_cells(shape, W, H, S, 3) for _ in range(2))
         assert np.array_equal(a[1], b[1]) and np.array_equal(a[2], b[2])

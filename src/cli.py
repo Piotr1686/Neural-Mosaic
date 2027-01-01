@@ -31,6 +31,7 @@ _GROUT_PRESETS = ["thin", "medium", "thick"]   # mirrors src.grout.PRESETS
 from .grout import color_names as _grout_color_names
 from .grout import style_names as _grout_style_names
 from .font_groups import GROUP_LABELS
+from .library_dirs import PHOTO_CHOICES
 from .shape_groups import CLASSIC, layout_titles, resolve_layout
 _GROUT_STYLES = _grout_style_names()
 _GROUT_COLORS = _grout_color_names()
@@ -87,6 +88,11 @@ def _add_smart_args(p: argparse.ArgumentParser) -> None:
     sg.add_argument(
         "--shape", default="square", choices=_SMART_SHAPES, metavar="SHAPE",
         help="Tile geometry (default: square). Choices: " + ", ".join(_SMART_SHAPES),
+    )
+    sg.add_argument(
+        "--photos", default="all", choices=PHOTO_CHOICES, metavar="WHICH",
+        help="Photos to use: all | own (data/library_private) | downloaded "
+             "(everything else)  (default: all)",
     )
     sg.add_argument(
         "--scale", type=float, default=1.0, metavar="FLOAT",
@@ -331,6 +337,11 @@ def _load_smart_engine(args: argparse.Namespace, log: logging.Logger):
     if not engine.paths:
         log.error("Index loaded but contains no tiles — aborting.")
         sys.exit(1)
+    engine = engine.with_photos(args.photos)
+    if not engine.paths:
+        log.error("The index has no photos for --photos %s. Add some, then run: "
+                  "python -m src.indexer_smart", args.photos)
+        sys.exit(1)
     engine.settings["allow_mirror"] = args.mirror
     engine.settings["edge_aware"] = args.edge_aware
     log.info("SmartEngine ready. Tiles: %d", len(engine.paths))
@@ -434,6 +445,8 @@ def _batch_output_path(output_dir: Path, stem: str, args: argparse.Namespace) ->
     ext = ".png" if args.engine == "typo" else ".jpg"
     if args.engine == "smart":
         suffix = f"_{args.shape}"
+        if getattr(args, "photos", "all") != "all":
+            suffix += f"_{args.photos}"
         if getattr(args, "grout", None):
             suffix += f"_grout-{args.grout}"
             # level/style/colour in the name only when not the default, so

@@ -7,7 +7,7 @@ Neural-Mosaic is a desktop application that reconstructs photographs as high-res
 ```mermaid
 graph TD
     GUI["gui.py — CustomTkinter entry point"]
-    SmartEng["engine_smart.py — SmartEngine\n(LAB matrix matching, 49 tilings)"]
+    SmartEng["engine_smart.py — SmartEngine\n(LAB matrix matching, 47 tilings)"]
     TypoEng["engine_typo.py — TypoEngine\n(ink-density glyph matching)"]
     SmartIdx["indexer_smart.py — SmartIndexer\n(5×5 LAB grids → smart_index.pkl)"]
     TypoIdx["indexer_typo.py — GlyphIndexer\n(font scan → typo_index.pkl)"]
@@ -47,6 +47,7 @@ graph TD
 | `engine_typo.py` | Glyph mosaic engine. Maps each cell's mean brightness to the closest glyph by ink density; renders in `black_on_white` or `white_on_black` mode. |
 | `indexer_smart.py` | Encodes tile library as 5×5 LAB grids for seven tile proportions, plus four edge features (79 dimensions per proportion), and serialises to `data/smart_index.pkl`. |
 | `indexer_typo.py` | Pre-renders every glyph from every font in `assets/fonts/` and stores its normalised ink density in `data/typo_index.pkl`. |
+| `photo_io.py` | Opens photos the right way up (EXIF) and adds the user's own to the library as smaller copies. |
 | `photo_packs.py` | Downloads ready-made packs of COCO photos and records their licences. |
 | `i18n.py` | Interface languages: English texts in the code are the keys, one JSON table per other language. |
 | `downloader_v2.py` | Multi-source downloader with per-source polite delays, perceptual-hash deduplication, blur/uniform-colour quality filter, and resume support. |

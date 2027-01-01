@@ -242,8 +242,7 @@ def test_pebbles_covers_the_frame(w, h, base_s):
 
 
 _VORONOI_FAMILY = ["voronoi", "pebbles", "phyllotaxis",
-                   "sunflower_grande", "sunflower_grande_inverse",
-                   "sunflower_soft", "sunflower_rings"]
+                   "sunflower_grande", "sunflower_grande_inverse"]
 
 
 @pytest.mark.parametrize("name", _VORONOI_FAMILY)

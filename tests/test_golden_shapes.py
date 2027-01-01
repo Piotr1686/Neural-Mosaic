@@ -77,10 +77,6 @@ GOLDEN = {
     ("sunflower_grande", True): "05372f251353314e785675c085f8da9198de9856888754dc72e854df351601e8",
     ("sunflower_grande_inverse", False): "82d85824e427169a6f6cd462a6a130ba74ff06903c60d8b6fee8c81674bcc7ab",
     ("sunflower_grande_inverse", True): "54d5b0a2e49ba1587142b512d51eb4f8c8f367fac69b7815c82cb53b2425781f",
-    ("sunflower_soft", False): "85000501d75817af2c59517414da562bd14cff6eee925fb62187f4f41553674c",
-    ("sunflower_soft", True): "3173518a2a4f7ae502ba4a5b0dfeef3bef764beebadfa484ffea8c37ee8c1354",
-    ("sunflower_rings", False): "f65a7e5f81c4e75bd2e264a31038038a25effd05ee68b3ca31db2773dd47698d",
-    ("sunflower_rings", True): "8bfb06e0170a6c2719f8f0365e6ca9cf85d54ff6e368cc679bdd3ee942b56ba6",
     # rhombs family: log-spiral quad mesh, k solved from base_s (density scales
     # with tile_scale). Deterministic (no RNG), so these lock the first render.
     # S5 variable-cell shapes: uniform Voronoi (seeded RNG from dims -> stable

@@ -17,7 +17,7 @@
   <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Pobierz dla Windows</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Przybliż mozaikę 16K</strong></a> &nbsp;·&nbsp;
   <a href="#szybki-start"><strong>🚀 Szybki start</strong></a> &nbsp;·&nbsp;
-  <a href="#49-kształtów-kafelków"><strong>🔷 Wszystkie 49 kształtów</strong></a>
+  <a href="#47-kształtów-kafelków"><strong>🔷 Wszystkie 47 kształtów</strong></a>
 </p>
 
 <p align="center">
@@ -78,6 +78,8 @@ Potem w programie:
 3. Wybierz **Kształt kafelka**; jego wzór pojawi się od razu. **Pokaż podgląd** pokaże w nim Twoje zdjęcie.
 4. Wybierz folder zapisu i kliknij **UTWÓRZ MOZAIKĘ ZE ZDJĘĆ**.
 
+**Mozaika tylko z własnych zdjęć:** kliknij **Dodaj własne zdjęcia…**, potem **Utwórz / odśwież indeks**, a w polu **Zdjęcia w mozaice** wybierz **Tylko moje zdjęcia**. Program przechowuje mniejsze kopie i nie zmienia oryginałów. Najlepiej dodać kilka tysięcy zdjęć; przy mniejszej liczbie te same częściej się powtarzają.
+
 Program działa po polsku, angielsku, niemiecku i hiszpańsku (*Wygląd i język…*). Ok. 60% zdjęć w pakietach ma licencję **niekomercyjną**; jeśli chcesz sprzedawać wynik, zaznacz **Tylko wolne licencje**. [Więcej o zdjęciach i licencjach](docs/GUIDE.pl.md#budowanie-biblioteki-kafelków).
 
 <p align="center">
@@ -86,7 +88,7 @@ Program działa po polsku, angielsku, niemiecku i hiszpańsku (*Wygląd i język
 
 ## Dlaczego Neural-Mosaic?
 
-- **Nie tylko kwadraty.** 49 kształtów kafelków, od sześciokątów i puzzli po układy Penrose'a i spectre.
+- **Nie tylko kwadraty.** 47 kształtów kafelków, od sześciokątów i puzzli po układy Penrose'a i spectre.
 - **Dwa programy w jednym.** Mozaiki ze zdjęć oraz obrazy z liter, symboli i pism starożytnych.
 - **Twoje zdjęcia zostają u Ciebie.** Wszystko liczy Twój komputer, bez konta i bez abonamentu.
 - **Darmowy i otwarty.** Bez znaku wodnego i bez płatnej wersji; kod na licencji MIT.
@@ -139,12 +141,12 @@ Drugi silnik używa znaków zamiast zdjęć: gęste tworzą cienie, lekkie świa
 </p>
 <p align="center"><em>Po lewej cały obraz, po prawej znaki z bliska. Od góry: pisma starożytne w bieli na czerni, symbole, pismo odręczne.</em></p>
 
-## 49 kształtów kafelków
+## 47 kształtów kafelków
 
 Od zwykłych kwadratów po fraktale i spirale słonecznika. Każdy kształt można też zebrać w większe grupy i obrysować fugą w 12 stylach, od cienkiej linii po neon i pęknięcia wypełnione złotem.
 
 <p align="center">
-  <img src="assets/readme/shapes.png" width="100%" alt="Wszystkie 49 kształtów kafelków z nazwami" />
+  <img src="assets/readme/shapes.png" width="100%" alt="Wszystkie 47 kształtów kafelków z nazwami" />
 </p>
 
 ### Dlaczego spectre?
@@ -157,7 +159,7 @@ Dla programistów: Python, NumPy i OpenCV, bez sieci neuronowej w silnikach. Czt
 
 - **Każdy kafelek jest porównywany z całą biblioteką.** 455 000 zdjęć po 75 cech koloru, w jednym mnożeniu macierzy float32 na procesorze. Mozaika 16K powstaje na laptopie w 4,7 minuty.
 - **Pamięć zmniejszona z 10 GB do 4 GB** w 16K bez zmiany ani jednego piksela: najpierw pomiar, potem poprawka pod niezmiennikiem. [Studium przypadku](docs/ENGINEERING.pl.md#inżynieria-wydajności--zejście-z-10-gb-do-4-gb-przy-16k).
-- **Dokładne kafelkowania.** Układy Penrose'a, girih, hiperboliczne i spectre są obliczane, a nie rysowane; testy sprawdzają, że nie zostawiają dziur, a wszystkich 49 pilnują sumy kontrolne co do piksela.
+- **Dokładne kafelkowania.** Układy Penrose'a, girih, hiperboliczne i spectre są obliczane, a nie rysowane; testy sprawdzają, że nie zostawiają dziur, a wszystkich 47 pilnują sumy kontrolne co do piksela.
 - **Różnorodność bez złych kolorów.** Kara za powtórzenie zdjęcia działa tylko w stałym budżecie koloru, więc czyste niebo pozostaje czyste.
 
 Ok. 1000 automatycznych testów. Bez chmury i bez telemetrii.

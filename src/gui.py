@@ -11,7 +11,6 @@ Provides three tabs:
 import os
 import pickle
 import sys
-import shutil
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
 from .app_paths import USER_DIR, enter_user_dir, open_folder
@@ -43,17 +42,24 @@ from .i18n import (current_language, languages, retranslate,
 from . import indexer_typo
 from .indexer_smart import SmartIndexer, LIBRARY_DIRS
 from .library_dirs import PACK_DIR
+from .photo_io import PhotoImporter, upright
 from .photo_packs import LICENCE_FILE, PACK_SIZES, PHOTO_KB, PackDownloader
 from .font_groups import GROUP_LABELS
 from .theme_apply import ThemeApplier, set_role
 from .themes import THEMES, get_theme, thumbnail
 from .ui_prefs import load_prefs, save_prefs
-from .downloader_v2 import DEFAULT_OUTPUT_DIR
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
 
 STARTER_TARGET = 500
+
+# Menu text -> SmartEngine.with_photos() choice.
+_PHOTO_CHOICES = {
+    "All photos": "all",
+    "My own photos only": "own",
+    "Downloaded photos only": "downloaded",
+}
 
 # Grout level labels, indexed 1..3 to match src.grout level ids. The wording
 # names the STRUCTURE, not the number, because the number alone reads backwards
@@ -589,6 +595,13 @@ class App(ctk.CTk):
         self.btn_input_p = ctk.CTkButton(frame, text="Select Input Image", command=self.select_input_p)
         self.btn_input_p.pack(pady=10)
 
+        ctk.CTkLabel(frame, text="Photos in the Mosaic").pack(pady=(10, 0))
+        self.menu_photos = ctk.CTkOptionMenu(
+            frame, width=220,
+            values=["All photos", "My own photos only", "Downloaded photos only"])
+        self.menu_photos.set("All photos")
+        self.menu_photos.pack(pady=5)
+
         ctk.CTkLabel(frame, text="Output Resolution").pack(pady=(10, 0))
         self.seg_res_p = ctk.CTkSegmentedButton(frame, values=["2K", "4K", "8K", "16K"])
         self.seg_res_p.set("8K")
@@ -610,7 +623,7 @@ class App(ctk.CTk):
         )
         self.combo_shape.set("")
         self.combo_shape.pack(pady=5)
-        # 50 shapes do not fit on screen as one column — open them as two.
+        # The shapes do not fit on screen as one column — open them as two.
         _spread_dropdown_columns(self.combo_shape, columns=2)
 
         self.check_mirror = ctk.CTkCheckBox(
@@ -1182,6 +1195,10 @@ class App(ctk.CTk):
         if not self.combo_shape.get():
             self._say(self.lbl_preview_status_p, "Select a Tile Shape first")
             return
+        engine = self._engine_for_choice()
+        if engine is None:
+            self._say(self.lbl_preview_status_p, "No such photos in the index")
+            return
         # allow_mirror / edge_aware affect matching but render_preview reads them
         # from engine.settings (not kwargs). Sync from the checkboxes here, on the
         # main thread before the debounced render fires, so the preview reflects
@@ -1202,7 +1219,7 @@ class App(ctk.CTk):
         self._say(self.lbl_preview_status_p, "Rendering preview...")
         self._rendering_p = True
         self._preview_smart.request(
-            self.smart_engine,
+            engine,
             self.path_p,
             short_edge=short_edge,
             params=params,
@@ -1403,7 +1420,7 @@ class App(ctk.CTk):
 
         One download at a time: the buttons are off until it ends.
         """
-        buttons = self._pack_btns
+        buttons = [*self._pack_btns, self.btn_import]
 
         def _begin():
             for btn in buttons:
@@ -1487,17 +1504,41 @@ class App(ctk.CTk):
         )
         if not paths:
             return
-        dest = DEFAULT_OUTPUT_DIR
-        dest.mkdir(parents=True, exist_ok=True)
-        copied = 0
-        for p in paths:
-            src = Path(p)
-            target = dest / src.name
-            if not target.exists():
-                shutil.copy2(src, target)
-                copied += 1
-        self.log("Imported {copied} photos to {dest}", copied=copied, dest=dest)
-        self._check_library_status()
+
+        def _progress(done, total):
+            self.after(0, lambda: self.progress_dl.set(done / total))
+
+        def _determinate():
+            self.progress_dl.stop()
+            self.progress_dl.configure(mode="determinate")
+            self.progress_dl.set(0)
+
+        def _work():
+            job = PhotoImporter(paths)
+            job.on_progress = _progress
+            self._active_dl = job
+            self.after(0, _determinate)
+            added = job.run()
+            self.log("Your photos added: {n}. They are smaller copies; the originals "
+                     "were not changed.", n=added)
+            if job.already:
+                self.log("Already in the library: {n}", n=job.already)
+            if job.failed:
+                self.log("Could not be read: {n} ({names})", n=len(job.failed),
+                         names=", ".join(job.failed[:5]))
+            if added:
+                self.log("Now click 'Update / Create Index' to use them.")
+        self._run_download(_work)
+
+    def _engine_for_choice(self):
+        """The engine with the photos chosen in the menu, or None if it has none."""
+        engine = self.smart_engine.with_photos(
+            _PHOTO_CHOICES[to_english(self.menu_photos.get())])
+        if engine.paths:
+            return engine
+        self.log("The index has no such photos. Add them, click 'Update / Create "
+                 "Index', or choose 'All photos'.")
+        return None
 
     def log(self, msg, **values):
         # stdout is mirrored into the sidebar console by _TextboxStream, so a
@@ -1651,6 +1692,10 @@ class App(ctk.CTk):
         if not self.combo_shape.get():
             self.log("Error: Select a Tile Shape first!")
             return
+        engine = self._engine_for_choice()
+        if engine is None:
+            return
+        photos = _PHOTO_CHOICES[to_english(self.menu_photos.get())]
         out = self._get_auto_filename("Smart", ".jpg")
         if not out:
             return
@@ -1687,7 +1732,7 @@ class App(ctk.CTk):
 
         def _run():
             try:
-                self.smart_engine.create_mosaic(
+                engine.create_mosaic(
                     input_path, out, res, shape,
                     tile_scale=scale, border_mode=border_mode,
                     blend_strength=blend_strength, tint_strength=tint_strength,
@@ -1702,10 +1747,10 @@ class App(ctk.CTk):
                 if save_settings:
                     # What the engine really used: it drops edge-aware on a
                     # 75-dim index.
-                    edge_aware, mirror = self.smart_engine._resolve_matching_modes()
+                    edge_aware, mirror = engine._resolve_matching_modes()
                     path = write_render_settings(
                         out, input_path=input_path, resolution=res,
-                        tile_scale=scale, shape=shape,
+                        tile_scale=scale, shape=shape, photos=photos,
                         mirror=mirror, edge_aware=edge_aware,
                         border_mode=border_mode, grout_preset=grout_preset,
                         grout_level=grout_level, grout_style=grout_style,
@@ -2033,6 +2078,7 @@ class App(ctk.CTk):
                 arr = np.array(thumb.convert("L"), dtype=np.float32)
         else:
             with Image.open(src) as img:
+                img = upright(img)
                 img.thumbnail((_THUMB_CACHE_PX, _THUMB_CACHE_PX), Image.LANCZOS)
                 rgb = img.convert("RGB")
                 rgb.save(dest, "JPEG", quality=85)

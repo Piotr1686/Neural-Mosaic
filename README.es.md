@@ -17,7 +17,7 @@
   <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Descargar para Windows</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Amplía un mosaico 16K</strong></a> &nbsp;·&nbsp;
   <a href="#inicio-rápido"><strong>🚀 Inicio rápido</strong></a> &nbsp;·&nbsp;
-  <a href="#49-formas-de-tesela"><strong>🔷 Las 49 formas de tesela</strong></a>
+  <a href="#47-formas-de-tesela"><strong>🔷 Las 47 formas de tesela</strong></a>
 </p>
 
 <p align="center">
@@ -78,6 +78,8 @@ Después, en el programa:
 3. Elige una **Forma de la tesela**; su patrón aparece al momento. **Crear vista previa** muestra tu foto con ella.
 4. Elige la carpeta de salida y pulsa **CREAR MOSAICO DE FOTOS**.
 
+**Un mosaico solo con tus fotos:** pulsa **Importar tus fotos…**, después **Crear / actualizar índice**, y en **Fotos en el mosaico** elige **Solo mis fotos**. El programa guarda copias más pequeñas y no modifica los originales. Lo ideal son unos miles de fotos; con menos, las mismas se repiten más a menudo.
+
 El programa habla español, inglés, polaco y alemán (*Apariencia e idioma…*). Cerca del 60 % de las fotos de los paquetes tienen licencia **no comercial**; si piensas vender el resultado, marca **Solo licencias libres**. [Más sobre fotos y licencias (en inglés)](docs/GUIDE.md#building-the-tile-library).
 
 <p align="center">
@@ -86,7 +88,7 @@ El programa habla español, inglés, polaco y alemán (*Apariencia e idioma…*)
 
 ## ¿Por qué Neural-Mosaic?
 
-- **Más que cuadrados.** 49 formas de tesela, desde hexágonos y piezas de puzle hasta patrones de Penrose y el spectre.
+- **Más que cuadrados.** 47 formas de tesela, desde hexágonos y piezas de puzle hasta patrones de Penrose y el spectre.
 - **Dos programas en uno.** Mosaicos de fotos, e imágenes hechas con letras, símbolos y escrituras antiguas.
 - **Tus fotos se quedan contigo.** Todo se calcula en tu propio ordenador, sin cuenta y sin suscripción.
 - **Gratuito y abierto.** Sin marca de agua ni versión de pago; el código tiene licencia MIT.
@@ -139,12 +141,12 @@ El segundo motor usa caracteres en lugar de fotos: los densos forman las sombras
 </p>
 <p align="center"><em>A la izquierda, la imagen completa; a la derecha, los caracteres de cerca. De arriba abajo: escrituras antiguas en blanco sobre negro, símbolos y letra manuscrita.</em></p>
 
-## 49 formas de tesela
+## 47 formas de tesela
 
 Desde simples cuadrados hasta fractales y las espirales de un girasol. Cualquiera se puede reunir también en grupos mayores y contornear con juntas de 12 estilos, desde una línea fina hasta neón y grietas rellenas de oro.
 
 <p align="center">
-  <img src="assets/readme/shapes.png" width="100%" alt="Las 49 formas de tesela con sus nombres" />
+  <img src="assets/readme/shapes.png" width="100%" alt="Las 47 formas de tesela con sus nombres" />
 </p>
 
 ### ¿Por qué el spectre?
@@ -157,7 +159,7 @@ Para programadores: Python, NumPy y OpenCV, sin red neuronal en los motores. Cua
 
 - **Cada tesela se compara con toda la biblioteca.** 455 000 fotos con 75 rasgos de color cada una, en un solo producto de matrices float32 en la CPU. Un mosaico 16K tarda 4,7 minutos en un portátil.
 - **Memoria reducida de 10 GB a 4 GB** en 16K sin cambiar ni un píxel: primero medir y luego corregir bajo un invariante. [El caso práctico (en inglés)](docs/ENGINEERING.md#performance-engineering--taking-16k-from-10-gb-to-4-gb).
-- **Teselados exactos.** Los patrones de Penrose, girih, hiperbólicos y spectre se calculan, no se dibujan; las pruebas comprueban que no dejan huecos, y sumas de control exactas al píxel protegen los 49.
+- **Teselados exactos.** Los patrones de Penrose, girih, hiperbólicos y spectre se calculan, no se dibujan; las pruebas comprueban que no dejan huecos, y sumas de control exactas al píxel protegen los 47.
 - **Variedad sin colores equivocados.** Repetir una foto se penaliza solo dentro de un margen de color fijo, así que un cielo limpio sigue limpio.
 
 Unas 1000 pruebas automáticas. Sin nube ni telemetría.

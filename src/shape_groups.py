@@ -28,8 +28,7 @@ import cv2
 import numpy as np
 from scipy.spatial import cKDTree
 
-SUNFLOWERS = ("sunflower_grande", "sunflower_grande_inverse", "sunflower_rings",
-              "sunflower_soft", "phyllotaxis")
+SUNFLOWERS = ("sunflower_grande", "sunflower_grande_inverse", "phyllotaxis")
 RADIAL = SUNFLOWERS + ("voderberg", "rosette_fractal", "nautilus")
 QUASI = ("ammann_beenker", "girih", "penrose", "penrose_p2")
 CLASSIC = ("square", "triangle", "hexagon", "kites", "poincare", "penrose")
@@ -45,7 +44,7 @@ DEFAULT_LAYOUT = {
     "rectangle_3x1": 2, "rhombitrihex": 1, "romb": 3, "rosette": 3,
     "rosette_fractal": 2, "scales": 2, "sierpinski": 2, "spectre": 3,
     "square": 0, "stagger_tri": 2, "sunflower_grande": 2,
-    "sunflower_grande_inverse": 3, "sunflower_rings": 1, "sunflower_soft": 3,
+    "sunflower_grande_inverse": 3,
     "triangle": 3, "truchet": 1, "truchet_hex": 1, "trunc_hex": 3,
     "trunc_square": 2, "voderberg": 2, "voronoi": 3, "weave": 1,
 }
