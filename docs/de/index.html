@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neural-Mosaic — Fotomosaike in 16K mit 47 Kachelformen</title>
+  <meta name="description" content="Kostenloses Programm, das jedes Foto aus Tausenden Fotos oder Schriftzeichen neu zusammensetzt, bis 16K: 47 Kachelformen, Auswahl nach Farbe, stufenloses Zoomen." />
+  <link rel="canonical" href="https://piotr1686.github.io/Neural-Mosaic/de/" />
+  <link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/" />
+  <link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/pl/" />
+  <link rel="alternate" hreflang="de" href="https://piotr1686.github.io/Neural-Mosaic/de/" />
+  <link rel="alternate" hreflang="es" href="https://piotr1686.github.io/Neural-Mosaic/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://piotr1686.github.io/Neural-Mosaic/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Piotr Lazowski" />
+  <meta name="keywords" content="Fotomosaik, Mosaik aus Fotos, Fotomosaik erstellen, Fotomosaik Programm kostenlos, Bild aus vielen Fotos, 16K Mosaik, Spectre Kachel, Bild aus Buchstaben" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Neural-Mosaic" />
+  <meta property="og:title" content="Neural-Mosaic — Fotomosaike in 16K mit 47 Kachelformen" />
+  <meta property="og:description" content="Setze jedes Foto aus Tausenden Fotos oder Schriftzeichen neu zusammen, bis 16K: auf Quadraten, Sechsecken oder der Spectre-Kachel." />
+  <meta property="og:url" content="https://piotr1686.github.io/Neural-Mosaic/de/" />
+  <meta property="og:image" content="https://piotr1686.github.io/Neural-Mosaic/img/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ein Papagei als Mosaik aus Spectre-Kacheln; die Lupe zeigt, dass jede Kachel ein eigenes Foto ist" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Neural-Mosaic — Fotomosaike in 16K mit 47 Kachelformen" />
+  <meta name="twitter:description" content="Setze jedes Foto aus Tausenden Fotos oder Schriftzeichen neu zusammen, auch mit der Spectre-Kachel." />
+  <meta name="twitter:image" content="https://piotr1686.github.io/Neural-Mosaic/img/og-cover.jpg" />
+
+  <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="apple-touch-icon" href="../img/logo.png" />
+  <link rel="stylesheet" href="../style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Neural-Mosaic",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "description": "Programm, das ein Foto aus Tausenden Fotos oder Schriftzeichen neu zusammensetzt, bis 16K, mit 47 Kachelformen.",
+    "url": "https://piotr1686.github.io/Neural-Mosaic/de/",
+    "inLanguage": "de",
+    "codeRepository": "https://github.com/Piotr1686/Neural-Mosaic",
+    "programmingLanguage": "Python",
+    "license": "https://opensource.org/licenses/MIT",
+    "image": "https://piotr1686.github.io/Neural-Mosaic/img/og-cover.jpg",
+    "author": { "@type": "Person", "name": "Piotr Lazowski" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand"><img src="../img/logo.png" width="28" height="28" alt="" />NEURAL-MOSAIC</span>
+  <nav>
+    <a href="#gallery">Galerie</a>
+    <a href="#how">So funktioniert es</a>
+    <a href="#tilings">Kachelformen</a>
+    <a href="#writeups">Artikel</a>
+    <a href="https://github.com/Piotr1686/Neural-Mosaic">GitHub</a>
+  </nav>
+  <div class="langs" role="navigation" aria-label="Sprache">
+    <a href="../" lang="en" hreflang="en">English</a>
+    <a href="../pl/" lang="pl" hreflang="pl">Polski</a>
+    <strong lang="de">Deutsch</strong>
+    <a href="../es/" lang="es" hreflang="es">Español</a>
+  </div>
+</div>
+
+<header class="hero wrap">
+  <h1>Ein Bild aus Tausenden Fotos</h1>
+  <p class="lede">
+    Neural-Mosaic ist ein kostenloses Open-Source-Programm, das jedes Bild in ein Mosaik mit bis zu <strong>16K</strong> verwandelt: aus Fotos oder aus Schriftzeichen, auf einer von <strong>47 Kachelformen</strong>, vom einfachen Quadrat bis zum Spectre.
+  </p>
+  <div class="cta-row">
+    <a class="cta" href="../viewer.html">In ein 16K-Mosaik zoomen</a>
+    <a class="cta ghost" href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest">Für Windows herunterladen</a>
+    <a class="cta ghost" href="https://github.com/Piotr1686/Neural-Mosaic">Quellcode auf GitHub</a>
+  </div>
+  <figure>
+    <img src="../img/hero.jpg" width="1400" height="788"
+         alt="Ein Papagei als Mosaik aus Spectre-Kacheln, mit einer Lupe, die zeigt, dass jede unregelmäßige Kachel ein anderes Foto ist" />
+    <figcaption>Ein Mosaik aus Spectre-Kacheln. Unter der Lupe ein Ausschnitt in voller Auflösung: Jede Kachel ist ein eigenes Foto.</figcaption>
+  </figure>
+</header>
+
+<main>
+
+<section id="what" class="prose">
+  <h2>Was das Programm macht</h2>
+  <p>
+    Ein Fotomosaik teilt ein Bild in Kacheln und füllt jede mit dem Foto, dessen Farben dort am besten passen. Von Weitem sieht man das ursprüngliche Bild, aus der Nähe Tausende einzelne Fotos. Neural-Mosaic macht das in Druckauflösung und lässt dich zwei Dinge wählen: die <em>Form der Kacheln</em> und <em>woraus sie bestehen</em>. Auch eine schöne Geschenkidee: das Porträt eines Menschen aus seinen eigenen Fotos.
+  </p>
+  <ul class="specs">
+    <li><span class="k">Größtes Bild</span><span class="v">16K · 133 MP</span></li>
+    <li><span class="k">Kacheln</span><span class="v">47 Formen</span></li>
+    <li><span class="k">Auswahl</span><span class="v">5×5 CIELAB</span></li>
+    <li><span class="k">Lizenz</span><span class="v">MIT · kostenlos</span></li>
+  </ul>
+</section>
+
+<section id="gallery" class="wrap">
+  <h2>Galerie</h2>
+  <p class="prose" style="padding:0">
+    Drei Mosaike in 16K und zwei in 8K kannst du im Browser ansehen und stufenlos vom ganzen Bild bis zur einzelnen Kachel zoomen.
+  </p>
+  <div class="grid-3">
+    <figure>
+      <img src="../img/ex-source.jpg" width="700" height="394" loading="lazy"
+           alt="Das Foto eines Papageis, aus dem das Mosaik entstand" />
+      <figcaption>Das Ausgangsfoto</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/ex-square.jpg" width="900" height="506" loading="lazy"
+           alt="Derselbe Papagei als Mosaik aus Quadraten" />
+      <figcaption>Quadrate: der Klassiker</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/ex-spectre.jpg" width="900" height="506" loading="lazy"
+           alt="Derselbe Papagei aus unregelmäßigen Spectre-Kacheln" />
+      <figcaption>Spectre: kein wiederkehrendes Raster</figcaption>
+    </figure>
+  </div>
+  <div class="grid-2" style="margin-top:18px">
+    <figure>
+      <img src="../img/ex-detail.jpg" width="700" height="700" loading="lazy"
+           alt="Nahaufnahme eines Mosaiks: In jeder unregelmäßigen Kachel steckt ein anderes Foto" />
+      <figcaption>Im Maßstab 1:1 ist jede Kachel ein eigenes Foto</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/ex-symbol.jpg" width="900" height="506" loading="lazy"
+           alt="Derselbe Papagei aus weißen Zeichen alter Schriften auf schwarzem Grund" />
+      <figcaption>Die zweite Engine: Zeichen statt Fotos</figcaption>
+    </figure>
+  </div>
+  <p style="text-align:center; margin-top:32px">
+    <a class="cta" href="../viewer.html">Die 16K-Mosaike ansehen &rarr;</a>
+  </p>
+</section>
+
+<section id="how" class="prose">
+  <h2>Wie die Fotos ausgewählt werden</h2>
+  <p>
+    Von jedem Foto bleibt ein <strong>5×5-Raster aus mittleren CIELAB-Farben</strong>, also 75 Zahlen. CIELAB statt RGB, weil der Abstand in diesem Farbraum dem entspricht, wie verschieden zwei Farben <em>für das Auge aussehen</em>, und nicht nur, wie weit ihre Zahlenwerte auseinanderliegen. Jede Kachel wird mit der ganzen Bibliothek verglichen.
+  </p>
+  <p>
+    Ein 5×5-Raster statt einer einzigen Durchschnittsfarbe macht viel aus: Ein Foto passt auch in der Verteilung von Hell und Dunkel, sodass Kanten und Verläufe erhalten bleiben und nicht zu einfarbigen Flächen werden. Der optionale <strong>Kantenabgleich</strong> berücksichtigt zusätzlich die Helligkeit der vier Ränder; das hilft bei Bildern mit klaren Linien.
+  </p>
+  <p>
+    Käme überall das am besten passende Foto zum Einsatz, würde sich dasselbe sichtbar häufen. Deshalb senkt häufige Verwendung die Bewertung eines Fotos, und in der Nähe darf dasselbe nicht noch einmal vorkommen. Bei nicht rechteckigen Kacheln zählt nur, was darin wirklich zu sehen ist: Ein Dreieck wird nicht nach dem beurteilt, was außerhalb liegt.
+  </p>
+
+  <h3>Mosaike in 16K</h3>
+  <p>
+    Ein 16K-Mosaik hat rund 133 Megapixel und viele Tausend Kacheln. Die Formen werden als Polygone gespeichert und erst beim Einfügen gezeichnet, und der Farbvergleich ist ein einziges Matrixprodukt; so genügen selbst bei 455.000 Fotos etwa 4 GB Arbeitsspeicher. Das fertige Mosaik lässt sich auch als <strong>Webseite zum Hineinzoomen (DZI)</strong> exportieren, wie die Galerie hier.
+  </p>
+</section>
+
+<section id="tilings" class="prose">
+  <h2>47 Kachelformen</h2>
+  <p>
+    Die Form ist kein Filter, der am Ende darübergelegt wird: Die Fotos werden von Anfang an passend dazu ausgewählt. Jedes Muster füllt das Bild exakt, ohne Lücken und Überlappungen, und pixelgenaue Tests sichern alle 47, sodass sich jedes Ergebnis wiederholen lässt.
+  </p>
+  <p>
+    Es gibt einfache Raster (Quadrate, Sechsecke, Ziegelmauer), klassische Parkettierungen (Kairo-Fünfecke, Windräder, Muster aus Sechsecken und Dreiecken), aperiodische Muster (Penrose P2 und P3, Ammann–Beenker, Girih, Spectre) sowie fraktale und organische Formen (Koch-Flocke, Sierpiński-Dreieck, Gosper- und Drachenkurve, Voronoi-Zellen, Sonnenblumenspiralen, die hyperbolische Poincaré-Scheibe).
+  </p>
+  <ul class="chips">
+    <li>ammann_beenker</li><li>braid</li><li>brick_wall</li><li>cairo</li>
+    <li>dragon</li><li>escher_hex</li><li>floret</li><li>gereh</li><li>girih</li>
+    <li>gosper</li><li>hexagon</li><li>hexagon_romb</li><li>kites</li><li>koch_island</li>
+    <li>koch_snowflake</li><li>moire</li><li>nautilus</li><li>pebbles</li><li>penrose</li>
+    <li>penrose_p2</li><li>phyllotaxis</li><li>pinwheel</li><li>poincare</li>
+    <li>puzzle_classic</li><li>puzzle_hex</li><li>puzzle_ribbon</li><li>pythagorean</li>
+    <li>rectangle_3x1</li><li>rhombitrihex</li><li>romb</li><li>rosette</li>
+    <li>rosette_fractal</li><li>scales</li><li>sierpinski</li><li>spectre</li><li>square</li>
+    <li>stagger_tri</li><li>sunflower_grande</li><li>sunflower_grande_inverse</li>
+    <li>triangle</li><li>truchet</li>
+    <li>truchet_hex</li><li>trunc_hex</li><li>trunc_square</li><li>voderberg</li>
+    <li>voronoi</li><li>weave</li>
+  </ul>
+  <h3>Fugen</h3>
+  <p>
+    Jedes Muster lässt sich mit Fugen zeichnen, den Linien zwischen den Kacheln, die die Form besser sichtbar machen. Breite, Farbe und Stil sind wählbar, und umrandet werden einzelne Kacheln, Gruppen oder noch größere Supergruppen.
+  </p>
+</section>
+
+<section id="typo" class="prose">
+  <h2>Bilder aus Schrift</h2>
+  <p>
+    Die zweite Engine nutzt <strong>Schriftzeichen</strong> statt Fotos. Das Programm misst, wie dicht jedes Zeichen ist, und setzt es dorthin, wo das Bild die passende Helligkeit hat; so entsteht ein Porträt nur aus Buchstaben und Symbolen. Sieben Gruppen sind dabei, darunter chinesische und japanische Schrift, ägyptische Hieroglyphen, Keilschrift, Arabisch und verzierte lateinische Schriften. Außer dem einen Ausgangsfoto brauchst du dafür keine Bilder.
+  </p>
+</section>
+
+<section id="get" class="prose">
+  <h2>Selbst ausprobieren</h2>
+  <p>
+    Unter Windows 11 genügt es, <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest">das Installationsprogramm herunterzuladen</a>; Python ist nicht nötig. Das Programm ist kostenlos (MIT-Lizenz), spricht Deutsch, Englisch, Polnisch und Spanisch und lässt sich auch über die Kommandozeile bedienen. So startest du es aus dem Quellcode (Python 3.10 bis 3.12):
+  </p>
+  <pre><code>git clone https://github.com/Piotr1686/Neural-Mosaic.git
+cd Neural-Mosaic
+pip install -r requirements.txt
+
+# Programmfenster
+python -m src.gui
+
+# oder direkt über die Kommandozeile
+python -m src.cli render input/portrait.jpg --engine smart --shape spectre --res 16K</code></pre>
+  <p>
+    Für das Mosaik braucht es Fotos: Nimm eigene oder lade im Programm ein fertiges Paket mit 5.000 oder 20.000 herunter. Die Farben werden nur einmal gemessen, weitere Mosaike starten also schnell. Die vollständige Anleitung und die Voraussetzungen stehen in der <a href="https://github.com/Piotr1686/Neural-Mosaic/blob/main/README.de.md">README auf Deutsch</a>.
+  </p>
+</section>
+
+<section id="stack" class="prose">
+  <h2>Womit es gebaut ist</h2>
+  <p>
+    Trotz des Namens steckt in den Engines kein neuronales Netz, und eine Grafikkarte ist nicht nötig. Alles rechnet gewöhnliches Python auf dem Prozessor:
+  </p>
+  <ul>
+    <li><strong>NumPy</strong> — vergleicht jede Kachel mit der ganzen Bibliothek in einem einzigen float32-Matrixprodukt.</li>
+    <li><strong>SciPy</strong> — findet benachbarte Kacheln, damit dasselbe Foto nicht nebeneinander landet, und erzeugt die organischen Voronoi-Muster.</li>
+    <li><strong>scikit-image</strong> — rechnet Farben von RGB in CIELAB um.</li>
+    <li><strong>Pillow</strong> — zeichnet Formen und Zeichen und setzt das fertige Bild zusammen.</li>
+    <li><strong>fontTools</strong> — prüft, welche Zeichen eine Schriftart wirklich enthält.</li>
+    <li><strong>CustomTkinter</strong> — das Programmfenster.</li>
+    <li><strong>pytest</strong> — Tests, die das Ergebnis Pixel für Pixel sichern.</li>
+  </ul>
+</section>
+
+<section id="writeups" class="prose">
+  <h2>Artikel</h2>
+  <ul class="post-list">
+    <li>
+      <h3><a href="../posts/aperiodic-monotile-mosaic.html">Fotomosaike auf einer aperiodischen Kachel</a> (Englisch)</h3>
+      <p>
+        Was die Spectre-Kachel ist, warum ein Muster ohne regelmäßige Wiederholung besser zu einem Mosaik passt als Quadrate und wie das Programm es aufbaut.
+      </p>
+    </li>
+    <li>
+      <h3><a href="https://github.com/Piotr1686/Neural-Mosaic/blob/main/docs/ENGINEERING.md">Unter der Haube</a> (Englisch)</h3>
+      <p>Algorithmen, Leistung und Aufbau des Programms.</p>
+    </li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>
+    Neural-Mosaic — MIT-Lizenz ·
+    <a href="https://github.com/Piotr1686/Neural-Mosaic">github.com/Piotr1686/Neural-Mosaic</a>
+  </p>
+</footer>
+
+</body>
+</html>

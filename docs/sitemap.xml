@@ -4,9 +4,46 @@
 
   <url>
     <loc>https://piotr1686.github.io/Neural-Mosaic/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/pl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://piotr1686.github.io/Neural-Mosaic/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://piotr1686.github.io/Neural-Mosaic/es/"/>
+  </url>
+
+  <url>
+    <loc>https://piotr1686.github.io/Neural-Mosaic/pl/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/pl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://piotr1686.github.io/Neural-Mosaic/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://piotr1686.github.io/Neural-Mosaic/es/"/>
+  </url>
+
+  <url>
+    <loc>https://piotr1686.github.io/Neural-Mosaic/de/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/pl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://piotr1686.github.io/Neural-Mosaic/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://piotr1686.github.io/Neural-Mosaic/es/"/>
+  </url>
+
+  <url>
+    <loc>https://piotr1686.github.io/Neural-Mosaic/es/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/pl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://piotr1686.github.io/Neural-Mosaic/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://piotr1686.github.io/Neural-Mosaic/es/"/>
   </url>
 
   <url>

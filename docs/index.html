@@ -7,6 +7,11 @@
   <meta name="google-site-verification" content="HxDB8m1MKHzHx1P_M2NCHiGJ2SVfxxcip1Qd3vB1HBc" />
   <meta name="description" content="Open-source desktop app that rebuilds any photograph as a 16K photomosaic from thousands of images or glyphs — 47 tilings, CIELAB matching, deep zoom." />
   <link rel="canonical" href="https://piotr1686.github.io/Neural-Mosaic/" />
+  <link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/" />
+  <link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/pl/" />
+  <link rel="alternate" hreflang="de" href="https://piotr1686.github.io/Neural-Mosaic/de/" />
+  <link rel="alternate" hreflang="es" href="https://piotr1686.github.io/Neural-Mosaic/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://piotr1686.github.io/Neural-Mosaic/" />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="Piotr Lazowski" />
   <meta name="keywords" content="photomosaic generator, photo mosaic software, 16K mosaic, aperiodic monotile, spectre tiling, CIELAB colour matching, typographic mosaic, Python desktop app, generative art" />
@@ -58,6 +63,12 @@
     <a href="#writeups">Write-ups</a>
     <a href="https://github.com/Piotr1686/Neural-Mosaic">GitHub</a>
   </nav>
+  <div class="langs" role="navigation" aria-label="Language">
+    <strong lang="en">English</strong>
+    <a href="pl/" lang="pl" hreflang="pl">Polski</a>
+    <a href="de/" lang="de" hreflang="de">Deutsch</a>
+    <a href="es/" lang="es" hreflang="es">Español</a>
+  </div>
 </div>
 
 <header class="hero wrap">
@@ -87,8 +98,7 @@
   <p>
     A photomosaic works by dividing a target picture into cells and filling each one with the
     library image whose colour best matches that part of the target. Step back and you see the
-    original photograph; step in and it dissolves into hundreds of thousands of individual
-    pictures. Neural-Mosaic does this at print resolution and gives you control over the two
+    original photograph; step in and it dissolves into thousands of individual pictures. Neural-Mosaic does this at print resolution and gives you control over the two
     things most mosaic tools fix for you: the <em>geometry of the cells</em> and the
     <em>material they are made of</em>. It sits where image processing meets generative art:
     the colour matching is measured, the tessellation is yours to choose.
@@ -154,8 +164,7 @@
     Using a 5×5 grid rather than one average colour matters: a tile is chosen because its
     internal layout of light and dark agrees with that part of the target, so edges and gradients
     running through a cell survive instead of being flattened into a single block of colour. An
-    optional <strong>edge-aware</strong> mode extends the fingerprint to 79 dimensions with
-    gradient information for targets with strong linework.
+    optional <strong>edge-aware</strong> mode extends the fingerprint to 79 dimensions with the brightness along the four edges, for targets with strong linework.
   </p>
   <p>
     Picking the single closest tile everywhere would produce visible clumps of the same
@@ -167,10 +176,9 @@
 
   <h3>Rendering at 16K</h3>
   <p>
-    A 16K render is roughly 133 megapixels and hundreds of thousands of tile placements. Cell
+    A 16K render is roughly 133 megapixels and many thousands of tiles. Cell
     masks are stored as polygons and rasterised lazily at composite time rather than being held
-    in memory, and the distance computation runs as a single float32 matrix product, which keeps
-    peak memory under 4 GB — comfortably inside a laptop's RAM. Finished mosaics can be exported
+    in memory, and the distance computation runs as a single float32 matrix product, which keeps peak memory at about 4 GB even with 455,000 photos. Finished mosaics can be exported
     as <strong>Deep Zoom (DZI)</strong> pyramids, which is exactly what the viewer on this site
     serves.
   </p>
@@ -226,9 +234,7 @@
 <section id="get" class="prose">
   <h2>Run it yourself</h2>
   <p>
-    On Windows 11, <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest">download the installer</a>: no Python needed. Neural-Mosaic is a
-    Python application with a CustomTkinter desktop interface and a full command-line interface,
-    free and MIT-licensed. To run it from source (Python 3.10 to 3.12):
+    On Windows 11, <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest">download the installer</a>: no Python needed. Neural-Mosaic is free and MIT-licensed, has a full command-line interface, and the window speaks English, Polish, German and Spanish. To run it from source (Python 3.10 to 3.12):
   </p>
   <pre><code>git clone https://github.com/Piotr1686/Neural-Mosaic.git
 cd Neural-Mosaic
@@ -240,8 +246,7 @@ python -m src.gui
 # or straight from the command line
 python -m src.cli render input/portrait.jpg --engine smart --shape spectre --res 16K</code></pre>
   <p>
-    You will need a library of tile images; the repository ships an asynchronous downloader that
-    builds one, and an indexer that computes the CIELAB fingerprints once so renders stay fast.
+    The mosaic needs photos: use your own, or let the program download a ready pack of 5,000 or 20,000. It measures their colours once, so later mosaics start quickly.
     Full instructions, hardware notes and the architecture write-up are in the
     <a href="https://github.com/Piotr1686/Neural-Mosaic#readme">README</a>.
   </p>

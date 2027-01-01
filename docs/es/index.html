@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neural-Mosaic — fotomosaicos 16K con 47 formas de tesela</title>
+  <meta name="description" content="Programa gratuito que reconstruye cualquier foto con miles de fotos o caracteres, hasta 16K: 47 formas de tesela, selección por color y zoom continuo." />
+  <link rel="canonical" href="https://piotr1686.github.io/Neural-Mosaic/es/" />
+  <link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/" />
+  <link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/pl/" />
+  <link rel="alternate" hreflang="de" href="https://piotr1686.github.io/Neural-Mosaic/de/" />
+  <link rel="alternate" hreflang="es" href="https://piotr1686.github.io/Neural-Mosaic/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://piotr1686.github.io/Neural-Mosaic/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Piotr Lazowski" />
+  <meta name="keywords" content="fotomosaico, mosaico de fotos, programa para hacer fotomosaicos gratis, imagen hecha con fotos, mosaico 16K, tesela spectre, retrato con letras" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Neural-Mosaic" />
+  <meta property="og:title" content="Neural-Mosaic — fotomosaicos 16K con 47 formas de tesela" />
+  <meta property="og:description" content="Reconstruye cualquier foto con miles de fotos o caracteres, hasta 16K: con cuadrados, hexágonos o la tesela spectre." />
+  <meta property="og:url" content="https://piotr1686.github.io/Neural-Mosaic/es/" />
+  <meta property="og:image" content="https://piotr1686.github.io/Neural-Mosaic/img/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Un loro en mosaico de teselas spectre; la lupa muestra que cada tesela es una foto distinta" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Neural-Mosaic — fotomosaicos 16K con 47 formas de tesela" />
+  <meta name="twitter:description" content="Reconstruye cualquier foto con miles de fotos o caracteres, también con la tesela spectre." />
+  <meta name="twitter:image" content="https://piotr1686.github.io/Neural-Mosaic/img/og-cover.jpg" />
+
+  <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="apple-touch-icon" href="../img/logo.png" />
+  <link rel="stylesheet" href="../style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Neural-Mosaic",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "description": "Programa de escritorio que reconstruye una foto con miles de fotos o caracteres, hasta 16K, con 47 formas de tesela.",
+    "url": "https://piotr1686.github.io/Neural-Mosaic/es/",
+    "inLanguage": "es",
+    "codeRepository": "https://github.com/Piotr1686/Neural-Mosaic",
+    "programmingLanguage": "Python",
+    "license": "https://opensource.org/licenses/MIT",
+    "image": "https://piotr1686.github.io/Neural-Mosaic/img/og-cover.jpg",
+    "author": { "@type": "Person", "name": "Piotr Lazowski" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand"><img src="../img/logo.png" width="28" height="28" alt="" />NEURAL-MOSAIC</span>
+  <nav>
+    <a href="#gallery">Galería</a>
+    <a href="#how">Cómo funciona</a>
+    <a href="#tilings">Formas</a>
+    <a href="#writeups">Artículos</a>
+    <a href="https://github.com/Piotr1686/Neural-Mosaic">GitHub</a>
+  </nav>
+  <div class="langs" role="navigation" aria-label="Idioma">
+    <a href="../" lang="en" hreflang="en">English</a>
+    <a href="../pl/" lang="pl" hreflang="pl">Polski</a>
+    <a href="../de/" lang="de" hreflang="de">Deutsch</a>
+    <strong lang="es">Español</strong>
+  </div>
+</div>
+
+<header class="hero wrap">
+  <h1>Una imagen hecha con miles de fotos</h1>
+  <p class="lede">
+    Neural-Mosaic es un programa gratuito de código abierto que convierte cualquier imagen en un mosaico de hasta <strong>16K</strong>: con fotos o con caracteres, en una de <strong>47 formas de tesela</strong>, desde el simple cuadrado hasta el spectre.
+  </p>
+  <div class="cta-row">
+    <a class="cta" href="../viewer.html">Amplía un mosaico 16K</a>
+    <a class="cta ghost" href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest">Descargar para Windows</a>
+    <a class="cta ghost" href="https://github.com/Piotr1686/Neural-Mosaic">Código en GitHub</a>
+  </div>
+  <figure>
+    <img src="../img/hero.jpg" width="1400" height="788"
+         alt="Un loro en mosaico de teselas spectre, con una lupa que muestra que cada tesela irregular es una foto distinta" />
+    <figcaption>Un mosaico de teselas spectre. Bajo la lupa, un fragmento a resolución completa: cada tesela es una foto distinta.</figcaption>
+  </figure>
+</header>
+
+<main>
+
+<section id="what" class="prose">
+  <h2>Qué hace</h2>
+  <p>
+    Un fotomosaico divide una imagen en teselas y pone en cada una la foto cuyos colores encajan mejor en ese lugar. De lejos se ve la foto original; de cerca, miles de fotos distintas. Neural-Mosaic lo hace con resolución de impresión y te deja elegir dos cosas: la <em>forma de las teselas</em> y <em>de qué están hechas</em>. También es una buena idea de regalo: el retrato de alguien hecho con sus propias fotos.
+  </p>
+  <ul class="specs">
+    <li><span class="k">Tamaño máximo</span><span class="v">16K · 133 MP</span></li>
+    <li><span class="k">Teselas</span><span class="v">47 formas</span></li>
+    <li><span class="k">Selección</span><span class="v">5×5 CIELAB</span></li>
+    <li><span class="k">Licencia</span><span class="v">MIT · gratis</span></li>
+  </ul>
+</section>
+
+<section id="gallery" class="wrap">
+  <h2>Galería</h2>
+  <p class="prose" style="padding:0">
+    Puedes ver en el navegador tres mosaicos 16K y dos 8K, y ampliarlos sin saltos desde la imagen completa hasta una sola tesela.
+  </p>
+  <div class="grid-3">
+    <figure>
+      <img src="../img/ex-source.jpg" width="700" height="394" loading="lazy"
+           alt="La foto de un loro de la que salió el mosaico" />
+      <figcaption>La foto original</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/ex-square.jpg" width="900" height="506" loading="lazy"
+           alt="El mismo loro en mosaico de cuadrados" />
+      <figcaption>Cuadrados: la forma clásica</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/ex-spectre.jpg" width="900" height="506" loading="lazy"
+           alt="El mismo loro con teselas spectre irregulares" />
+      <figcaption>Spectre: sin una cuadrícula que se repita</figcaption>
+    </figure>
+  </div>
+  <div class="grid-2" style="margin-top:18px">
+    <figure>
+      <img src="../img/ex-detail.jpg" width="700" height="700" loading="lazy"
+           alt="Primer plano de un mosaico: cada tesela irregular contiene una foto distinta" />
+      <figcaption>A escala 1:1, cada tesela es una foto distinta</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/ex-symbol.jpg" width="900" height="506" loading="lazy"
+           alt="El mismo loro hecho con caracteres blancos de escrituras antiguas sobre fondo negro" />
+      <figcaption>El segundo motor: caracteres en lugar de fotos</figcaption>
+    </figure>
+  </div>
+  <p style="text-align:center; margin-top:32px">
+    <a class="cta" href="../viewer.html">Ver los mosaicos 16K &rarr;</a>
+  </p>
+</section>
+
+<section id="how" class="prose">
+  <h2>Cómo se eligen las fotos</h2>
+  <p>
+    Cada foto se resume en una <strong>cuadrícula de 5×5 colores medios CIELAB</strong>, es decir, 75 números. Se usa CIELAB y no RGB porque la distancia en ese espacio refleja lo distintos que <em>se ven</em> dos colores, y no solo lo alejados que están sus números. Cada tesela se compara con toda la biblioteca.
+  </p>
+  <p>
+    Usar una cuadrícula de 5×5 en vez de un solo color medio importa mucho: la foto encaja también por su reparto de luces y sombras, así que los bordes y degradados se conservan en lugar de convertirse en manchas de un solo color. El <strong>ajuste de bordes</strong> opcional añade el brillo de los cuatro lados, útil en imágenes con líneas marcadas.
+  </p>
+  <p>
+    Si en todas partes se pusiera la foto que mejor encaja, la misma se repetiría en grupos visibles. Por eso el uso frecuente baja la puntuación de una foto, y la misma no puede volver a aparecer cerca. En las teselas que no son rectangulares solo cuenta lo que de verdad se ve en ellas: un triángulo no se juzga por lo que queda fuera.
+  </p>
+
+  <h3>Mosaicos 16K</h3>
+  <p>
+    Un mosaico 16K tiene unos 133 megapíxeles y muchos miles de teselas. Las formas se guardan como polígonos y se dibujan solo al pegarlas, y la comparación de colores es un único producto de matrices, así que bastan unos 4 GB de memoria incluso con 455 000 fotos. El mosaico terminado también se puede exportar como <strong>página web para ampliar (DZI)</strong>, igual que la galería de este sitio.
+  </p>
+</section>
+
+<section id="tilings" class="prose">
+  <h2>47 formas de tesela</h2>
+  <p>
+    La forma no es un filtro que se aplica al final: las fotos se eligen desde el principio para ella. Cada patrón llena la imagen con exactitud, sin huecos ni solapes, y pruebas exactas al píxel protegen los 47, así que el resultado se puede repetir.
+  </p>
+  <p>
+    Hay cuadrículas sencillas (cuadrados, hexágonos, muro de ladrillos), teselados clásicos (pentágonos de El Cairo, molinillos, patrones de hexágonos y triángulos), patrones aperiódicos (Penrose P2 y P3, Ammann–Beenker, girih, spectre) y formas fractales y orgánicas (copo de Koch, triángulo de Sierpiński, curvas de Gosper y del dragón, celdas de Voronoi, espirales de girasol, el disco hiperbólico de Poincaré).
+  </p>
+  <ul class="chips">
+    <li>ammann_beenker</li><li>braid</li><li>brick_wall</li><li>cairo</li>
+    <li>dragon</li><li>escher_hex</li><li>floret</li><li>gereh</li><li>girih</li>
+    <li>gosper</li><li>hexagon</li><li>hexagon_romb</li><li>kites</li><li>koch_island</li>
+    <li>koch_snowflake</li><li>moire</li><li>nautilus</li><li>pebbles</li><li>penrose</li>
+    <li>penrose_p2</li><li>phyllotaxis</li><li>pinwheel</li><li>poincare</li>
+    <li>puzzle_classic</li><li>puzzle_hex</li><li>puzzle_ribbon</li><li>pythagorean</li>
+    <li>rectangle_3x1</li><li>rhombitrihex</li><li>romb</li><li>rosette</li>
+    <li>rosette_fractal</li><li>scales</li><li>sierpinski</li><li>spectre</li><li>square</li>
+    <li>stagger_tri</li><li>sunflower_grande</li><li>sunflower_grande_inverse</li>
+    <li>triangle</li><li>truchet</li>
+    <li>truchet_hex</li><li>trunc_hex</li><li>trunc_square</li><li>voderberg</li>
+    <li>voronoi</li><li>weave</li>
+  </ul>
+  <h3>Juntas</h3>
+  <p>
+    Cualquier patrón se puede dibujar con juntas, las líneas entre teselas que hacen más visible la forma. Eliges el grosor, el color y el estilo, y puedes contornear cada tesela, los grupos o supergrupos aún mayores.
+  </p>
+</section>
+
+<section id="typo" class="prose">
+  <h2>Imágenes hechas de escritura</h2>
+  <p>
+    El segundo motor usa <strong>caracteres</strong> en lugar de fotos. El programa mide lo denso que es cada uno y lo coloca donde la imagen tiene el brillo adecuado, así que el retrato surge solo de letras y símbolos. Incluye siete grupos, entre ellos escritura china y japonesa, jeroglíficos egipcios, cuneiforme, árabe y letras latinas decorativas. Solo necesitas una foto: la que quieres convertir.
+  </p>
+</section>
+
+<section id="get" class="prose">
+  <h2>Pruébalo</h2>
+  <p>
+    En Windows 11 basta con <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest">descargar el instalador</a>; no hace falta Python. El programa es gratuito (licencia MIT), habla español, inglés, polaco y alemán, y también se puede usar desde la línea de comandos. Para ejecutarlo desde el código fuente (Python 3.10 a 3.12):
+  </p>
+  <pre><code>git clone https://github.com/Piotr1686/Neural-Mosaic.git
+cd Neural-Mosaic
+pip install -r requirements.txt
+
+# ventana del programa
+python -m src.gui
+
+# o directamente desde la línea de comandos
+python -m src.cli render input/portrait.jpg --engine smart --shape spectre --res 16K</code></pre>
+  <p>
+    El mosaico necesita fotos: usa las tuyas o descarga desde el programa un paquete de 5000 o 20 000. Los colores se miden una sola vez, así que los siguientes mosaicos empiezan rápido. Las instrucciones completas y los requisitos están en el <a href="https://github.com/Piotr1686/Neural-Mosaic/blob/main/README.es.md">README en español</a>.
+  </p>
+</section>
+
+<section id="stack" class="prose">
+  <h2>Con qué está hecho</h2>
+  <p>
+    A pesar del nombre, los motores no usan ninguna red neuronal ni necesitan tarjeta gráfica. Todo lo calcula Python en el procesador:
+  </p>
+  <ul>
+    <li><strong>NumPy</strong> — compara cada tesela con toda la biblioteca en un único producto de matrices float32.</li>
+    <li><strong>SciPy</strong> — encuentra las teselas vecinas para que la misma foto no quede al lado, y genera los patrones orgánicos de Voronoi.</li>
+    <li><strong>scikit-image</strong> — convierte los colores de RGB a CIELAB.</li>
+    <li><strong>Pillow</strong> — dibuja las formas y los caracteres y compone la imagen final.</li>
+    <li><strong>fontTools</strong> — comprueba qué caracteres contiene de verdad cada fuente.</li>
+    <li><strong>CustomTkinter</strong> — la ventana del programa.</li>
+    <li><strong>pytest</strong> — pruebas que protegen el resultado píxel a píxel.</li>
+  </ul>
+</section>
+
+<section id="writeups" class="prose">
+  <h2>Artículos</h2>
+  <ul class="post-list">
+    <li>
+      <h3><a href="../posts/aperiodic-monotile-mosaic.html">Fotomosaicos con una tesela aperiódica</a> (en inglés)</h3>
+      <p>
+        Qué es la tesela spectre, por qué un patrón sin repetición regular va mejor a un mosaico que los cuadrados y cómo lo construye el programa.
+      </p>
+    </li>
+    <li>
+      <h3><a href="https://github.com/Piotr1686/Neural-Mosaic/blob/main/docs/ENGINEERING.md">Bajo el capó</a> (en inglés)</h3>
+      <p>Algoritmos, rendimiento y estructura del programa.</p>
+    </li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>
+    Neural-Mosaic — licencia MIT ·
+    <a href="https://github.com/Piotr1686/Neural-Mosaic">github.com/Piotr1686/Neural-Mosaic</a>
+  </p>
+</footer>
+
+</body>
+</html>

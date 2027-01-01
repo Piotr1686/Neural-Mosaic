@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neural-Mosaic — fotomozaiki 16K na 47 kształtach kafelków</title>
+  <meta name="description" content="Darmowy program, który buduje dowolne zdjęcie z tysięcy innych zdjęć albo znaków pisma, aż do 16K: 47 kształtów kafelków, dobór według koloru, płynne przybliżanie." />
+  <link rel="canonical" href="https://piotr1686.github.io/Neural-Mosaic/pl/" />
+  <link rel="alternate" hreflang="en" href="https://piotr1686.github.io/Neural-Mosaic/" />
+  <link rel="alternate" hreflang="pl" href="https://piotr1686.github.io/Neural-Mosaic/pl/" />
+  <link rel="alternate" hreflang="de" href="https://piotr1686.github.io/Neural-Mosaic/de/" />
+  <link rel="alternate" hreflang="es" href="https://piotr1686.github.io/Neural-Mosaic/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://piotr1686.github.io/Neural-Mosaic/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Piotr Lazowski" />
+  <meta name="keywords" content="fotomozaika, mozaika ze zdjęć, program do mozaiki ze zdjęć, obraz ze zdjęć, mozaika na prezent, mozaika 16K, kafelek spectre, obraz z liter" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Neural-Mosaic" />
+  <meta property="og:title" content="Neural-Mosaic — fotomozaiki 16K na 47 kształtach kafelków" />
+  <meta property="og:description" content="Zbuduj dowolne zdjęcie z tysięcy innych zdjęć albo znaków pisma, aż do 16K: na kwadratach, sześciokątach albo na kafelku spectre." />
+  <meta property="og:url" content="https://piotr1686.github.io/Neural-Mosaic/pl/" />
+  <meta property="og:image" content="https://piotr1686.github.io/Neural-Mosaic/img/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Mozaika papugi z kafelków spectre; w powiększeniu widać, że każdy kafelek to osobne zdjęcie" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Neural-Mosaic — fotomozaiki 16K na 47 kształtach kafelków" />
+  <meta name="twitter:description" content="Zbuduj dowolne zdjęcie z tysięcy innych zdjęć albo znaków pisma, także na kafelku spectre." />
+  <meta name="twitter:image" content="https://piotr1686.github.io/Neural-Mosaic/img/og-cover.jpg" />
+
+  <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="apple-touch-icon" href="../img/logo.png" />
+  <link rel="stylesheet" href="../style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Neural-Mosaic",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "description": "Program na komputer, który buduje zdjęcie z tysięcy innych zdjęć albo znaków pisma, aż do 16K, na 47 kształtach kafelków.",
+    "url": "https://piotr1686.github.io/Neural-Mosaic/pl/",
+    "inLanguage": "pl",
+    "codeRepository": "https://github.com/Piotr1686/Neural-Mosaic",
+    "programmingLanguage": "Python",
+    "license": "https://opensource.org/licenses/MIT",
+    "image": "https://piotr1686.github.io/Neural-Mosaic/img/og-cover.jpg",
+    "author": { "@type": "Person", "name": "Piotr Lazowski" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand"><img src="../img/logo.png" width="28" height="28" alt="" />NEURAL-MOSAIC</span>
+  <nav>
+    <a href="#gallery">Galeria</a>
+    <a href="#how">Jak to działa</a>
+    <a href="#tilings">Kształty</a>
+    <a href="#writeups">Artykuły</a>
+    <a href="https://github.com/Piotr1686/Neural-Mosaic">GitHub</a>
+  </nav>
+  <div class="langs" role="navigation" aria-label="Język">
+    <a href="../" lang="en" hreflang="en">English</a>
+    <strong lang="pl">Polski</strong>
+    <a href="../de/" lang="de" hreflang="de">Deutsch</a>
+    <a href="../es/" lang="es" hreflang="es">Español</a>
+  </div>
+</div>
+
+<header class="hero wrap">
+  <h1>Jeden obraz z tysięcy zdjęć</h1>
+  <p class="lede">
+    Neural-Mosaic to darmowy program z otwartym kodem, który zamienia dowolne zdjęcie w mozaikę o rozdzielczości do <strong>16K</strong>: ze zdjęć albo ze znaków pisma, na jednym z <strong>47 kształtów kafelków</strong>, od zwykłych kwadratów po spectre.
+  </p>
+  <div class="cta-row">
+    <a class="cta" href="../viewer.html">Przybliż mozaikę 16K</a>
+    <a class="cta ghost" href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest">Pobierz dla Windows</a>
+    <a class="cta ghost" href="https://github.com/Piotr1686/Neural-Mosaic">Kod na GitHubie</a>
+  </div>
+  <figure>
+    <img src="../img/hero.jpg" width="1400" height="788"
+         alt="Mozaika papugi z kafelków spectre, z lupą, pod którą widać, że każdy nieregularny kafelek to inne zdjęcie" />
+    <figcaption>Mozaika z kafelków spectre. Pod lupą fragment w pełnej rozdzielczości: każdy kafelek to osobne zdjęcie.</figcaption>
+  </figure>
+</header>
+
+<main>
+
+<section id="what" class="prose">
+  <h2>Co robi ten program</h2>
+  <p>
+    Fotomozaika dzieli obraz na kafelki i w każdy wstawia zdjęcie, którego kolory najlepiej pasują do tego miejsca. Z daleka widać oryginalne zdjęcie, a z bliska tysiące osobnych. Neural-Mosaic robi to w rozdzielczości nadającej się do druku i pozwala wybrać dwie rzeczy: <em>kształt kafelków</em> oraz to, <em>z czego powstają</em>. To dobry pomysł na prezent: portret bliskiej osoby złożony z jej własnych zdjęć.
+  </p>
+  <ul class="specs">
+    <li><span class="k">Największy obraz</span><span class="v">16K · 133 Mpx</span></li>
+    <li><span class="k">Kafelki</span><span class="v">47 kształtów</span></li>
+    <li><span class="k">Dobór zdjęć</span><span class="v">siatka 5×5 CIELAB</span></li>
+    <li><span class="k">Licencja</span><span class="v">MIT · za darmo</span></li>
+  </ul>
+</section>
+
+<section id="gallery" class="wrap">
+  <h2>Galeria</h2>
+  <p class="prose" style="padding:0">
+    Trzy mozaiki 16K i dwie 8K możesz obejrzeć w przeglądarce i płynnie przybliżać od całego obrazu do jednego kafelka.
+  </p>
+  <div class="grid-3">
+    <figure>
+      <img src="../img/ex-source.jpg" width="700" height="394" loading="lazy"
+           alt="Zdjęcie papugi, z którego powstała mozaika" />
+      <figcaption>Zdjęcie wyjściowe</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/ex-square.jpg" width="900" height="506" loading="lazy"
+           alt="Ta sama papuga jako mozaika z kwadratów" />
+      <figcaption>Kwadraty: klasyczny układ</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/ex-spectre.jpg" width="900" height="506" loading="lazy"
+           alt="Ta sama papuga z nieregularnych kafelków spectre" />
+      <figcaption>Spectre: bez powtarzalnej siatki</figcaption>
+    </figure>
+  </div>
+  <div class="grid-2" style="margin-top:18px">
+    <figure>
+      <img src="../img/ex-detail.jpg" width="700" height="700" loading="lazy"
+           alt="Zbliżenie mozaiki: w każdym nieregularnym kafelku jest inne zdjęcie" />
+      <figcaption>W skali 1:1 każdy kafelek to osobne zdjęcie</figcaption>
+    </figure>
+    <figure>
+      <img src="../img/ex-symbol.jpg" width="900" height="506" loading="lazy"
+           alt="Ta sama papuga z białych znaków pism starożytnych na czarnym tle" />
+      <figcaption>Drugi silnik: znaki zamiast zdjęć</figcaption>
+    </figure>
+  </div>
+  <p style="text-align:center; margin-top:32px">
+    <a class="cta" href="../viewer.html">Obejrzyj mozaiki 16K &rarr;</a>
+  </p>
+</section>
+
+<section id="how" class="prose">
+  <h2>Jak program dobiera zdjęcia</h2>
+  <p>
+    Z każdego zdjęcia powstaje <strong>siatka 5×5 średnich kolorów w przestrzeni CIELAB</strong>, czyli 75 liczb. Program używa CIELAB zamiast RGB, bo odległość w tej przestrzeni odpowiada temu, jak bardzo dwa kolory <em>różnią się dla oka</em>, a nie tylko w zapisie liczbowym. Każdy kafelek jest porównywany z całą biblioteką.
+  </p>
+  <p>
+    Siatka 5×5 zamiast jednego średniego koloru robi dużą różnicę: zdjęcie pasuje także układem jasnych i ciemnych miejsc, więc krawędzie i przejścia kolorów nie zamieniają się w jednolite plamy. Opcjonalne <strong>dopasowanie krawędzi</strong> dodaje jasność czterech brzegów, co pomaga przy obrazach z wyraźnymi liniami.
+  </p>
+  <p>
+    Gdyby wszędzie trafiało najlepiej pasujące zdjęcie, to samo powtarzałoby się całymi grupami. Dlatego częste użycie obniża ocenę zdjęcia, a w pobliżu to samo nie może pojawić się drugi raz. Przy kafelkach innych niż prostokąt liczy się tylko to, co naprawdę w nich widać: trójkąta nie ocenia się po tym, co jest poza nim.
+  </p>
+
+  <h3>Mozaika 16K</h3>
+  <p>
+    Mozaika 16K to ok. 133 megapiksele i wiele tysięcy kafelków. Kształty są przechowywane jako wielokąty i rysowane dopiero przy wklejaniu, a porównywanie kolorów to jedno mnożenie macierzy, więc nawet przy 455 000 zdjęć wystarcza ok. 4 GB pamięci. Gotową mozaikę program zamieni też w <strong>stronę do przybliżania w przeglądarce (DZI)</strong>, taką jak galeria tutaj.
+  </p>
+</section>
+
+<section id="tilings" class="prose">
+  <h2>47 kształtów kafelków</h2>
+  <p>
+    Kształt nie jest filtrem nakładanym na koniec: zdjęcia są dobierane od razu do niego. Każdy układ wypełnia obraz dokładnie, bez dziur i nakładania, a wszystkich 47 pilnują testy co do piksela, więc wynik da się powtórzyć.
+  </p>
+  <p>
+    Są tu zwykłe siatki (kwadraty, sześciokąty, mur z cegieł), klasyczne parkietaże (pięciokąty kairskie, wiatraczki, układy z sześciokątów i trójkątów), układy nieokresowe (Penrose P2 i P3, Ammann–Beenker, girih, spectre) oraz wzory fraktalne i organiczne (płatek Kocha, trójkąt Sierpińskiego, krzywa Gospera i smocza, komórki Woronoja, spirale słonecznika, hiperboliczny dysk Poincarégo).
+  </p>
+  <ul class="chips">
+    <li>ammann_beenker</li><li>braid</li><li>brick_wall</li><li>cairo</li>
+    <li>dragon</li><li>escher_hex</li><li>floret</li><li>gereh</li><li>girih</li>
+    <li>gosper</li><li>hexagon</li><li>hexagon_romb</li><li>kites</li><li>koch_island</li>
+    <li>koch_snowflake</li><li>moire</li><li>nautilus</li><li>pebbles</li><li>penrose</li>
+    <li>penrose_p2</li><li>phyllotaxis</li><li>pinwheel</li><li>poincare</li>
+    <li>puzzle_classic</li><li>puzzle_hex</li><li>puzzle_ribbon</li><li>pythagorean</li>
+    <li>rectangle_3x1</li><li>rhombitrihex</li><li>romb</li><li>rosette</li>
+    <li>rosette_fractal</li><li>scales</li><li>sierpinski</li><li>spectre</li><li>square</li>
+    <li>stagger_tri</li><li>sunflower_grande</li><li>sunflower_grande_inverse</li>
+    <li>triangle</li><li>truchet</li>
+    <li>truchet_hex</li><li>trunc_hex</li><li>trunc_square</li><li>voderberg</li>
+    <li>voronoi</li><li>weave</li>
+  </ul>
+  <h3>Fugi</h3>
+  <p>
+    Każdy układ można obrysować fugą, czyli liniami między kafelkami, dzięki którym kształt lepiej widać. Wybierasz grubość, kolor i styl, a obrys może obejmować pojedyncze kafelki, ich grupy albo jeszcze większe supergrupy.
+  </p>
+</section>
+
+<section id="typo" class="prose">
+  <h2>Obrazy z pisma</h2>
+  <p>
+    Drugi silnik zamiast zdjęć używa <strong>znaków pisma</strong>. Program mierzy, jak gęsty jest każdy znak, i stawia go tam, gdzie obraz ma odpowiednią jasność, więc portret powstaje z samych liter i symboli. W zestawie jest siedem grup, m.in. pismo chińskie i japońskie, hieroglify egipskie, pismo klinowe, arabskie i ozdobna łacinka. Nie potrzebujesz do tego żadnych zdjęć poza jednym.
+  </p>
+</section>
+
+<section id="get" class="prose">
+  <h2>Wypróbuj</h2>
+  <p>
+    W Windows 11 wystarczy <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest">pobrać instalator</a>, Python nie jest potrzebny. Program jest darmowy (licencja MIT) i działa po polsku, angielsku, niemiecku i hiszpańsku. Można go też obsługiwać z wiersza poleceń. Uruchomienie z kodu źródłowego (Python od 3.10 do 3.12):
+  </p>
+  <pre><code>git clone https://github.com/Piotr1686/Neural-Mosaic.git
+cd Neural-Mosaic
+pip install -r requirements.txt
+
+# okno programu
+python -m src.gui
+
+# albo prosto z wiersza poleceń
+python -m src.cli render input/portrait.jpg --engine smart --shape spectre --res 16K</code></pre>
+  <p>
+    Do mozaiki potrzebne są zdjęcia: użyj własnych albo pobierz w programie gotowy pakiet 5000 lub 20 000. Kolory są mierzone tylko raz, więc kolejne mozaiki ruszają szybko. Pełną instrukcję i wymagania znajdziesz w <a href="https://github.com/Piotr1686/Neural-Mosaic/blob/main/README.pl.md">README po polsku</a>.
+  </p>
+</section>
+
+<section id="stack" class="prose">
+  <h2>Z czego jest zbudowany</h2>
+  <p>
+    Mimo nazwy w silnikach nie ma sieci neuronowej, a karta graficzna nie jest potrzebna. Wszystko liczy zwykły Python na procesorze:
+  </p>
+  <ul>
+    <li><strong>NumPy</strong> — porównuje każdy kafelek z całą biblioteką w jednym mnożeniu macierzy float32.</li>
+    <li><strong>SciPy</strong> — znajduje sąsiednie kafelki, żeby to samo zdjęcie nie trafiło obok siebie, i tworzy organiczne układy Woronoja.</li>
+    <li><strong>scikit-image</strong> — przelicza kolory z RGB na CIELAB.</li>
+    <li><strong>Pillow</strong> — rysuje kształty i znaki oraz składa gotowy obraz.</li>
+    <li><strong>fontTools</strong> — sprawdza, jakie znaki naprawdę zawiera font.</li>
+    <li><strong>CustomTkinter</strong> — okno programu.</li>
+    <li><strong>pytest</strong> — testy, które pilnują wyniku co do piksela.</li>
+  </ul>
+</section>
+
+<section id="writeups" class="prose">
+  <h2>Artykuły</h2>
+  <ul class="post-list">
+    <li>
+      <h3><a href="../posts/aperiodic-monotile-mosaic.pl.html">Fotomozaiki na aperiodycznym kafelku</a></h3>
+      <p>
+        Czym jest kafelek spectre, dlaczego niepowtarzalny układ pasuje do mozaiki lepiej niż kwadraty i jak program go buduje. <a href="../posts/aperiodic-monotile-mosaic.html">English version</a>
+      </p>
+    </li>
+    <li>
+      <h3><a href="https://github.com/Piotr1686/Neural-Mosaic/blob/main/docs/ENGINEERING.pl.md">Pod maską</a></h3>
+      <p>Algorytmy, wydajność i budowa programu.</p>
+    </li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>
+    Neural-Mosaic — licencja MIT ·
+    <a href="https://github.com/Piotr1686/Neural-Mosaic">github.com/Piotr1686/Neural-Mosaic</a>
+  </p>
+</footer>
+
+</body>
+</html>
