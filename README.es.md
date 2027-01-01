@@ -32,7 +32,7 @@
 - 🎁 **Un regalo.** El retrato de alguien hecho con sus propias fotos: una boda, un aniversario, el primer año. De lejos es una cara; de cerca, cada tesela es un recuerdo.
 - 🖼️ **Una impresión grande.** Hasta 15 360 píxeles de ancho: 130 × 73 cm en calidad fotográfica, el doble como póster.
 - 🔤 **Un póster hecho de escritura.** Una cara dibujada con caracteres chinos, jeroglíficos, letra manuscrita o emojis. No hace falta una colección de fotos.
-- 🌐 **Una imagen que se puede ampliar.** Un clic exporta el mosaico para una página web, como en la [galería en vivo](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+- 🌐 **Una imagen que se puede ampliar.** El programa convierte el mosaico en una página web lista, como en la [galería en vivo](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
 
 ## Cómo funciona, en 30 segundos
 
@@ -120,6 +120,16 @@ Siempre el mismo loro; solo cambia la forma de las teselas. La lupa muestra las 
 |:---:|:---:|:---:|
 | La imagen completa | Unos pasos más cerca | Fotografías sueltas |
 
+### Deja que otros la amplíen
+
+Un mosaico 16K es un solo archivo de unos 100 MB: tarda en abrirse y es difícil de enviar. **Exportar para ampliar en el navegador (DZI)...** lo corta en trozos pequeños, como un mapa en línea, y el navegador carga solo lo que se ve. Se amplía con suavidad desde el retrato completo hasta una sola foto: [pruébalo en la galería](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+
+1. Pulsa **Exportar para ampliar en el navegador (DZI)...** y elige el mosaico terminado y una carpeta.
+2. Haz doble clic en el nuevo archivo `.html`. Se abre en el navegador, también sin internet.
+3. Para mostrarlo a otros, pon el archivo `.html` y la carpeta `_files` juntos en cualquier servidor web. [Cómo publicarlo gratis](docs/GUIDE.md#a-mosaic-to-zoom-into-dzi) (en inglés).
+
+Sirve para una página de boda o de familia, un portafolio o una pantalla grande en una fiesta. Para imprimir, usa el archivo JPG o PNG normal.
+
 ## O constrúyela con escritura
 
 El segundo motor usa caracteres en lugar de fotos: los densos forman las sombras y los ligeros, las luces. Incluye más de 23 000 caracteres en siete grupos de fuentes.
@@ -168,7 +178,7 @@ Unas 1000 pruebas automáticas. Sin nube ni telemetría.
 
 - [COCO](https://cocodataset.org/) y las personas que publicaron en Flickr las fotos de los paquetes
 - Smith, Myers, Kaplan y Goodman-Strauss por el spectre ([artículo](https://arxiv.org/abs/2305.17743)); `src/spectre_tiling.py` es una adaptación del [código de Craig S. Kaplan](https://cs.uwaterloo.ca/~csk/spectre/)
-- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [Openverse](https://openverse.org/) y los museos con colecciones abiertas
+- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [OpenSeadragon](https://openseadragon.github.io/), [Openverse](https://openverse.org/) y los museos con colecciones abiertas
 
 ---
 

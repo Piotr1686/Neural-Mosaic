@@ -32,7 +32,7 @@
 - 🎁 **A gift.** A portrait of someone made of their own photos: a wedding, an anniversary, a first year. From across the room it is one face; up close, every tile is a memory.
 - 🖼️ **A large print.** Up to 15,360 pixels wide: 130 × 73 cm in photo quality, twice that as a poster.
 - 🔤 **A poster made of writing.** A face drawn with Chinese characters, hieroglyphs, handwriting or emoji. No photo collection needed.
-- 🌐 **A picture people can zoom into.** One click exports a mosaic for a web page, like the [live gallery](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+- 🌐 **A picture people can zoom into.** The program makes a ready web page from your mosaic, like the [live gallery](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
 
 ## How it works, in 30 seconds
 
@@ -120,6 +120,16 @@ The same parrot every time; only the shape of the tiles changes. The magnifying 
 |:---:|:---:|:---:|
 | The whole picture | A few steps closer | Single photographs |
 
+### Let others zoom in
+
+A 16K mosaic is one file of about 100 MB: slow to open and hard to send. **Export Deep Zoom (DZI)...** cuts it into small pieces, like an online map, so a browser loads only what is on the screen. You zoom smoothly from the whole portrait down to a single photo: [try it in the gallery](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+
+1. Click **Export Deep Zoom (DZI)...**, choose the finished mosaic and a folder.
+2. Double-click the new `.html` file. It opens in your browser, also without the internet.
+3. To show it to others, put the `.html` file and the `_files` folder next to each other on any web server. [How to publish it for free](docs/GUIDE.md#a-mosaic-to-zoom-into-dzi).
+
+Good for a wedding or family page, a portfolio or a big screen at an event. For printing, use the ordinary JPG or PNG.
+
 ## Or build it from writing
 
 The second engine uses characters instead of photos: dense ones for the shadows, light ones for the highlights. More than 23,000 characters in seven font groups are included.
@@ -168,7 +178,7 @@ About 1,000 automated tests. No cloud, no telemetry.
 
 - [COCO](https://cocodataset.org/) and the photographers on Flickr whose pictures fill the packs
 - Smith, Myers, Kaplan and Goodman-Strauss for the spectre ([paper](https://arxiv.org/abs/2305.17743)); `src/spectre_tiling.py` is ported from [Craig S. Kaplan's code](https://cs.uwaterloo.ca/~csk/spectre/)
-- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [Openverse](https://openverse.org/) and the museums with open collections
+- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [OpenSeadragon](https://openseadragon.github.io/), [Openverse](https://openverse.org/) and the museums with open collections
 
 ---
 

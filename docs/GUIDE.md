@@ -151,10 +151,20 @@ To shrink oversized photos and drop corrupt files (this **overwrites** the files
 
 ### Symbol Mosaic (Typo)
 
-1. **Tab: Symbol Mosaic → "Update Database (Scan Assets)"** — indexes every bundled font and your own. **"Add Your Fonts..."** copies `.ttf`/`.otf` files to `data/fonts/` and indexes them at once.
-2. **"Load Typo Index (Fast)"** — loads the font index; the status label shows how many symbols are ready.
+1. **Tab: Symbol Mosaic → "Update / Create Font Index"** — indexes every bundled font and your own. **"Add Your Fonts..."** copies `.ttf`/`.otf` files to `data/fonts/` and indexes them at once.
+2. **"Load Typo Index (Fast)"** — loads the font index, and creates it the first time (about 10 seconds); the status label shows how many symbols are ready.
 3. Select the input image, choose resolution, symbol size, font groups and style mode. No group is ticked at start; ticking one shows random glyphs from it. Click **Generate Preview** for a proof.
 4. Click **RENDER SYMBOL MOSAIC**. The file is saved as `<ProjectName>_Symbol_<timestamp>.png`.
+
+### A mosaic to zoom into (DZI)
+
+1. **Tab: Smart Photo Mosaic → "Export Deep Zoom (DZI)..."** — choose a finished mosaic (also a symbol one) and a folder.
+2. The folder receives three things: `<name>.html`, the page to open; `<name>_files/`, the picture in pieces; and `<name>.dzi`, a description for other Deep Zoom viewers, which the page itself does not need.
+3. Double-click `<name>.html`. The viewer is inside the page, so it works without the internet. Do not rename or move the `_files` folder away from it.
+
+**Putting it on the web.** Upload the `.html` file and the `_files` folder together. A free way is [GitHub Pages](https://pages.github.com/): create a public repository, upload both, and turn Pages on in the repository's settings. The address ends with the name of your `.html` file. Anyone who knows the address can see the picture, so ask the people in it first.
+
+**Size.** A 16K mosaic becomes a few thousand small files, about 55 MB in the one measured. Exporting again to the same folder skips the pieces that are already there; after changing a mosaic but not its name, choose an empty folder.
 
 ### Tile Library
 
@@ -205,7 +215,7 @@ Batch output names are **timestamp-free** — `{stem}_{engine}_{res}_{shape|mode
 ### `dzi` — zoomable web version
 
 ```bash
-# Turn a finished mosaic into a Deep Zoom pyramid for OpenSeadragon
+# Turn a finished mosaic into a web page with a Deep Zoom pyramid
 python -m src.cli dzi output/mosaic.jpg ./my_site/tiles
 ```
 
@@ -320,7 +330,7 @@ A: Close other applications and ensure several GB of free RAM (a 16K non-convex 
 A: Click **"Update / Create Index"** in the GUI to rebuild `smart_index.pkl` with the current feature schema (e.g. after upgrading from an older index version). Toggling `--edge-aware` does **not** require a rebuild — the index is always 79-dim.
 
 **Q: Symbol Mosaic shows empty boxes, or a group looks empty**
-A: Rebuild the font index after adding fonts or changing groups: **"Update Database (Scan Assets)"** or `python -m src.indexer_typo` (add `--full-scan` for the complete CJK + Hangul blocks).
+A: Rebuild the font index after adding fonts or changing groups: **"Update / Create Font Index"** or `python -m src.indexer_typo` (add `--full-scan` for the complete CJK + Hangul blocks).
 
 **Q: Preview pane says "Select image and load index"**
 A: Load both an input image and the index (sidebar for Smart, "Load Typo Index" for Symbol), then click **Generate Preview**.

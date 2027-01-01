@@ -32,7 +32,7 @@
 - 🎁 **Prezent.** Portret bliskiej osoby z jej własnych zdjęć: ślub, rocznica, pierwszy rok dziecka. Z daleka widać twarz, z bliska każdy kafelek to wspomnienie.
 - 🖼️ **Duży wydruk.** Do 15 360 pikseli szerokości: 130 × 73 cm w jakości fotograficznej, dwa razy więcej jako plakat.
 - 🔤 **Plakat z pisma.** Twarz narysowana chińskimi znakami, hieroglifami, pismem odręcznym albo emoji. Bez własnej kolekcji zdjęć.
-- 🌐 **Obraz do przybliżania.** Jedno kliknięcie eksportuje mozaikę na stronę internetową, tak jak w [galerii na żywo](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+- 🌐 **Obraz do przybliżania.** Program robi z mozaiki gotową stronę internetową, taką jak w [galerii na żywo](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
 
 ## Jak to działa, w 30 sekund
 
@@ -120,6 +120,16 @@ Za każdym razem ta sama papuga; zmienia się tylko kształt kafelków. Lupa pok
 |:---:|:---:|:---:|
 | Cały obraz | Kilka kroków bliżej | Pojedyncze zdjęcia |
 
+### Pozwól innym przybliżać
+
+Mozaika 16K to jeden plik ok. 100 MB: wolno się otwiera i trudno go wysłać. **Eksport do przybliżania w przeglądarce (DZI)...** tnie ją na małe kawałki, jak mapę internetową, więc przeglądarka wczytuje tylko to, co widać na ekranie. Przybliżasz płynnie od całego portretu do pojedynczego zdjęcia: [wypróbuj w galerii](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+
+1. Kliknij **Eksport do przybliżania w przeglądarce (DZI)...**, wybierz gotową mozaikę i folder.
+2. Kliknij dwukrotnie nowy plik `.html`. Otworzy się w przeglądarce, także bez internetu.
+3. Aby pokazać mozaikę innym, umieść plik `.html` i folder `_files` obok siebie na dowolnym serwerze. [Jak opublikować ją za darmo](docs/GUIDE.pl.md#mozaika-do-przybliżania-dzi).
+
+Przyda się na stronę ślubną lub rodzinną, do portfolio albo na duży ekran podczas uroczystości. Do druku użyj zwykłego pliku JPG lub PNG.
+
 ## Albo zbuduj go z pisma
 
 Drugi silnik używa znaków zamiast zdjęć: gęste tworzą cienie, lekkie światła. W zestawie jest ponad 23 000 znaków w siedmiu grupach fontów.
@@ -168,7 +178,7 @@ Ok. 1000 automatycznych testów. Bez chmury i bez telemetrii.
 
 - [COCO](https://cocodataset.org/) i autorzy z serwisu Flickr, których zdjęcia wypełniają pakiety
 - Smith, Myers, Kaplan i Goodman-Strauss za spectre ([artykuł](https://arxiv.org/abs/2305.17743)); `src/spectre_tiling.py` jest przeniesiony z [kodu Craiga S. Kaplana](https://cs.uwaterloo.ca/~csk/spectre/)
-- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [Openverse](https://openverse.org/) i muzea z otwartymi zbiorami
+- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [OpenSeadragon](https://openseadragon.github.io/), [Openverse](https://openverse.org/) i muzea z otwartymi zbiorami
 
 ---
 

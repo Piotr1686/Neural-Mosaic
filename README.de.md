@@ -32,7 +32,7 @@
 - 🎁 **Ein Geschenk.** Das Porträt eines Menschen aus seinen eigenen Fotos: Hochzeit, Jubiläum, das erste Lebensjahr. Von Weitem ein Gesicht, aus der Nähe ist jede Kachel eine Erinnerung.
 - 🖼️ **Ein großer Druck.** Bis zu 15.360 Pixel breit: 130 × 73 cm in Fotoqualität, als Poster doppelt so groß.
 - 🔤 **Ein Poster aus Schrift.** Ein Gesicht aus chinesischen Zeichen, Hieroglyphen, Handschrift oder Emojis. Eine Fotosammlung ist nicht nötig.
-- 🌐 **Ein Bild zum Hineinzoomen.** Ein Klick exportiert ein Mosaik für eine Webseite, wie in der [Live-Galerie](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+- 🌐 **Ein Bild zum Hineinzoomen.** Das Programm macht aus dem Mosaik eine fertige Webseite, wie in der [Live-Galerie](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
 
 ## So funktioniert es, in 30 Sekunden
 
@@ -120,6 +120,16 @@ Immer derselbe Papagei; nur die Form der Kacheln ändert sich. Die Lupe zeigt di
 |:---:|:---:|:---:|
 | Das ganze Bild | Ein paar Schritte näher | Einzelne Fotos |
 
+### Lass andere hineinzoomen
+
+Ein 16K-Mosaik ist eine einzige Datei von etwa 100 MB: Sie öffnet langsam und lässt sich schlecht verschicken. **Export zum Zoomen im Browser (DZI)...** zerlegt es in kleine Stücke, wie eine Online-Karte, sodass der Browser nur lädt, was zu sehen ist. Man zoomt fließend vom ganzen Porträt bis zum einzelnen Foto: [in der Galerie ausprobieren](https://piotr1686.github.io/Neural-Mosaic/viewer.html).
+
+1. Auf **Export zum Zoomen im Browser (DZI)...** klicken, das fertige Mosaik und einen Ordner wählen.
+2. Die neue `.html`-Datei doppelklicken. Sie öffnet sich im Browser, auch ohne Internet.
+3. Um es anderen zu zeigen, die `.html`-Datei und den Ordner `_files` nebeneinander auf einen beliebigen Webserver legen. [So geht es kostenlos](docs/GUIDE.md#a-mosaic-to-zoom-into-dzi) (auf Englisch).
+
+Gut für eine Hochzeits- oder Familienseite, ein Portfolio oder einen großen Bildschirm bei einer Feier. Zum Drucken die normale JPG- oder PNG-Datei verwenden.
+
 ## Oder baue es aus Schrift
 
 Die zweite Engine nutzt Zeichen statt Fotos: dichte für die Schatten, leichte für die Lichter. Über 23.000 Zeichen in sieben Schriftgruppen sind dabei.
@@ -168,7 +178,7 @@ Rund 1000 automatische Tests. Keine Cloud, keine Telemetrie.
 
 - [COCO](https://cocodataset.org/) und die Fotografinnen und Fotografen auf Flickr, deren Bilder die Pakete füllen
 - Smith, Myers, Kaplan und Goodman-Strauss für den Spectre ([Artikel](https://arxiv.org/abs/2305.17743)); `src/spectre_tiling.py` ist aus dem [Code von Craig S. Kaplan](https://cs.uwaterloo.ca/~csk/spectre/) übertragen
-- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [Openverse](https://openverse.org/) und die Museen mit offenen Sammlungen
+- [Google Noto Fonts](https://fonts.google.com/noto), [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), [OpenSeadragon](https://openseadragon.github.io/), [Openverse](https://openverse.org/) und die Museen mit offenen Sammlungen
 
 ---
 

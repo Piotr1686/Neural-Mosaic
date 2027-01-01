@@ -151,10 +151,20 @@ Zmniejszenie za dużych zdjęć i usunięcie uszkodzonych (**nadpisuje** pliki w
 
 ### Symbol Mosaic (Typo)
 
-1. **Zakładka: Symbol Mosaic → „Update Database (Scan Assets)"** — indeksuje wszystkie dołączone fonty i Twoje własne. **„Add Your Fonts..."** kopiuje pliki `.ttf`/`.otf` do `data/fonts/` i od razu je indeksuje.
-2. **„Load Typo Index (Fast)"** — wczytuje indeks fontów; etykieta statusu pokazuje, ile symboli jest gotowych.
+1. **Zakładka: Symbol Mosaic → „Update / Create Font Index"** — indeksuje wszystkie dołączone fonty i Twoje własne. **„Add Your Fonts..."** kopiuje pliki `.ttf`/`.otf` do `data/fonts/` i od razu je indeksuje.
+2. **„Load Typo Index (Fast)"** — wczytuje indeks fontów, a za pierwszym razem go tworzy (ok. 10 sekund); etykieta statusu pokazuje, ile symboli jest gotowych.
 3. Wybierz obraz wejściowy, rozdzielczość, rozmiar symbolu, grupy fontów i tryb stylu. Na starcie żadna grupa nie jest zaznaczona; po zaznaczeniu widać losowe znaki z jej fontów. Kliknij **Generate Preview**, aby zobaczyć podgląd.
 4. Kliknij **RENDER SYMBOL MOSAIC**. Plik zapisuje się jako `<ProjectName>_Symbol_<timestamp>.png`.
+
+### Mozaika do przybliżania (DZI)
+
+1. **Zakładka: Smart Photo Mosaic → „Export Deep Zoom (DZI)..."** (po polsku **Eksport do przybliżania w przeglądarce (DZI)...**) — wybierz gotową mozaikę (także z symboli) i folder.
+2. W folderze pojawią się trzy rzeczy: `<nazwa>.html`, czyli strona do otwarcia; `<nazwa>_files/`, czyli obraz w kawałkach; oraz `<nazwa>.dzi`, opis dla innych przeglądarek Deep Zoom, którego sama strona nie potrzebuje.
+3. Kliknij dwukrotnie `<nazwa>.html`. Przeglądarka obrazu jest w środku strony, więc działa bez internetu. Nie zmieniaj nazwy folderu `_files` i nie przenoś go osobno.
+
+**Publikacja w internecie.** Wgraj razem plik `.html` i folder `_files`. Za darmo zrobisz to w [GitHub Pages](https://pages.github.com/): utwórz publiczne repozytorium, wgraj oba i włącz Pages w jego ustawieniach. Adres kończy się nazwą Twojego pliku `.html`. Obraz zobaczy każdy, kto zna adres, więc najpierw zapytaj o zgodę osoby, które na nim są.
+
+**Rozmiar.** Mozaika 16K zamienia się w kilka tysięcy małych plików, w zmierzonym przykładzie ok. 55 MB. Ponowny eksport do tego samego folderu pomija gotowe kawałki; jeśli mozaika się zmieniła, a nazwa nie, wybierz pusty folder.
 
 ### Tile Library
 
@@ -205,7 +215,7 @@ Nazwy wyjścia batcha są **bez znacznika czasu** — `{stem}_{engine}_{res}_{sh
 ### `dzi` — wersja do przybliżania w przeglądarce
 
 ```bash
-# Zamień gotową mozaikę w piramidę Deep Zoom dla OpenSeadragon
+# Zamień gotową mozaikę w stronę internetową z piramidą Deep Zoom
 python -m src.cli dzi output/mosaic.jpg ./moja_strona/tiles
 ```
 
@@ -320,7 +330,7 @@ O: Zamknij inne aplikacje i upewnij się, że masz kilka GB wolnego RAM (16K nie
 O: Kliknij **„Update / Create Index"** w GUI, aby przebudować `smart_index.pkl` z aktualnym schematem cech (np. po aktualizacji ze starszej wersji indeksu). Przełączanie `--edge-aware` **nie** wymaga przebudowy — indeks jest zawsze 79-wymiarowy.
 
 **P: Symbol Mosaic pokazuje puste pola lub grupa wygląda na pustą**
-O: Przebuduj indeks fontów po dodaniu fontów lub zmianie grup: **„Update Database (Scan Assets)"** lub `python -m src.indexer_typo` (dodaj `--full-scan` dla pełnych bloków CJK + Hangul).
+O: Przebuduj indeks fontów po dodaniu fontów lub zmianie grup: **„Update / Create Font Index"** lub `python -m src.indexer_typo` (dodaj `--full-scan` dla pełnych bloków CJK + Hangul).
 
 **P: Panel podglądu mówi „Select image and load index"**
 O: Wczytaj zarówno obraz wejściowy, jak i indeks (sidebar dla Smart, „Load Typo Index" dla Symbol), a następnie kliknij **Generate Preview**.
