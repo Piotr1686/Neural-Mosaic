@@ -1,0 +1,44 @@
+name: Something does not work
+description: Report a problem with the program. English, Polish, German or Spanish are all fine.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? A screenshot helps (drag it into this box).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The number in the name of the file you downloaded.
+      placeholder: 5.7.2
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: How do you run it?
+      options:
+        - Windows installer (Setup.exe)
+        - Windows portable version (ZIP)
+        - From source (Python)
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your computer
+      description: System and memory, if you know them.
+      placeholder: Windows 11, 16 GB RAM
+  - type: textarea
+    id: log
+    attributes:
+      label: Program log
+      description: |
+        Paste the text from the box in the bottom left corner of the window.
+        If the window did not open, paste `last_run.log`: press Win+R and enter `%LOCALAPPDATA%\Neural-Mosaic` (portable version: the program folder).
+        This page is public. The log can contain folder names and your Windows user name, so remove what you do not want to show.
+      render: text

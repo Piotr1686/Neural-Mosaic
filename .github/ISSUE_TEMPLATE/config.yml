@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://github.com/Piotr1686/Neural-Mosaic/blob/main/docs/GUIDE.md
+    about: Shapes, photo packs, your own photos, and answers to common problems.
