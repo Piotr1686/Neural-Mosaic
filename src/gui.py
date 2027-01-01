@@ -846,7 +846,7 @@ class App(ctk.CTk):
         self.lbl_typo_status = ctk.CTkLabel(frame, text="Status: Not Loaded", text_color="red")
         self.lbl_typo_status.pack(pady=(0, 10))
 
-        self.btn_scan_fonts = ctk.CTkButton(frame, text="Update Database (Scan Assets)", width=200, command=self.scan_fonts)
+        self.btn_scan_fonts = ctk.CTkButton(frame, text="Update / Create Font Index", width=200, command=self.scan_fonts)
         self.btn_scan_fonts.pack(pady=5)
 
         self.btn_add_fonts = ctk.CTkButton(frame, text="Add Your Fonts...", width=200, command=self.add_fonts)
@@ -1540,8 +1540,12 @@ class App(ctk.CTk):
             self.after(0, lambda: _show(text, color, values))
 
         def _load():
-            self.log("Loading Font Index from disk...")
             try:
+                if not indexer_typo.INDEX_FILE.exists():    # the first time
+                    self.log("No font index yet: creating it, please wait...")
+                    _set_status("Status: Creating the index...", "#ffaa00")
+                    indexer_typo.main()
+                self.log("Loading Font Index from disk...")
                 self.typo_engine = TypoEngine()
                 self._typo_preview_key = None       # its engine has the old index
                 if self.typo_engine.library:
@@ -1554,7 +1558,15 @@ class App(ctk.CTk):
             except Exception as e:
                 self.log("Error loading typo index: {e}", e=e)
                 _set_status("Status: Error", "#ff4444")
+            finally:
+                self.after(0, lambda: self._allow_font_index(True))
+        self._allow_font_index(False)
         threading.Thread(target=_load, daemon=True).start()
+
+    def _allow_font_index(self, allowed):
+        """Two scans at once would write the same file."""
+        for button in (self.btn_load_typo, self.btn_scan_fonts, self.btn_add_fonts):
+            button.configure(state="normal" if allowed else "disabled")
 
     def scan_fonts(self):
         def _scan():
@@ -1563,9 +1575,11 @@ class App(ctk.CTk):
             try:
                 indexer_typo.main()
                 self.log("Font scan complete.")
-                self.load_typo_index()
+                self.after(0, self.load_typo_index)     # allows the buttons again
             except Exception as e:
                 self.log("Error: {e}", e=e)
+                self.after(0, lambda: self._allow_font_index(True))
+        self._allow_font_index(False)
         threading.Thread(target=_scan, daemon=True).start()
 
     def add_fonts(self):
@@ -1749,8 +1763,8 @@ class App(ctk.CTk):
         def _run():
             try:
                 from .tools.make_dzi import make_dzi
-                make_dzi(in_path, out_dir, skip_existing=True, progress_cb=_progress)
-                self.log("DONE! Deep Zoom exported to {out_dir}", out_dir=out_dir)
+                page = make_dzi(in_path, out_dir, skip_existing=True, progress_cb=_progress)
+                self.log("DONE! Open this file in your browser: {page}", page=page)
             except Exception as e:
                 self.log("Error: {e}", e=e)
                 import traceback

@@ -6,7 +6,10 @@ populated, ``skip_existing`` is genuinely idempotent (and ``False`` forces a
 rebuild), ``max_level_cap`` downscales, and the new ``progress_cb`` honours the
 ``(done, total)`` contract the GUI progress bar relies on.
 """
+import json
 import math
+import re
+from urllib.parse import unquote
 
 from PIL import Image
 
@@ -103,3 +106,27 @@ def test_progress_cb_contract(tmp_path):
     assert dones == sorted(dones)                 # monotonic non-decreasing
     assert all(0 < d <= total for d in dones)
     assert dones[-1] == total                     # finishes at 100%
+
+
+def test_page_shows_the_pyramid_offline(tmp_path):
+    src = _make_image(tmp_path, 300, 200, name="żółw #1 (100%).png")
+    out = tmp_path / "dzi"
+    page = make_dzi(src, out)
+    assert page == out / f"{src.stem}.html"
+
+    text = page.read_text(encoding="utf-8")
+    source = json.loads(re.search(r"tileSources: (\{.*\}),", text).group(1))["Image"]
+    # the address is encoded, or "#" and "%" in a name would break it
+    assert (out / unquote(source["Url"]) / "9" / "0_0.jpg").is_file()
+    assert "#" not in source["Url"]
+    assert source["Size"] == {"Width": 300, "Height": 200}
+    # nothing is fetched from elsewhere, and no mark is left unfilled
+    assert not re.search(r"<(script|link)[^>]+(src|href)=", text)
+    assert not re.search(r"__[A-Z]+__", text)
+    assert "Redistribution and use" in text
+
+
+def test_page_is_optional(tmp_path):
+    out = tmp_path / "dzi"
+    assert make_dzi(_make_image(tmp_path), out, web_page=False) == out / "mosaic.dzi"
+    assert not list(out.glob("*.html"))

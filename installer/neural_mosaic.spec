@@ -12,7 +12,7 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files
 
 ROOT = Path(SPECPATH).parent
-ASSETS = ("fonts", "icon", "lang", "packs")      # read at run time
+ASSETS = ("fonts", "icon", "lang", "packs", "web")      # read at run time
 
 datas = [(str(ROOT / "assets" / name), f"assets/{name}") for name in ASSETS]
 datas += [(str(ROOT / "LICENSE"), ".")]

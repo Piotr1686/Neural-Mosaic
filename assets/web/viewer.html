@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__TITLE__</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0d0d0d; overflow: hidden; }
+    #mosaic { width: 100%; height: 100%; }
+    nav { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+    button {
+      width: 44px; height: 44px; padding: 0; border: 1px solid #555; border-radius: 8px;
+      background: rgba(20, 20, 20, 0.8); color: #fff; font: 22px/1 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    button:hover { background: #333; }
+  </style>
+</head>
+<body>
+<div id="mosaic"></div>
+<nav>
+  <button id="in" aria-label="Zoom in">+</button>
+  <button id="out" aria-label="Zoom out">&minus;</button>
+  <button id="home" aria-label="Whole picture">&#8962;</button>
+  <button id="full" aria-label="Full screen">&#x26F6;</button>
+</nav>
+<!--
+OpenSeadragon, the viewer used on this page:
+
+__LICENSE__
+-->
+<script>
+__VIEWER__
+</script>
+<script>
+  // The picture is described here and not read from the .dzi file, because a
+  // browser may not read files next to a page opened straight from the disk.
+  const viewer = OpenSeadragon({
+    id: "mosaic",
+    tileSources: __SOURCE__,
+    showNavigationControl: false,
+    maxZoomPixelRatio: 2,
+    visibilityRatio: 0.5
+  });
+  const on = (id, action) => document.getElementById(id).addEventListener("click", action);
+  on("in", () => viewer.viewport.zoomBy(1.6).applyConstraints());
+  on("out", () => viewer.viewport.zoomBy(1 / 1.6).applyConstraints());
+  on("home", () => viewer.viewport.goHome());
+  on("full", () => document.fullscreenElement
+    ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+  if (!document.fullscreenEnabled) document.getElementById("full").remove();
+</script>
+</body>
+</html>

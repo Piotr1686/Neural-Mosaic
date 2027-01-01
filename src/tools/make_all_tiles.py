@@ -86,7 +86,7 @@ def main() -> None:
         print(f"\n{'='*60}")
         print(f"Processing: {src.name}  ->  {canonical}")
         print(f"{'='*60}")
-        make_dzi(src, OUT_DIR, max_level_cap=args.max_level)
+        make_dzi(src, OUT_DIR, max_level_cap=args.max_level, web_page=False)
         _rename_to_canonical(src.stem, canonical)
 
     total = sum(f.stat().st_size for f in OUT_DIR.rglob("*") if f.is_file())

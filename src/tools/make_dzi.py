@@ -6,6 +6,7 @@ Generates a Deep Zoom Image (DZI) pyramid from a mosaic (JPG or PNG).
 Output layout:
     <out_dir>/<stem>.dzi          -- XML descriptor
     <out_dir>/<stem>_files/<N>/   -- tile directories per level
+    <out_dir>/<stem>.html         -- page that shows the mosaic, also offline
 
 Tile size: 256 px, overlap: 1 px, JPEG quality: 70.
 Optimised for GitHub Pages hosting (small tile count, low quality).
@@ -15,17 +16,23 @@ Usage:
     python -m src.tools.make_dzi <input> <out_dir> --max-level 13
 """
 import argparse
+import html
+import json
 import math
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 from PIL import Image
+
+from ..app_paths import RESOURCES
 
 Image.MAX_IMAGE_PIXELS = None  # allow 16K mosaics and 4:1 panoramas (324 Mpx)
 
 TILE_SIZE = 256
 OVERLAP = 1
 JPEG_QUALITY = 70
+WEB_DIR = RESOURCES / "assets" / "web"
 
 DZI_TEMPLATE = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -43,13 +50,41 @@ def _level_size(orig_w: int, orig_h: int, max_level: int, level: int) -> tuple[i
     return w, h
 
 
+def write_page(out_dir: Path, stem: str, width: int, height: int) -> Path:
+    """Write <stem>.html, which shows the pyramid without any other program.
+
+    The viewer library is inside the page, so it opens with a double click, has
+    no need of the internet and can be put on a web server as it is.
+    """
+    source = {"Image": {
+        "xmlns": "http://schemas.microsoft.com/deepzoom/2008",
+        "Url": quote(f"{stem}_files") + "/",
+        "Format": "jpg",
+        "Overlap": OVERLAP,
+        "TileSize": TILE_SIZE,
+        "Size": {"Width": width, "Height": height},
+    }}
+    page = (WEB_DIR / "viewer.html").read_text(encoding="utf-8")
+    for mark, text in (
+        ("__SOURCE__", json.dumps(source)),
+        ("__LICENSE__", (WEB_DIR / "openseadragon-LICENSE.txt").read_text(encoding="utf-8").strip()),
+        ("__VIEWER__", (WEB_DIR / "openseadragon.min.js").read_text(encoding="utf-8")),
+        ("__TITLE__", html.escape(stem)),
+    ):
+        page = page.replace(mark, text)
+    path = out_dir / f"{stem}.html"
+    path.write_text(page, encoding="utf-8")
+    return path
+
+
 def make_dzi(
     input_path: Path,
     out_dir: Path,
     max_level_cap: int | None = None,
     skip_existing: bool = True,
     progress_cb=None,
-) -> None:
+    web_page: bool = True,
+) -> Path:
     """Build a DZI pyramid. With ``skip_existing`` (default) any tile already on
     disk with non-zero size is left untouched — re-running on an interrupted or
     partial export only fills the gaps (same idempotency philosophy as the batch
@@ -59,6 +94,8 @@ def make_dzi(
     are processed (``done`` counts both written and skipped tiles, ``total`` is
     the full tile count across every pyramid level), throttled to ~100 calls.
     Mirrors the render progress_cb contract so the GUI can drive a progress bar.
+
+    Returns the file to open: the page, or the descriptor without ``web_page``.
     """
     print(f"Loading {input_path.name} ...")
     img = Image.open(input_path).convert("RGB")
@@ -147,6 +184,12 @@ def make_dzi(
     # Report disk usage
     total = sum(f.stat().st_size for f in files_dir.rglob("*") if f.is_file())
     print(f"  Tiles: {total / 1_048_576:.1f} MB in {files_dir}")
+
+    if not web_page:
+        return dzi_path
+    page = write_page(out_dir, stem, orig_w, orig_h)
+    print(f"  Open in a browser: {page}")
+    return page
 
 
 def main() -> None:

@@ -224,7 +224,7 @@ def build_parser() -> argparse.ArgumentParser:
     dp.add_argument("input", metavar="INPUT", help="Source mosaic image (.jpg / .png)")
     dp.add_argument(
         "out_dir", metavar="OUT_DIR",
-        help="Output directory for <stem>.dzi + <stem>_files/ (created if missing)",
+        help="Output directory for <stem>.html, <stem>.dzi and <stem>_files/ (created if missing)",
     )
     dp.add_argument(
         "--max-level", type=int, default=None, metavar="N", dest="max_level",
@@ -508,12 +508,12 @@ def _run_dzi(args: argparse.Namespace, log: logging.Logger) -> None:
     log.info("  Out dir  : %s", args.out_dir)
     log.info("  MaxLevel : %s | SkipExisting: %s", args.max_level, not args.no_skip)
 
-    make_dzi(
+    page = make_dzi(
         args.input, args.out_dir,
         max_level_cap=args.max_level,
         skip_existing=not args.no_skip,
     )
-    log.info("Done. DZI written to: %s", args.out_dir)
+    log.info("Done. Open in a browser: %s", page)
 
 
 # ---------------------------------------------------------------------------

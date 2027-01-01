@@ -5,9 +5,9 @@ Entry point of the packaged program (see ``neural_mosaic.spec``).
 
 Without arguments it opens the window. ``--self-test FOLDER`` runs without a
 window: it indexes the pictures in FOLDER/tiles, builds one photo mosaic and
-one symbol mosaic from FOLDER/input.jpg and writes FOLDER/result.json. The
-exit code is 0 only when everything worked, so a build can be checked by a
-script. Set NEURAL_MOSAIC_HOME to keep the test away from the user's data.
+one symbol mosaic from FOLDER/input.jpg, exports a page to zoom into and writes
+FOLDER/result.json. The exit code is 0 only when everything worked, so a build
+can be checked by a script. Set NEURAL_MOSAIC_HOME to keep the test away from the user's data.
 """
 import json
 import multiprocessing
@@ -75,16 +75,18 @@ def self_test(folder: Path) -> int:
         from src.indexer_smart import SmartIndexer
         from src import indexer_typo
         from src.photo_packs import LIST_DIR
+        from src.tools.make_dzi import make_dzi
 
         report["languages"] = sorted(languages())
         report["pack_lists"] = len(list(LIST_DIR.glob("*.csv.gz")))
         SmartIndexer(library_path=folder / "tiles").run()
         SmartEngine().create_mosaic(str(folder / "input.jpg"), str(folder / "smart.jpg"),
                                     "2K", "spectre", 1.0, grout_preset="thin")
+        page = make_dzi(folder / "smart.jpg", folder / "zoom")
         indexer_typo.main()
         TypoEngine().process(str(folder / "input.jpg"), str(folder / "typo.png"), "4K")
         report["download"] = try_download()
-        report["ok"] = all((folder / n).is_file() for n in ("smart.jpg", "typo.png"))
+        report["ok"] = all(p.is_file() for p in (folder / "smart.jpg", folder / "typo.png", page))
     except Exception:
         report["error"] = traceback.format_exc()
     report["seconds"] = round(time.time() - start, 1)
