@@ -14,7 +14,7 @@
 <p align="center"><em>Un loro, miles de fotografías. Bajo la lupa, cada pieza es una foto distinta, recortada con la forma de un <em>spectre</em>.</em></p>
 
 <p align="center">
-  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Descargar para Windows</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest"><strong>⬇️ Descargar para Windows</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Amplía un mosaico 16K</strong></a> &nbsp;·&nbsp;
   <a href="#inicio-rápido"><strong>🚀 Inicio rápido</strong></a> &nbsp;·&nbsp;
   <a href="#47-formas-de-tesela"><strong>🔷 Las 47 formas de tesela</strong></a>
@@ -51,11 +51,11 @@
 
 **Instalar y abrir**
 
-1. Abre la [página de descarga](https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1) y descarga el archivo que termina en `-Setup.exe` (115 MB).
+1. Abre la [página de descarga](https://github.com/Piotr1686/Neural-Mosaic/releases/latest) y descarga el archivo que termina en `-Setup.exe` (115 MB).
 2. Ejecútalo. Se instala solo para tu cuenta y no necesita permisos de administrador.
 3. Windows puede mostrar *«Windows protegió su PC»*, porque el programa no tiene una firma de pago. Pulsa **Más información** y luego **Ejecutar de todas formas**.
 
-¿Prefieres no instalar nada? El archivo `-portable.zip` de la misma página funciona desde cualquier carpeta. También sirve si un antivirus retiene el instalador nuevo mientras lo analiza. Es la primera beta del instalador: si algo falla, [avísame](https://github.com/Piotr1686/Neural-Mosaic/issues).
+¿Prefieres no instalar nada? El archivo `-portable.zip` de la misma página funciona desde cualquier carpeta. También sirve si un antivirus retiene el instalador nuevo mientras lo analiza. Si algo falla, [avísame](https://github.com/Piotr1686/Neural-Mosaic/issues).
 
 <details>
 <summary>Ejecutar desde el código fuente (Python 3.10, 3.11 o 3.12)</summary>

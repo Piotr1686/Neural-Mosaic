@@ -14,7 +14,7 @@
 <p align="center"><em>Ein Papagei, Tausende Fotos. Unter der Lupe ist jedes Stück ein eigenes Foto, zugeschnitten auf die Form eines <em>Spectre</em>.</em></p>
 
 <p align="center">
-  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Für Windows herunterladen</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest"><strong>⬇️ Für Windows herunterladen</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 In ein 16K-Mosaik zoomen</strong></a> &nbsp;·&nbsp;
   <a href="#schnellstart"><strong>🚀 Schnellstart</strong></a> &nbsp;·&nbsp;
   <a href="#47-kachelformen"><strong>🔷 Alle 47 Kachelformen</strong></a>
@@ -51,11 +51,11 @@
 
 **Installieren und starten**
 
-1. Die [Download-Seite](https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1) öffnen und die Datei mit der Endung `-Setup.exe` laden (115 MB).
+1. Die [Download-Seite](https://github.com/Piotr1686/Neural-Mosaic/releases/latest) öffnen und die Datei mit der Endung `-Setup.exe` laden (115 MB).
 2. Die Datei starten. Das Programm wird nur für dein Konto installiert und braucht keine Administratorrechte.
 3. Windows meldet vielleicht *„Der Computer wurde durch Windows geschützt“*, weil das Programm keine bezahlte Signatur hat. Auf **Weitere Informationen** und dann auf **Trotzdem ausführen** klicken.
 
-Lieber ohne Installation? Die Datei `-portable.zip` auf derselben Seite läuft aus jedem Ordner. Sie hilft auch, wenn ein Virenschutz das neue Installationsprogramm bis zum Ende seiner Prüfung zurückhält. Dies ist die erste Beta des Installationsprogramms: Wenn etwas nicht klappt, [sag mir bitte Bescheid](https://github.com/Piotr1686/Neural-Mosaic/issues).
+Lieber ohne Installation? Die Datei `-portable.zip` auf derselben Seite läuft aus jedem Ordner. Sie hilft auch, wenn ein Virenschutz das neue Installationsprogramm bis zum Ende seiner Prüfung zurückhält. Wenn etwas nicht klappt, [sag mir bitte Bescheid](https://github.com/Piotr1686/Neural-Mosaic/issues).
 
 <details>
 <summary>Aus dem Quellcode starten (Python 3.10, 3.11 oder 3.12)</summary>

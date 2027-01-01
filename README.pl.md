@@ -14,7 +14,7 @@
 <p align="center"><em>Jedna papuga, tysiące zdjęć. Pod lupą widać, że każdy kawałek to osobne zdjęcie, wycięte w kształt kafelka <em>spectre</em>.</em></p>
 
 <p align="center">
-  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Pobierz dla Windows</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest"><strong>⬇️ Pobierz dla Windows</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Przybliż mozaikę 16K</strong></a> &nbsp;·&nbsp;
   <a href="#szybki-start"><strong>🚀 Szybki start</strong></a> &nbsp;·&nbsp;
   <a href="#47-kształtów-kafelków"><strong>🔷 Wszystkie 47 kształtów</strong></a>
@@ -51,11 +51,11 @@
 
 **Instalacja i uruchomienie**
 
-1. Otwórz [stronę pobierania](https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1) i pobierz plik z końcówką `-Setup.exe` (115 MB).
+1. Otwórz [stronę pobierania](https://github.com/Piotr1686/Neural-Mosaic/releases/latest) i pobierz plik z końcówką `-Setup.exe` (115 MB).
 2. Uruchom go. Program instaluje się tylko dla Twojego konta i nie wymaga praw administratora.
 3. Windows może pokazać *„System Windows ochronił ten komputer”*, bo program nie ma płatnego podpisu. Kliknij **Więcej informacji**, a potem **Uruchom mimo to**.
 
-Nie chcesz instalować? Plik `-portable.zip` z tej samej strony działa z dowolnego folderu. Przyda się też, gdy antywirus wstrzyma nowy instalator na czas analizy. To pierwsza wersja beta instalatora: jeśli coś nie zadziała, [daj mi znać](https://github.com/Piotr1686/Neural-Mosaic/issues).
+Nie chcesz instalować? Plik `-portable.zip` z tej samej strony działa z dowolnego folderu. Przyda się też, gdy antywirus wstrzyma nowy instalator na czas analizy. Jeśli coś nie zadziała, [daj mi znać](https://github.com/Piotr1686/Neural-Mosaic/issues).
 
 <details>
 <summary>Uruchomienie z kodu źródłowego (Python 3.10, 3.11 albo 3.12)</summary>

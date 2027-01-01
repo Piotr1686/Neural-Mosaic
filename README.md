@@ -14,7 +14,7 @@
 <p align="center"><em>One parrot, thousands of photographs. Under the magnifying glass every piece is a separate photo, cut to the shape of a <em>spectre</em>.</em></p>
 
 <p align="center">
-  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1"><strong>⬇️ Download for Windows</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Piotr1686/Neural-Mosaic/releases/latest"><strong>⬇️ Download for Windows</strong></a> &nbsp;·&nbsp;
   <a href="https://piotr1686.github.io/Neural-Mosaic/viewer.html"><strong>🔍 Zoom into a 16K mosaic</strong></a> &nbsp;·&nbsp;
   <a href="#quick-start"><strong>🚀 Quick start</strong></a> &nbsp;·&nbsp;
   <a href="#47-tile-shapes"><strong>🔷 All 47 tile shapes</strong></a>
@@ -51,11 +51,11 @@
 
 **Install and start**
 
-1. Open the [download page](https://github.com/Piotr1686/Neural-Mosaic/releases/tag/v5.7.0-beta.1) and get the file ending in `-Setup.exe` (115 MB).
+1. Open the [download page](https://github.com/Piotr1686/Neural-Mosaic/releases/latest) and get the file ending in `-Setup.exe` (115 MB).
 2. Run it. It installs for your account only and needs no administrator rights.
 3. Windows may say *"Windows protected your PC"*, because the program has no paid signature. Click **More info**, then **Run anyway**.
 
-Prefer not to install? The `-portable.zip` file on the same page runs from any folder. It also helps when an antivirus program holds the new installer back until it has been analysed. This is the first beta of the installer: if something goes wrong, please [tell me](https://github.com/Piotr1686/Neural-Mosaic/issues).
+Prefer not to install? The `-portable.zip` file on the same page runs from any folder. It also helps when an antivirus program holds the new installer back until it has been analysed. If something goes wrong, please [tell me](https://github.com/Piotr1686/Neural-Mosaic/issues).
 
 <details>
 <summary>Run from source (Python 3.10, 3.11 or 3.12)</summary>
