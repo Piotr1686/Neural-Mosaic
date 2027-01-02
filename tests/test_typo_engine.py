@@ -201,3 +201,17 @@ def test_dark_stays_dark(mode):
     out = engine._do_render(photo.convert("RGB"), 560, 280, 14, 22, mode, 1)
     grey = np.asarray(out.convert("L"), dtype=float)
     assert grey[:, :250].mean() + 10 < grey[:, 310:].mean()
+
+
+@pytest.mark.parametrize("size,expected", [((352, 165), (1920, 900)),
+                                           ((165, 352), (900, 1920))])
+def test_preview_keeps_the_requested_short_edge(tmp_path, size, expected):
+    """900 / 165 * 165 is just below 900 in floating point."""
+    from PIL import Image
+
+    raw = [{"char": c, "norm_density": d, "density": 0, "font": _LATIN_FONT}
+           for c, d in (("W", 0.0), (".", 1.0))]
+    engine = _load_engine(raw)
+    source = tmp_path / "in.png"
+    Image.new("RGB", size, "grey").save(source)
+    assert engine.render_preview(source, short_edge=900).size == expected

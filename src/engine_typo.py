@@ -155,9 +155,10 @@ class TypoEngine:
             raise RuntimeError("Typo index not loaded.")
         original = open_photo(input_path)
         img_w, img_h = original.size
-        sc = short_edge / min(img_w, img_h)
-        out_w = max(1, int(img_w * sc))
-        out_h = max(1, int(img_h * sc))
+        # Multiply before dividing: a float scale can lose a whole pixel.
+        edge = min(img_w, img_h)
+        out_w = max(1, img_w * int(short_edge) // edge)
+        out_h = max(1, img_h * int(short_edge) // edge)
         cell_w = max(6, int(14 * scale))
         cell_h = int(cell_w * 1.6)
         return self._do_render(original, out_w, out_h, cell_w, cell_h, mode, variation)
