@@ -3421,6 +3421,13 @@ class SmartEngine:
         print(f"Used-tiles report: {json_path.name} "
               f"({len(report)} unique tiles, {payload['total_placements']} placements)")
 
+    @staticmethod
+    def _resize_target(target: Image.Image, edge: int, pixels: int) -> Image.Image:
+        # Multiply before dividing so a whole-pixel result never rounds down
+        # through a floating-point scale factor (e.g. 352 -> 1920).
+        size = tuple(max(1, dim * pixels // edge) for dim in target.size)
+        return target.resize(size, Image.Resampling.LANCZOS)
+
     def create_mosaic(self, target_path, output_path, resolution_key, shape_mode, tile_scale, border_mode=False, blend_strength=0.0, tint_strength=0.0, grout_preset=None, grout_level=1, grout_style="solid", grout_color="black", grout_layout=None, save_used_tiles=False, progress_cb=None, cancel_event=None):
         """Public API — resolves resolution_key and delegates to _do_render.
 
@@ -3443,9 +3450,7 @@ class SmartEngine:
         res_map = {"2K": 1920, "4K": 3840, "8K": 7680, "16K": 15360}
         target_long = res_map.get(resolution_key, 3840)
         target = open_photo(target_path)
-        img_w, img_h = target.size
-        scale_res = target_long / max(img_w, img_h)
-        target = target.resize((int(img_w * scale_res), int(img_h * scale_res)), Image.Resampling.LANCZOS)
+        target = self._resize_target(target, max(target.size), target_long)
         result = self._do_render(target, shape_mode, tile_scale, border_mode, blend_strength, tint_strength, grout_preset=grout_preset, grout_level=grout_level, grout_style=grout_style, grout_color=grout_color, grout_layout=grout_layout, progress_cb=progress_cb, cancel_event=cancel_event)
         save_kwargs = {"quality": 95}
         if str(output_path).lower().endswith((".jpg", ".jpeg")):
@@ -3466,11 +3471,7 @@ class SmartEngine:
         if not self.paths:
             raise RuntimeError("Index not loaded.")
         target = open_photo(target_path)
-        img_w, img_h = target.size
-        scale = short_edge / min(img_w, img_h)
-        prev_w = max(1, int(img_w * scale))
-        prev_h = max(1, int(img_h * scale))
-        target = target.resize((prev_w, prev_h), Image.Resampling.LANCZOS)
+        target = self._resize_target(target, min(target.size), int(short_edge))
         return self._do_render(target, shape_mode, tile_scale, border_mode, 0.0, 0.0, grout_preset=grout_preset, grout_level=grout_level, grout_style=grout_style, grout_color=grout_color, grout_layout=grout_layout)
 
     def _resolve_matching_modes(self):
